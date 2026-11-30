@@ -12,7 +12,7 @@
 
 ## Fase 2: Mock
 
-- [ ] T004 [FE] Escribir primero `tests/api/mock-catalogo.test.ts` (listado, filtros, detalle, 404) y ampliar `mock/respuestas.ts` con `satisfies` sobre los tipos generados (FR-007)
+- [ ] T004 [FE] Escribir primero `tests/api/mock-catalogo.test.ts` (listado en `GET /catalogo/playeras`, filtros, detalle por slug en `GET /catalogo/playeras/{slug}`, 404) y ampliar `mock/respuestas.ts` con `satisfies` sobre los tipos generados (FR-007)
 
 ## Fase 3: Catálogo (US1)
 
@@ -22,7 +22,7 @@
 ## Fase 4: Detalle y variantes (US2)
 
 - [ ] T007 [FE] Escribir primero pruebas del selector de variante (disponibilidad, cambio de imagen y precio, teclado, estado no solo por color) e implementar `funcionalidades/elegir-variante` (FR-004, FR-005)
-- [ ] T008 [FE] Implementar la galería accesible y `paginas/detalle-producto` con 404 y marcador con texto alternativo si una imagen no carga (FR-005, FR-006)
+- [ ] T008 [FE] Implementar la galería accesible y `paginas/detalle-producto` en la ruta `/catalogo/:slug` (detalle resuelto por slug) con 404 y marcador con texto alternativo si una imagen no carga (FR-005, FR-006)
 
 ## Fase 5: Compra (US3)
 
