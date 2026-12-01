@@ -35,8 +35,12 @@
 
 ## Fase 6: Prueba real
 
-- [ ] T010 [MANUAL] Probar catálogo y detalle contra la API real con imágenes de Printful
+- [X] T010 [MANUAL] Probar catálogo y detalle contra la API real con imágenes de Printful
   - Incluye: listado, filtros, cambio de color y talla, slug inexistente, uso solo con teclado y vista en teléfono.
+  - Ejecutada el 2026-12-01 por Claude Code con navegador automatizado (Firefox), a petición de la desarrolladora, contra la API de producción (revisión `cab407b` según la desarrolladora). Front en local (`npm run dev`) con un proxy temporal sin versionar, porque la API no admite el origen `http://localhost:5173`.
+  - Verificado: listado con imagen y «Desde $439.00»; filtros de color, talla, precio y texto, sus combinaciones y el estado vacío; `orden` aceptado en sus cuatro valores; cambio de mockup entre Aqua y Ash; $439.00 / $479.00 por talla; 404 de slug inexistente; «Reintentar» en listado y detalle (fallo simulado con 503 en el proxy); Tab, Enter y flechas con foco visible; 390, 1280 (detalle) y 1440 px sin desborde horizontal; sin errores de la app en la consola capturada.
+  - Fallo encontrado y corregido: al cambiar de color se seguía viendo la foto anterior mientras cargaba la nueva.
+  - Sin verificar: el efecto de `orden` (hay una sola playera); variantes sin existencia (todas disponibles); galería con miniaturas y su teclado (una imagen por color); tecla Espacio (el navegador automatizado no activa con ella ni un control nativo de prueba); teléfono físico, otros navegadores y lector de pantalla; la web desplegada tras nginx.
 
 ## Fase final: Cierre
 
