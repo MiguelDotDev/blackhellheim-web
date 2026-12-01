@@ -10,11 +10,13 @@
   - Hecho (2026-11-30, a petición de la desarrolladora): copiado el documento que publica `/openapi/v1.json` al compilar y ejecutar en local `origin/main` del backend (`c18cad2`); incluye catálogo, precios, variantes del admin y mockups.
   - Verificado (2026-12-01, a petición de la desarrolladora): se comparó con `/openapi/v1.json` de la API desplegada (revisión `cab407b` según la desarrolladora) y se sustituyó la copia. Cambios: altas de `VarianteCatalogoDto.varianteId`, `PlayeraDetalleDto.imagenesPorColor` e `ImagenCatalogoDto`; además solo cambian `servers[0].url` (ahora la de producción) y el salto de línea final.
 - [X] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
-- [ ] T003 [FE] Confirmar que están hechas las dependencias (HU-7, HU-9, HU-11); si no, detenerse y avisar
+- [X] T003 [FE] Confirmar que están hechas las dependencias (HU-7, HU-9, HU-11); si no, detenerse y avisar
+  - Las tres figuran «Hecha» en `docs/scrum/backlog.md`.
 
 ## Fase 2: Mock
 
-- [ ] T004 [FE] Escribir primero `tests/api/mock-catalogo.test.ts` (listado en `GET /catalogo/playeras`, filtros, detalle por slug en `GET /catalogo/playeras/{slug}`, 404) y ampliar `mock/respuestas.ts` con `satisfies` sobre los tipos generados (FR-007)
+- [X] T004 [FE] Escribir primero `tests/api/mock-catalogo.test.ts` (listado en `GET /catalogo/playeras`, filtros, detalle por slug en `GET /catalogo/playeras/{slug}`, 404) y ampliar `mock/respuestas.ts` con `satisfies` sobre los tipos generados (FR-007)
+  - Datos copiados de producción (`mock/catalogo.ts`). El mock no emite ETag/304: el cliente no usa `If-None-Match`.
 
 ## Fase 3: Catálogo (US1)
 
