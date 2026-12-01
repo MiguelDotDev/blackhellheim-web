@@ -40,5 +40,6 @@
 
 ## Fase final: Cierre
 
-- [ ] T011 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
-- [ ] T012 [FE] Fila de HU-23 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-23: Catálogo y detalle de producto`; avisar «HU-23 terminada. Haz push a sprint/06»
+- [X] T011 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
+- [X] T012 [FE] Fila de HU-23 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-23: Catálogo y detalle de producto`; avisar «HU-23 terminada. Haz push a sprint/06»
+  - 2026-12-01: Estado = En progreso. La HU no está terminada: faltan T009 (HU-24 y HU-27) y T010 [MANUAL].
