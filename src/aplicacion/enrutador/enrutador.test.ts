@@ -18,6 +18,13 @@ describe('enrutador', () => {
   })
 })
 
+it.each([['/catalogo', 'catalogo'], ['/catalogo/una-playera', 'detalle-producto']])('%s es pública', async (ruta, nombre) => {
+  setActivePinia(createPinia())
+  const e = crearEnrutador(createMemoryHistory())
+  await e.push(ruta)
+  expect(e.currentRoute.value.name).toBe(nombre)
+})
+
 describe('guardia de rutas', () => {
   const privada = { path: '/privada', name: 'privada', component: { template: '<p />' }, meta: { requiereSesion: true } }
   const admin = { path: '/admin', name: 'admin', component: { template: '<p />' }, meta: { rol: 'Administrador' } }

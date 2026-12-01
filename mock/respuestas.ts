@@ -1,10 +1,11 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
+import { listarPlayeras, playera } from './catalogo.ts'
 
 type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
@@ -178,9 +179,20 @@ function responderAdmin(metodo: string, ruta: string, { cuerpo, cabeceras = {}, 
   return { estado: 200, cuerpo: d }
 }
 
+function responderCatalogo(ruta: string, consulta: NonNullable<Peticion['consulta']> = {}): Respuesta | undefined {
+  if (ruta === '/catalogo/playeras') {
+    const r = listarPlayeras(consulta)
+    return 'errores' in r ? problema(400, 'solicitud_invalida', r.errores) : { estado: 200, cuerpo: r.pagina }
+  }
+  const m = /^\/catalogo\/playeras\/([^/]+)$/.exec(ruta)
+  if (m) return decodeURIComponent(m[1]) === playera.slug ? { estado: 200, cuerpo: playera } : problema(404, 'recurso_no_encontrado')
+}
+
 /** Respuesta del mock para una petición; sin red (el estado de auth vive en memoria). */
 export function responder(metodo: string, ruta: string, peticion: Peticion = {}): Respuesta {
   if (metodo === 'GET') {
+    const catalogo = responderCatalogo(ruta, peticion.consulta)
+    if (catalogo) return catalogo
     if (ruta === '/salud') return { estado: 200, cuerpo: { estado: 'ok' } satisfies components['schemas']['EstadoSalud'] }
     if (ruta === '/salud/base')
       return { estado: 200, cuerpo: { estado: 'ok' } satisfies components['schemas']['EstadoBaseDatos'] }
