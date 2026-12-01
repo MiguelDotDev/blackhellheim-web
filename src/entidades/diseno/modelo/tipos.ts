@@ -8,5 +8,4 @@ export type ArteSubido = Esquemas['ArteDto']
 export type VariantePrintful = Esquemas['VariantePrintfulDto']
 export type ProductoPrintful = Esquemas['ProductoPrintfulDto']
 
-/** `estado` 0 = sin respuesta del servidor (red). */
-export type Resultado<T> = { ok: true; data: T } | { ok: false; estado: number; errores?: Record<string, string[]> }
+export type { Resultado } from '@/compartido/api'

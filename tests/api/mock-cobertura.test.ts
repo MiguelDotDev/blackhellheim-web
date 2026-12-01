@@ -4,7 +4,7 @@ import { responder } from '../../mock/respuestas.ts'
 
 const contrato = JSON.parse(readFileSync('specs/023-catalogo-detalle/contratos/openapi.json', 'utf8'))
 
-// Fuera del alcance de las HU hechas: el mock se amplía cuando llegue su HU Los webhooks los llama Printful, no el front.
+// Fuera del alcance de las HU hechas: el mock se amplía cuando llegue su HU. Los webhooks los llama Printful, no el front.
 const pendientes = /^\/(admin\/precios|webhooks)/
 
 it('el mock cubre cada operación del contrato', () => {

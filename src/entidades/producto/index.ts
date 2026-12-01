@@ -1,0 +1,5 @@
+export * from './api/catalogo'
+export * from './lib/precio'
+export type * from './modelo/tipos'
+export { default as ImagenProducto } from './ui/ImagenProducto.vue'
+export { default as TarjetaPlayera } from './ui/TarjetaPlayera.vue'

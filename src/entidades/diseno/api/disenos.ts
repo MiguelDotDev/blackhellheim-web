@@ -1,19 +1,7 @@
-import type { crearClienteApi } from '@/compartido/api'
+import { resolver, type crearClienteApi } from '@/compartido/api'
 import type { ArteSubido, Diseno, ProductoPrintful, Resultado, SolicitudDiseno, VariantePrintful } from '../modelo/tipos'
 
 type Api = ReturnType<typeof crearClienteApi>
-type Crudo<T> = { data?: T; error?: { errores?: Record<string, string[]> }; response: Response }
-
-/** Unifica éxito/error del cliente generado; un fallo de red es `estado: 0`. */
-async function resolver<T>(llamada: () => Promise<Crudo<T>>): Promise<Resultado<T>> {
-  try {
-    const { data, error, response } = await llamada()
-    return data !== undefined ? { ok: true, data } : { ok: false, estado: response.status, errores: error?.errores }
-  } catch {
-    return { ok: false, estado: 0 }
-  }
-}
-
 export const listarDisenos = (api: Api) => resolver(() => api.GET('/admin/disenos'))
 export const obtenerDiseno = (api: Api, id: string) => resolver(() => api.GET('/admin/disenos/{id}', { params: { path: { id } } }))
 export const listarProductos = (api: Api): Promise<Resultado<ProductoPrintful[]>> => resolver(() => api.GET('/admin/printful/productos'))

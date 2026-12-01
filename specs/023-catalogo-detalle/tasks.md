@@ -20,7 +20,7 @@
 
 ## Fase 3: Catálogo (US1)
 
-- [ ] T005 [FE] Escribir primero pruebas de la lista (paginación, filtros en la dirección, vacío, error con reintento, esqueletos de carga y que un fallo de red no borra lo ya mostrado) e implementar el estado del catálogo en un store reutilizable por HU-39 `paginas/catalogo` (FR-001, FR-002, FR-006)
+- [X] T005 [FE] Escribir primero pruebas de la lista (paginación, filtros en la dirección, vacío, error con reintento, esqueletos de carga y que un fallo de red no borra lo ya mostrado) e implementar el estado del catálogo en un store reutilizable por HU-39 `paginas/catalogo` (FR-001, FR-002, FR-006)
 - [ ] T006 [FE] Prueba de que ningún archivo hace aritmética con precios y de que el precio mostrado es el recibido (formato `es-MX`) (FR-003)
 
 ## Fase 4: Detalle y variantes (US2)
