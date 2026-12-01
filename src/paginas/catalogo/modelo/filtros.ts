@@ -5,7 +5,7 @@ export const CAMPOS = ['texto', 'color', 'talla', 'precioMin', 'precioMax', 'ord
 
 const texto = (v: LocationQuery[string]) => (typeof v === 'string' && v.trim() ? v.trim() : undefined)
 const numero = (v: LocationQuery[string]) => {
-  const n = Number(texto(v) ?? NaN)
+  const n = Number(texto(v) ?? Number.NaN)
   return Number.isFinite(n) ? n : undefined
 }
 

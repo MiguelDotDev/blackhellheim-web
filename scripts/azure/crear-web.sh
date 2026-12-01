@@ -13,8 +13,10 @@ az containerapp show -n "$BHH_APP_API" -g "$BHH_RG" -o none 2>/dev/null \
 region="$(az containerapp env show -n "$BHH_ENTORNO" -g "$BHH_RG" --query location -o tsv)"
 [[ -n "$region" ]] || fallar "No se pudo leer la región del entorno '$BHH_ENTORNO'."
 
-# Dirección interna del API: dentro del entorno basta el nombre corto de la app, sin barra final.
-api_url="http://$BHH_APP_API"
+# Dirección del API por HTTPS, sin barra final: con el FQDN el tráfico no sale del entorno de Container Apps.
+api_fqdn="$(az containerapp show -n "$BHH_APP_API" -g "$BHH_RG" --query properties.configuration.ingress.fqdn -o tsv)"
+[[ -n "$api_fqdn" ]] || fallar "'$BHH_APP_API' no tiene ingreso configurado (sin FQDN)."
+api_url="https://$api_fqdn"
 
 # Imagen de arranque: la imagen real de GHCR no existe hasta el primer despliegue desde main.
 # El puerto de ingreso ya es 8080 (el de nginx); el workflow solo hace `update --image`, no toca puerto ni
