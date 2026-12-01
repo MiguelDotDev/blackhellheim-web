@@ -31,8 +31,8 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/018-editor-disenos/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
-- `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe) y la autenticación (ver abajo).
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/023-catalogo-detalle/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.
 - Uso en código: `import { crearClienteApi } from '@/compartido/api'`.
@@ -45,6 +45,13 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 - Rutas privadas: `meta: { requiereSesion: true }` o `meta: { rol: 'Administrador' }`; llevan a `/acceso?destino=…`.
 - Mock: contraseña de al menos 8 caracteres; los datos viven en memoria (se pierden al reiniciar). La cabecera `x-mock-token: caducado` fuerza 401 en `GET /auth/yo`. CORS con credenciales para `http://localhost:5173` (cambia con `MOCK_ORIGENES`, separados por comas).
 - Hook de «sesión iniciada»: `useSesion().alIniciarSesion(fn)`.
+
+## Catálogo y detalle (HU-23)
+
+- Rutas públicas `/catalogo` (filtros y página en la dirección) y `/catalogo/:slug`. Sin cuenta.
+- El listado usa `GET /catalogo/playeras` y el detalle `GET /catalogo/playeras/{slug}`. El precio se muestra tal cual lo envía el backend; una prueba impide hacer cuentas con él.
+- El mock sirve la playera `playera-de-prueba-colorida` con datos copiados de producción (`mock/catalogo.ts`).
+- Limitaciones: la tarjeta usa `imagenUrl` (el API aún no trae portada con mockup); color y talla se filtran escribiendo el nombre; comprar y agregar al carrito están deshabilitados hasta HU-24 y HU-27.
 
 ## Despliegue
 
