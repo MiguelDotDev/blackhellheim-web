@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 
 const props = defineProps<{ src: string | null; alt: string; diferida?: boolean }>()
+// El <img> lleva `key`: uno reutilizado sigue pintando la foto anterior (otro color) mientras carga la nueva.
 const rota = ref(false)
 watch(() => props.src, () => { rota.value = false })
 </script>
@@ -9,6 +10,7 @@ watch(() => props.src, () => { rota.value = false })
 <template>
   <img
     v-if="src && !rota"
+    :key="src"
     :src="src"
     :alt="alt"
     :loading="diferida ? 'lazy' : 'eager'"

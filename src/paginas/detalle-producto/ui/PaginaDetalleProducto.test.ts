@@ -49,6 +49,17 @@ describe('detalle de producto', () => {
     expect(principal(w).attributes('src')).toContain('ash-front.png')
     expect(w.find('[data-precio]').text()).toContain('$479.00')
   })
+  it('al cambiar de color no reutiliza la imagen anterior mientras carga la nueva', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    const anterior = principal(w).element
+    await w.find('input[value="Ash"]').setValue()
+    expect(principal(w).element).not.toBe(anterior)
+    await w.find('input[value="M"]').setValue()
+    const actual = principal(w).element
+    await w.find('input[value="L"]').setValue()
+    expect(principal(w).element).toBe(actual)
+  })
   it('sin mockups usa las imágenes generales en una galería de botones', async () => {
     red.mockImplementation(async () => Response.json({ ...playera, imagenesPorColor: [], imagenes: ['https://x/1.png', 'https://x/2.png'] }))
     const { w } = await montar()
