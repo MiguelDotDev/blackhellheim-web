@@ -12,7 +12,7 @@ const ids = [
   'e82d2b35-2ee5-4d04-b528-a003821acc75', 'c145ee5e-d1f9-4be2-93fd-fe89ef781b91', '81e9ce11-7a03-4c56-8c62-e60dfb768771', '52a8b07e-e81e-45ac-9f4b-1bb4a4e78554', 'ddc5e30f-252f-41e1-b657-20fcbfcf6088',
 ]
 
-export const playera = {
+export const playera: Esquemas['PlayeraDetalleDto'] = {
   slug: 'playera-de-prueba-colorida',
   nombre: 'Playera de Prueba Colorida',
   descripcion: 'Es una playera de prueba inicial',
@@ -22,7 +22,7 @@ export const playera = {
   variantes: colores.flatMap((c, i) =>
     tallas.map((talla, t) => ({ varianteId: ids[i * tallas.length + t], color: c.nombre, codigoColor: c.codigo, talla, precioMxn: talla === '2XL' ? 479 : 439, disponible: true }))),
   imagenesPorColor: colores.map((c) => ({ color: c.nombre, posicion: 'front', url: `${blob}/mockups/be17c53d2eec4d44800fda5c9a43a655/${c.nombre.toLowerCase()}-front.png` })),
-} satisfies Esquemas['PlayeraDetalleDto']
+}
 
 // Valores observados en producción: el contrato declara `orden` como texto libre.
 const ordenes = ['novedad', 'precio_asc', 'precio_desc', 'nombre']
@@ -45,7 +45,7 @@ export function listarPlayeras(consulta: Record<string, string | undefined>): { 
   const igual = (filtro: string | undefined, valor: string) => !filtro || filtro.toLowerCase() === valor.toLowerCase()
   const texto = consulta.texto?.toLowerCase() ?? ''
   const coincide = `${playera.nombre} ${playera.descripcion}`.toLowerCase().includes(texto) &&
-    playera.variantes.some((v) => igual(consulta.color, v.color) && igual(consulta.talla, v.talla) && v.precioMxn >= (min ?? 0) && v.precioMxn <= (max ?? Infinity))
+    playera.variantes.some((v) => igual(consulta.color, v.color) && igual(consulta.talla, v.talla) && (v.precioMxn ?? 0) >= (min ?? 0) && (v.precioMxn ?? 0) <= (max ?? Infinity))
   // shortcut: con una sola playera `orden` solo se valida; ordenar cuando el mock tenga más.
   const todas: Esquemas['PlayeraResumenDto'][] = coincide ? [{ slug: playera.slug, nombre: playera.nombre, imagenUrl: arte, precioDesdeMxn: 439, colores }] : []
   return { pagina: { elementos: todas.slice((pagina - 1) * tamano, pagina * tamano), pagina, tamano, total: todas.length } }

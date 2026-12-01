@@ -25,7 +25,7 @@
 
 ## Fase 4: Detalle y variantes (US2)
 
-- [ ] T007 [FE] Escribir primero pruebas del selector de variante (disponibilidad, cambio de imagen y precio, teclado, estado no solo por color) e implementar `funcionalidades/elegir-variante` (FR-004, FR-005)
+- [X] T007 [FE] Escribir primero pruebas del selector de variante (disponibilidad, cambio de imagen y precio, teclado, estado no solo por color) e implementar `funcionalidades/elegir-variante` (FR-004, FR-005)
 - [ ] T008 [FE] Implementar la galería accesible y `paginas/detalle-producto` en la ruta `/catalogo/:slug` (detalle resuelto por slug) con 404 y marcador con texto alternativo si una imagen no carga (FR-005, FR-006)
 
 ## Fase 5: Compra (US3)
