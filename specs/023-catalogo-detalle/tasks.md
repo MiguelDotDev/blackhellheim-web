@@ -6,9 +6,9 @@
 
 ## Fase 1: Preparación
 
-- [ ] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya el catálogo (HU-19) y los precios (HU-20) a `specs/023-catalogo-detalle/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
+- [X] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya el catálogo (HU-19) y los precios (HU-20) a `specs/023-catalogo-detalle/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
   - Hecho (2026-11-30, a petición de la desarrolladora): copiado el documento que publica `/openapi/v1.json` al compilar y ejecutar en local `origin/main` del backend (`c18cad2`); incluye catálogo, precios, variantes del admin y mockups.
-  - Pendiente [MANUAL]: confirmar que producción sirve ese mismo contrato (comparar con `/openapi/v1.json` de la API desplegada).
+  - Verificado (2026-12-01, a petición de la desarrolladora): se comparó con `/openapi/v1.json` de la API desplegada (revisión `cab407b` según la desarrolladora) y se sustituyó la copia. Cambios: altas de `VarianteCatalogoDto.varianteId`, `PlayeraDetalleDto.imagenesPorColor` e `ImagenCatalogoDto`; además solo cambian `servers[0].url` (ahora la de producción) y el salto de línea final.
 - [X] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
 - [ ] T003 [FE] Confirmar que están hechas las dependencias (HU-7, HU-9, HU-11); si no, detenerse y avisar
 

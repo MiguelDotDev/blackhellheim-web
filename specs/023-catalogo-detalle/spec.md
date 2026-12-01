@@ -51,6 +51,9 @@
 
 ## Supuestos
 
+- **Contrato verificado (2026-12-01)**: producción entrega `varianteId` en cada variante del detalle e `imagenesPorColor` (`color`, `posicion`, `url`).
+- **Limitación conocida**: el listado solo trae `imagenUrl` (hoy la primera imagen del detalle, el arte); la API aún no ofrece portada con mockup.
+- **Compra aplazada (US3)**: mientras no existan HU-24 y HU-27, los botones se muestran deshabilitados con el aviso «próximamente».
 - El contrato de HU-19 trae listado paginado, filtros, detalle con imágenes, colores y tallas, y los precios por variante; si no los trae, se anota y se pide ajustar el contrato al backend.
 - Agregar al carrito usa la interfaz del store de HU-24; si HU-24 no está, se publica el gancho y se espera.
 - Los tokens y componentes de marca son los de HU-11.

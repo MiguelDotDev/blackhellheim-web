@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5068/"
+      "url": "https://bhh-api.nicedune-918af756.westus3.azurecontainerapps.io/"
     }
   ],
   "paths": {
@@ -2087,6 +2087,25 @@
         "type": "string",
         "format": "binary"
       },
+      "ImagenCatalogoDto": {
+        "required": [
+          "color",
+          "posicion",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "color": {
+            "type": "string"
+          },
+          "posicion": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "ImagenMockupDto": {
         "required": [
           "id",
@@ -2257,7 +2276,8 @@
           "imagenes",
           "colores",
           "tallas",
-          "variantes"
+          "variantes",
+          "imagenesPorColor"
         ],
         "type": "object",
         "properties": {
@@ -2295,6 +2315,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VarianteCatalogoDto"
+            }
+          },
+          "imagenesPorColor": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImagenCatalogoDto"
             }
           }
         }
@@ -2503,6 +2529,7 @@
       },
       "VarianteCatalogoDto": {
         "required": [
+          "varianteId",
           "color",
           "codigoColor",
           "talla",
@@ -2511,6 +2538,10 @@
         ],
         "type": "object",
         "properties": {
+          "varianteId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "color": {
             "type": "string"
           },

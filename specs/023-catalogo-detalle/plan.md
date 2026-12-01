@@ -12,7 +12,7 @@ Páginas públicas de catálogo y detalle con selector de variante, que consumen
 - **D2 Precios**: se formatean con `Intl.NumberFormat('es-MX')` sobre el número recibido; sin sumas ni descuentos. Si el contrato entrega el precio en unidades menores o ya formateado, se muestra tal cual lo define el contrato (se confirma en T002); el formato es solo presentación y nunca recalcula ni redondea el importe.
 - **D3 Filtros en la dirección**: `vue-router` con `query`, sin dependencias nuevas.
 - **D4 Detalle por slug**: la ruta del front es `/catalogo/:slug` y el detalle se pide con `GET /catalogo/playeras/{slug}`; cada elemento del listado enlaza con su `slug`. No se usa id.
-- **D5 Operaciones del contrato** (T002): `listarPlayeras` (`GET /catalogo/playeras`; query `pagina`, `tamano`, `texto`, `color`, `talla`, `precioMin`, `precioMax`, `orden`) y `obtenerPlayera` (`GET /catalogo/playeras/{slug}`). El precio llega como número en MXN (`precioDesdeMxn`, `precioMxn`) o `null` si no hay tipo de cambio.
+- **D5 Operaciones del contrato** (T002): `listarPlayeras` (`GET /catalogo/playeras`; query `pagina`, `tamano`, `texto`, `color`, `talla`, `precioMin`, `precioMax`, `orden`) y `obtenerPlayera` (`GET /catalogo/playeras/{slug}`). El precio llega como número en MXN (`precioDesdeMxn`, `precioMxn`) o `null` si no hay tipo de cambio. Observado en producción (2026-12-01), no descrito en el contrato: `orden` admite `novedad`, `precio_asc`, `precio_desc`, `nombre`; `pagina` ≥ 1; `tamano` 1–50; `color`, `talla` y `texto` no distinguen mayúsculas; color, talla y precio se evalúan sobre una misma variante.
 
 ## Verificación de la constitución
 
@@ -32,7 +32,8 @@ src/paginas/catalogo/  src/paginas/detalle-producto/  mock/respuestas.ts (+ cat�
 
 ## Riesgos
 
-- **R-1**: Contrato copiado (T001); falta confirmarlo contra producción.
+- **R-1** (cerrado 2026-12-01): contrato confirmado contra producción (T001).
 - **R-2**: Imágenes pesadas: tamaños y `loading=lazy`; medir con HU-41.
-- **R-3**: `VarianteCatalogoDto` no trae identificador de variante (solo `color`, `codigoColor`, `talla`, `precioMxn`, `disponible`) y FR-003/D1 envían identificadores al carrito: pedir el ajuste al backend antes de T009.
-- **R-4**: `imagenes` es una lista de URL sin color asociado: no se puede cambiar la imagen principal por color (US2, escenario 3) sin ajustar el contrato.
+- **R-3** (cerrado 2026-12-01): `VarianteCatalogoDto` trae `varianteId` (uuid).
+- **R-4** (cerrado 2026-12-01): `PlayeraDetalleDto.imagenesPorColor` asocia cada imagen a un color; si el color no tiene, se usan `imagenes`.
+- **R-5**: El listado no trae portada con mockup; la tarjeta usa `imagenUrl`.

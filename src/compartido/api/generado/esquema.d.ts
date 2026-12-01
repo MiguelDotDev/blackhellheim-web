@@ -402,6 +402,11 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        ImagenCatalogoDto: {
+            color: string;
+            posicion: string;
+            url: string;
+        };
         ImagenMockupDto: {
             /** Format: uuid */
             id: string;
@@ -461,6 +466,7 @@ export interface components {
             colores: components["schemas"]["ColorDto"][];
             tallas: string[];
             variantes: components["schemas"]["VarianteCatalogoDto"][];
+            imagenesPorColor: components["schemas"]["ImagenCatalogoDto"][];
         };
         PlayeraResumenDto: {
             slug: string;
@@ -523,6 +529,8 @@ export interface components {
             moneda: string;
         };
         VarianteCatalogoDto: {
+            /** Format: uuid */
+            varianteId: string;
             color: string;
             codigoColor: string;
             talla: string;
