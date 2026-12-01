@@ -26,15 +26,17 @@
 ## Fase 4: Detalle y variantes (US2)
 
 - [X] T007 [FE] Escribir primero pruebas del selector de variante (disponibilidad, cambio de imagen y precio, teclado, estado no solo por color) e implementar `funcionalidades/elegir-variante` (FR-004, FR-005)
-- [ ] T008 [FE] Implementar la galería accesible y `paginas/detalle-producto` en la ruta `/catalogo/:slug` (detalle resuelto por slug) con 404 y marcador con texto alternativo si una imagen no carga (FR-005, FR-006)
+- [X] T008 [FE] Implementar la galería accesible y `paginas/detalle-producto` en la ruta `/catalogo/:slug` (detalle resuelto por slug) con 404 y marcador con texto alternativo si una imagen no carga (FR-005, FR-006)
 
 ## Fase 5: Compra (US3)
 
 - [ ] T009 [FE] Escribir primero pruebas de Agregar al carrito y Comprar ahora (variante exacta, falta color/talla, deshabilitado sin existencia) e implementar contra la interfaz de HU-24/HU-27 (FR-003, FR-004)
+  - Parcial (2026-12-01): botones deshabilitados con motivo (falta color/talla, sin existencia) y aviso «próximamente», con pruebas. Pendiente: pasar la variante al carrito y llevar al checkout cuando existan HU-24 y HU-27.
 
 ## Fase 6: Prueba real
 
 - [ ] T010 [MANUAL] Probar catálogo y detalle contra la API real con imágenes de Printful
+  - Incluye: listado, filtros, cambio de color y talla, slug inexistente, uso solo con teclado y vista en teléfono.
 
 ## Fase final: Cierre
 
