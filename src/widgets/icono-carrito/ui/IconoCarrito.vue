@@ -15,13 +15,13 @@ const nombre = computed(() => {
   <RouterLink
     to="/carrito"
     :aria-label="nombre"
-    class="inline-flex min-h-11 items-center gap-2"
+    class="inline-flex min-h-11 items-center gap-2 no-underline"
   >
-    Carrito
+    <span class="underline">Carrito</span>
     <span
       v-if="carrito.cuantas"
       aria-hidden="true"
-      class="rounded-full bg-primario px-2 text-sm font-semibold text-sobre-primario no-underline"
+      class="rounded-full bg-primario px-2 text-sm font-semibold text-sobre-primario"
     >{{ carrito.cuantas }}</span>
   </RouterLink>
 </template>

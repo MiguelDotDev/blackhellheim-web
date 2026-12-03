@@ -43,15 +43,23 @@ const agregando = ref(false)
 const resultado = ref<{ ok: boolean; mensaje: string; enlace?: boolean }>()
 watch([color, talla, playera], () => (resultado.value = undefined))
 
+/** El motivo ya está a la vista: se vacía y se repone para que el lector lo anuncie otra vez, sin duplicarlo. */
+const repitiendo = ref(false)
+function repetirMotivo() {
+  resultado.value = undefined
+  repitiendo.value = true
+  setTimeout(() => (repitiendo.value = false), 100)
+}
+
 async function agregar() {
   const p = playera.value
   if (!p || agregando.value) return
   const variante = buscarVariante(p, color.value, talla.value)
-  if (motivo.value || !variante) return void (resultado.value = { ok: true, mensaje: motivo.value ?? '' })
+  if (motivo.value || !variante) return repetirMotivo()
   agregando.value = true
   resultado.value = undefined
   const elegida = `${p.nombre}, ${variante.color}, talla ${variante.talla}`
-  const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId })
+  const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId, nombre: p.nombre, color: variante.color, talla: variante.talla })
   agregando.value = false
   resultado.value = r.ok ? { ok: true, mensaje: `Agregaste ${elegida} al carrito.`, enlace: true } : r
 }
@@ -139,7 +147,7 @@ async function agregar() {
           aria-live="polite"
           class="text-sm text-texto-secundario"
         >
-          {{ motivo }}
+          {{ repitiendo ? '' : motivo }}
         </p>
         <p
           data-resultado

@@ -44,7 +44,7 @@ export function reiniciarMock() {
   reiniciarCompra()
 }
 
-export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>): Respuesta {
+export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
   return {
     estado,
     cuerpo: {
@@ -54,6 +54,7 @@ export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 |
       codigo,
       idCorrelacion: crypto.randomUUID(),
       ...(errores && { errores }),
+      ...(detalle && { detail: detalle }),
     } satisfies Problema,
   }
 }

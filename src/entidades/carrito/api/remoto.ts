@@ -13,6 +13,7 @@ export function crearCarritoRemoto(api: ReturnType<typeof crearClienteApi>) {
       resolver(() => api.PUT('/carrito/lineas/{disenoSlug}/{varianteId}', { params: { path: { disenoSlug, varianteId } }, body: { cantidad } })),
     /** El 204 no trae carrito: queda sin líneas y sin total. */
     vaciar: () => resolver<undefined>(() => api.DELETE('/carrito')),
-    fusionar: (lineas: Linea[]) => resolver(() => api.POST('/carrito/fusionar', { body: { lineas } })),
+    fusionar: (lineas: Linea[]) =>
+      resolver(() => api.POST('/carrito/fusionar', { body: { lineas: lineas.map(({ disenoSlug, varianteId, cantidad }) => ({ disenoSlug, varianteId, cantidad })) } })),
   }
 }

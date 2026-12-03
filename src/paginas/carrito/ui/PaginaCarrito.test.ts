@@ -141,7 +141,8 @@ describe('página del carrito con sesión', () => {
     await useCarrito().agregar({ disenoSlug: 'retirada', varianteId: 'x' })
     await conSesion()
     const w = await montar()
-    expect(w.get('[data-omitidas]').text()).toContain('retirada')
+    expect(w.get('[data-omitidas]').text()).toContain('Playera sin nombre disponible')
+    expect(w.get('[data-omitidas]').text()).not.toContain('retirada')
     expect(w.get('[data-omitidas]').text()).toContain('ya no está disponible')
   })
   it('con la fusión pendiente avisa, lista y permite reintentar', async () => {
@@ -165,5 +166,84 @@ describe('página del carrito con sesión', () => {
     await w.get('[data-reintentar]').trigger('click')
     await asentar()
     expect(w.text()).toContain('Tu carrito está vacío')
+  })
+})
+
+describe('reintentar', () => {
+  const botones = [
+    ['la fusión', 'POST /carrito/fusionar', '[data-reintentar-fusion]', 'Se unió tu carrito a tu cuenta'],
+    ['la carga', 'GET /carrito', '[data-reintentar]', 'Se cargó tu carrito'],
+  ] as const
+  async function conFallo(peticion: string, selector: string) {
+    await useCarrito().agregar(a)
+    // Para el fallo de carga no debe haber nada que fusionar.
+    if (peticion.startsWith('GET')) await useCarrito().vaciar()
+    fallar = (c) => c === peticion
+    await conSesion()
+    const w = await montar()
+    const boton = w.get<HTMLButtonElement>(selector)
+    boton.element.focus()
+    return { w, boton }
+  }
+  it.each(botones)('F1: si %s sale bien lo anuncia y lleva el foco al título', async (_, peticion, selector, anuncio) => {
+    const { w, boton } = await conFallo(peticion, selector)
+    fallar = () => false
+    await boton.trigger('click')
+    await asentar()
+    expect(w.get('[role="status"]').text()).toContain(anuncio)
+    expect(document.activeElement).toBe(w.get('h1').element)
+  })
+  it.each(botones)('F2: si %s vuelve a fallar lo anuncia con el motivo y conserva el foco', async (_, peticion, selector) => {
+    const { w, boton } = await conFallo(peticion, selector)
+    const aviso = () => w.find('[data-fallo]')
+    expect(aviso().exists()).toBe(false)
+    await boton.trigger('click')
+    await asentar()
+    expect(aviso().attributes('role')).toBe('alert')
+    expect(aviso().text()).toContain('volvió a fallar')
+    expect(aviso().text()).toContain('No hay conexión')
+    expect(document.activeElement).toBe(boton.element)
+    // Un segundo intento inserta una alerta nueva: se vuelve a anunciar.
+    const anterior = aviso().element
+    await boton.trigger('click')
+    await asentar()
+    expect(aviso().element).not.toBe(anterior)
+  })
+})
+
+describe('F5: pendientes y omitidas se nombran sin slug', () => {
+  const v = playera.variantes[0]
+  const texto = `${playera.nombre}, ${v.color}, talla ${v.talla}`
+  async function pendiente(linea: Parameters<ReturnType<typeof useCarrito>['agregar']>[0]) {
+    await useCarrito().agregar(linea)
+    fallar = (c) => c === 'POST /carrito/fusionar' || c.startsWith('GET /catalogo')
+    await conSesion()
+  }
+  it('con las etiquetas guardadas, aun sin catálogo', async () => {
+    await pendiente({ ...a, nombre: playera.nombre, color: v.color, talla: v.talla })
+    const w = await montar()
+    const seccion = w.get('[data-pendientes]')
+    expect(seccion.text()).toContain(texto)
+    expect(seccion.text()).not.toContain(slug)
+    expect(seccion.get('li button').attributes('aria-label')).toBe(`Quitar de pendientes: ${texto}`)
+  })
+  it('sin etiquetas, las resuelve con el catálogo', async () => {
+    await useCarrito().agregar(a)
+    fallar = (c) => c === 'POST /carrito/fusionar'
+    await conSesion()
+    expect((await montar()).get('[data-pendientes]').text()).toContain(texto)
+  })
+  it('sin etiquetas ni catálogo, usa un texto genérico', async () => {
+    await pendiente(a)
+    const seccion = (await montar()).get('[data-pendientes]')
+    expect(seccion.text()).toContain('Playera sin nombre disponible')
+    expect(seccion.text()).not.toContain(slug)
+  })
+  it('las omitidas usan las etiquetas de la línea enviada', async () => {
+    await useCarrito().agregar({ disenoSlug: 'retirada', varianteId: 'x', nombre: 'Cuervo', color: 'Negro', talla: 'M' })
+    await conSesion()
+    const seccion = (await montar()).get('[data-omitidas]')
+    expect(seccion.text()).toContain('Cuervo, Negro, talla M:')
+    expect(seccion.text()).not.toContain('retirada')
   })
 })

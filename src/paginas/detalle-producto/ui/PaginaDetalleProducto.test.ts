@@ -95,9 +95,15 @@ describe('detalle de producto', () => {
     expect(agregar(w).attributes('aria-disabled')).toBe('true')
     expect(agregar(w).attributes('disabled')).toBeUndefined() // sigue alcanzable con teclado
     expect(agregar(w).attributes('aria-describedby')).toBe('motivo-compra')
+    const motivo = w.get('#motivo-compra')
     await agregar(w).trigger('click')
-    await asentar()
-    expect(w.get('[data-resultado]').text()).toBe('Elige una talla.')
+    // Se vacía y se repone la única región viva: el lector lo vuelve a anunciar una vez.
+    expect(motivo.attributes('aria-live')).toBe('polite')
+    expect(motivo.text()).toBe('')
+    await new Promise((r) => setTimeout(r, 150))
+    expect(motivo.text()).toBe('Elige una talla.')
+    expect(w.text().split('Elige una talla.')).toHaveLength(2)
+    expect(w.find('[role="alert"]').exists()).toBe(false)
     expect(useCarrito().lineas).toEqual([])
   })
   it('agrega la variante exacta elegida y lo anuncia con enlace al carrito', async () => {
@@ -109,12 +115,21 @@ describe('detalle de producto', () => {
     await agregar(w).trigger('click')
     await asentar()
     const elegida = playera.variantes.find((v) => v.color === 'Ash' && v.talla === 'L')!
-    expect(useCarrito().lineas).toEqual([{ disenoSlug: playera.slug, varianteId: elegida.varianteId, cantidad: 1 }])
+    expect(useCarrito().lineas).toMatchObject([{ disenoSlug: playera.slug, varianteId: elegida.varianteId, cantidad: 1 }])
     expect(w.get('[data-resultado]').attributes('role')).toBe('status')
     expect(w.get('[data-resultado]').text()).toContain('Agregaste')
     expect(w.get('[data-resultado] a').attributes('href')).toBe('/carrito')
     await w.find('input[value="M"]').setValue()
     expect(w.get('[data-resultado]').text()).toBe('')
+  })
+  it('F5: la línea guarda nombre, color y talla para mostrar, sin precios', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    await w.find('input[value="M"]').setValue()
+    await agregar(w).trigger('click')
+    await asentar()
+    const v = playera.variantes.find((x) => x.color === 'Aqua' && x.talla === 'M')!
+    expect(useCarrito().lineas).toEqual([{ disenoSlug: playera.slug, varianteId: v.varianteId, cantidad: 1, nombre: playera.nombre, color: 'Aqua', talla: 'M' }])
   })
   it('variante sin existencia: no se agrega', async () => {
     red.mockImplementation(async () => Response.json({ ...playera, variantes: playera.variantes.map((v) => ({ ...v, disponible: v.talla !== 'M' })) }))
@@ -133,7 +148,7 @@ describe('detalle de producto', () => {
     await useCarrito().agregar({ disenoSlug: playera.slug, varianteId: playera.variantes.find((v) => v.color === 'Aqua' && v.talla === 'M')!.varianteId }, 10)
     await agregar(w).trigger('click')
     await asentar()
-    expect(w.get('[role="alert"]').text()).toContain('La cantidad va de 1 a 10')
+    expect(w.get('[role="alert"]').text()).toContain('Ya tienes 10 en el carrito: Playera de Prueba Colorida, talla M.')
   })
   it('Comprar ahora sigue deshabilitado con aviso hasta HU-27', async () => {
     const { w } = await montar()

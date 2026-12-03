@@ -16,6 +16,10 @@ it('enlaza a /carrito con un contador de líneas accesible', async () => {
   await flushPromises()
   expect(enlace().attributes('aria-label')).toBe('Carrito, 1 playera distinta')
   expect(w.text()).toContain('1')
+  // F7: el subrayado va solo en el texto; un hijo no puede quitarse el que pinta su enlace.
+  expect(enlace().classes()).toContain('no-underline')
+  const subrayado = w.get('.underline')
+  expect(subrayado.text()).toBe('Carrito')
   await useCarrito().agregar({ disenoSlug: 'dos', varianteId: 'v' })
   expect(enlace().attributes('aria-label')).toBe('Carrito, 2 playeras distintas')
 })

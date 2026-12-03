@@ -36,10 +36,20 @@ const metodos: Esquemas['MetodoEnvioDto'][] = [{ id: 'STANDARD', nombre: 'Están
 const domicilioValido = (d: Partial<Esquemas['DomicilioSolicitud']> | undefined, campos: (keyof Esquemas['DomicilioSolicitud'])[]) =>
   campos.every((c) => d?.[c]?.trim()) && /^\d{5}$/.test(d?.codigoPostal ?? '')
 
+// Códigos y mensajes del API real (ErrorUniforme).
+const fallos = {
+  502: ['proveedor_fallo', 'El proveedor de impresión no pudo atender la solicitud.'],
+  503: ['proveedor_saturado', 'El proveedor de impresión está limitando las solicitudes. Intenta de nuevo en unos segundos.'],
+  504: ['proveedor_tiempo_agotado', 'El proveedor de impresión tardó demasiado en responder.'],
+} as const
+
 /** Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor. */
 export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
   const fallo = Number(cabeceras['x-mock-fallo'])
-  if (fallo === 502 || fallo === 503 || fallo === 504) return problema(fallo, 'proveedor_no_disponible')
+  if (fallo === 502 || fallo === 503 || fallo === 504) {
+    const [codigo, detalle] = fallos[fallo]
+    return problema(fallo, codigo, undefined, detalle)
+  }
   const lineas = carritos.get(usuario) ?? []
   const guardar = (nuevas: Linea[]) => (carritos.set(usuario, nuevas), carritoDto(nuevas))
 

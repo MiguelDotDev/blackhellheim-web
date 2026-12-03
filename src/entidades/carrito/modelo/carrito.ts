@@ -3,17 +3,24 @@ import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { crearCarritoLocal } from '../api/local'
 import { crearCarritoRemoto, type Carrito, type LineaOmitida } from '../api/remoto'
 import type { Resultado } from '@/compartido/api'
-import { cantidadValida, MAX_CANTIDAD, MAX_LINEAS, misma, type ClaveLinea, type Linea } from './lineas'
+import { cantidadValida, etiquetasDe, MAX_CANTIDAD, MAX_LINEAS, misma, type ClaveLinea, type Etiquetas, type Linea } from './lineas'
 
 export type ResultadoCarrito = { ok: true } | { ok: false; mensaje: string }
 const bien: ResultadoCarrito = { ok: true }
 const mal = (mensaje: string): ResultadoCarrito => ({ ok: false, mensaje })
 const topeCantidad = `La cantidad va de 1 a ${MAX_CANTIDAD} por playera.`
+const yaTienes = ({ nombre, talla }: Etiquetas) => {
+  const cual = [nombre, talla && `talla ${talla}`].filter(Boolean).join(', ')
+  return `Ya tienes ${MAX_CANTIDAD} en el carrito${cual && `: ${cual}`}.`
+}
 const topeLineas = `El carrito admite ${MAX_LINEAS} playeras distintas.`
 
 function motivoDe(r: Extract<Resultado<unknown>, { ok: false }>) {
   if (r.estado === 0) return 'No hay conexión con el servidor.'
-  return Object.values(r.errores ?? {})[0]?.[0] ?? r.detalle ?? 'No pudimos actualizar el carrito.'
+  const respaldo = [502, 503, 504].includes(r.estado)
+    ? 'No pudimos conectar con el servidor. Tu carrito sigue guardado en este navegador.'
+    : 'No pudimos actualizar el carrito.'
+  return Object.values(r.errores ?? {})[0]?.[0] ?? r.detalle ?? respaldo
 }
 
 /** Resta lo ya fusionado; conserva lo que se haya agregado entretanto (otra pestaña). */
@@ -33,7 +40,7 @@ export const useCarrito = defineStore('carrito', () => {
   const remoto = shallowRef<Carrito>()
   const api = shallowRef<ReturnType<typeof crearCarritoRemoto>>()
   const modo = computed(() => (api.value ? 'servidor' : 'local'))
-  const omitidas = shallowRef<LineaOmitida[]>([])
+  const omitidas = shallowRef<(LineaOmitida & Etiquetas)[]>([])
   const avisoFusion = ref('')
   const error = ref('')
   /** Cambia al entrar o salir de la sesión: las respuestas anteriores se ignoran. */
@@ -71,10 +78,11 @@ export const useCarrito = defineStore('carrito', () => {
   async function refrescar() {
     const r = await enServidor((s) => s.obtener())
     if (!r.ok && api.value) error.value = r.mensaje
+    return r
   }
   const cargar = () => enCola(async () => {
     adoptar(await local.leer())
-    if (api.value) await refrescar()
+    return api.value ? refrescar() : bien
   })
 
   /**
@@ -84,7 +92,7 @@ export const useCarrito = defineStore('carrito', () => {
    */
   const fusionar = () => enCola(() => conCerrojo(async () => {
     const servidor = api.value
-    if (!servidor) return
+    if (!servidor) return bien
     const mia = version
     adoptar(await local.leer())
     const enviadas = locales.value
@@ -94,14 +102,16 @@ export const useCarrito = defineStore('carrito', () => {
       adoptar(await local.mutar((a) => restar(a, enviadas)))
       canal?.postMessage('cambio')
     }
-    if (mia !== version) return
+    if (mia !== version) return mal('La sesión cambió. Revisa tu carrito.')
     if (r.ok) {
       remoto.value = r.data.carrito
-      omitidas.value = r.data.omitidas
+      omitidas.value = r.data.omitidas.map((o) => ({ ...etiquetasDe(enviadas.find((e) => misma(e, o))), ...o }))
       avisoFusion.value = error.value = ''
+      return bien
     } else {
       avisoFusion.value = `No pudimos unir el carrito de este navegador con tu cuenta: se conserva aquí. ${motivoDe(r)}`
       await refrescar()
+      return mal(motivoDe(r))
     }
   }))
 
@@ -143,21 +153,23 @@ export const useCarrito = defineStore('carrito', () => {
       reiniciar()
       return cargar()
     },
-    agregar: ({ disenoSlug, varianteId }: ClaveLinea, cantidad = 1) => {
-      const nueva = { disenoSlug, varianteId, cantidad }
+    agregar: (elegida: ClaveLinea & Etiquetas, cantidad = 1) => {
+      const { disenoSlug, varianteId } = elegida
+      const nueva = { disenoSlug, varianteId, cantidad, ...etiquetasDe(elegida) }
       return segunModo(
         () => mutarLocal((actuales) => {
           const previa = actuales.find((l) => misma(l, nueva))
           if (!previa) return actuales.length >= MAX_LINEAS ? topeLineas : [...actuales, { ...nueva, cantidad: Math.min(cantidad, MAX_CANTIDAD) }]
-          if (Number(previa.cantidad) >= MAX_CANTIDAD) return topeCantidad
-          return actuales.map((l) => (l === previa ? { ...l, cantidad: Math.min(Number(l.cantidad) + cantidad, MAX_CANTIDAD) } : l))
+          if (Number(previa.cantidad) >= MAX_CANTIDAD) return yaTienes({ ...previa, ...nueva })
+          return actuales.map((l) => (l === previa ? { ...l, ...nueva, cantidad: Math.min(Number(l.cantidad) + cantidad, MAX_CANTIDAD) } : l))
         }),
         async () => {
           // El PUT fija la cantidad: se parte del carrito recién leído para no rebajarlo.
           const leido = await enServidor((s) => s.obtener())
           if (!leido.ok) return leido
-          const previa = Number(lineas.value.find((l) => misma(l, nueva))?.cantidad ?? 0)
-          if (previa >= MAX_CANTIDAD) return mal(topeCantidad)
+          const enCuenta = remoto.value?.lineas.find((l) => misma(l, nueva))
+          const previa = Number(enCuenta?.cantidad ?? 0)
+          if (previa >= MAX_CANTIDAD) return mal(yaTienes({ nombre: enCuenta?.disenoNombre, talla: enCuenta?.talla }))
           return enServidor((s) => s.fijar(nueva, Math.min(previa + cantidad, MAX_CANTIDAD)))
         },
       )

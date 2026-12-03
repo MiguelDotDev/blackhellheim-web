@@ -105,6 +105,32 @@ describe('carrito con sesión y fusión', () => {
     expect(carrito.avisoFusion).toBe('')
     expect(carrito.lineas.map((l) => l.cantidad)).toEqual([2])
   })
+  it.each([502, 503, 504])('F4: un %i sin detail usa el texto de respaldo', async (estado) => {
+    const { sesion, carrito } = await abrir()
+    await sesion.registrar(ana)
+    await asentar()
+    interceptar = (c) => (c.startsWith('PUT') ? Promise.resolve(Response.json({ status: estado }, { status: estado })) : undefined)
+    expect(await carrito.agregar(a)).toEqual({ ok: false, mensaje: 'No pudimos conectar con el servidor. Tu carrito sigue guardado en este navegador.' })
+  })
+  it('F5: las etiquetas de la línea local no se envían al servidor', async () => {
+    const { sesion, carrito } = await abrir()
+    await carrito.agregar({ ...a, nombre: 'Cuervo', color: 'Negro', talla: 'M' })
+    let enviado: unknown
+    vi.stubGlobal('fetch', async (r: Request) => {
+      if (r.url.endsWith('/carrito/fusionar')) enviado = await r.clone().json()
+      return red(r)
+    })
+    await sesion.registrar(ana)
+    await asentar()
+    expect(enviado).toEqual({ lineas: [{ ...a, cantidad: 1 }] })
+  })
+  it('F6: con sesión, agregar una variante que ya tiene 10 lo dice con nombre y talla', async () => {
+    const { sesion, carrito } = await abrir()
+    await sesion.registrar(ana)
+    await asentar()
+    await carrito.agregar(a, 10)
+    expect(await carrito.agregar(a)).toEqual({ ok: false, mensaje: `Ya tienes 10 en el carrito: ${playera.nombre}, talla ${playera.variantes[0].talla}.` })
+  })
   it('al abrir la web con sesión renovada reintenta lo pendiente', async () => {
     const primera = await abrir()
     await primera.carrito.agregar(a)

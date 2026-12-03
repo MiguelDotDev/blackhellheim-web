@@ -70,9 +70,13 @@ describe('mock de envío, pedidos y pago', () => {
     expect(pedir('GET', `/pedidos/${crypto.randomUUID()}`).estado).toBe(404)
     expect(pedir('POST', `/pedidos/${id}/pago`).cuerpo).toMatchObject({ url: expect.stringMatching(/^https:/) })
   })
-  it.each([502, 503, 504])('simula %i con x-mock-fallo', (estado) => {
+  it.each([
+    [502, 'proveedor_fallo'],
+    [503, 'proveedor_saturado'],
+    [504, 'proveedor_tiempo_agotado'],
+  ])('simula %i con x-mock-fallo, con codigo y detail como el API', (estado, codigo) => {
     const r = pedir('POST', '/envios/cotizar', { cabeceras: { 'x-mock-fallo': String(estado) }, cuerpo: { domicilio, lineas } })
-    expect(r).toMatchObject({ estado, cuerpo: { status: estado, codigo: expect.any(String) } })
+    expect(r).toMatchObject({ estado, cuerpo: { status: estado, codigo, detail: expect.stringContaining('El proveedor de impresión') } })
   })
 })
 

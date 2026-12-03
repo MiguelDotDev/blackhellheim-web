@@ -6,7 +6,7 @@ import { formatearPrecio } from '@/entidades/producto'
 import { useFilas } from '../modelo/useFilas'
 
 const carrito = useCarrito()
-const filas = useFilas(carrito)
+const { filas, nombrar } = useFilas(carrito)
 const titulo = useTemplateRef('titulo')
 const cargando = ref(true)
 const anuncio = ref('')
@@ -28,6 +28,15 @@ async function cambiar(linea: Linea, etiqueta: string, evento: Event) {
   const cantidad = Number(control.value)
   if (!(await hacer(carrito.cambiarCantidad(linea, cantidad), `Cantidad actualizada a ${cantidad}: ${etiqueta}.`)))
     control.value = String(linea.cantidad)
+}
+/** Si sale bien, el botón desaparece: el foco va al título. Si falla, se queda en el botón. */
+async function reintentar(operacion: Promise<ResultadoCarrito>, hecho: string, intento: string) {
+  anuncio.value = fallo.value = ''
+  const r = await operacion
+  if (r.ok) {
+    anuncio.value = hecho
+    titulo.value?.focus()
+  } else fallo.value = `Volvimos a intentar ${intento} y volvió a fallar. ${r.mensaje}`
 }
 /** El botón pulsado desaparece: el foco vuelve al título. */
 async function quitando(operacion: Promise<ResultadoCarrito>, hecho: string) {
@@ -53,6 +62,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
     </p>
     <p
       v-if="fallo"
+      data-fallo
       role="alert"
       class="mb-4 rounded border border-error p-3"
     >
@@ -69,7 +79,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         type="button"
         data-reintentar
         :class="boton"
-        @click="carrito.cargar()"
+        @click="reintentar(carrito.cargar(), 'Se cargó tu carrito.', 'cargar el carrito')"
       >
         Reintentar
       </button>
@@ -100,12 +110,12 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           :key="`${l.disenoSlug}/${l.varianteId}`"
           class="flex flex-wrap items-center justify-between gap-2 py-1"
         >
-          <span>{{ l.disenoSlug }} × {{ l.cantidad }}</span>
+          <span>{{ nombrar(l) }} × {{ l.cantidad }}</span>
           <button
             type="button"
             :class="boton"
-            :aria-label="`Quitar de pendientes: ${l.disenoSlug}`"
-            @click="quitando(carrito.quitarPendiente(l), `Quitaste ${l.disenoSlug} de los pendientes.`)"
+            :aria-label="`Quitar de pendientes: ${nombrar(l)}`"
+            @click="quitando(carrito.quitarPendiente(l), `Quitaste ${nombrar(l)} de los pendientes.`)"
           >
             Quitar
           </button>
@@ -115,7 +125,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         type="button"
         data-reintentar-fusion
         :class="boton"
-        @click="carrito.fusionar()"
+        @click="reintentar(carrito.fusionar(), 'Se unió tu carrito a tu cuenta.', 'unir tu carrito')"
       >
         Reintentar
       </button>
@@ -133,7 +143,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           v-for="o in carrito.omitidas"
           :key="`${o.disenoSlug}/${o.varianteId}`"
         >
-          {{ o.disenoSlug }}: {{ o.motivo }}
+          {{ nombrar(o) }}: {{ o.motivo }}
         </li>
       </ul>
     </section>
