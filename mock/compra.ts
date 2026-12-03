@@ -1,0 +1,135 @@
+import type { components } from '../src/compartido/api/generado/esquema.d.ts'
+import { playera } from './catalogo.ts'
+import type { problema as crearProblema, Peticion, Respuesta } from './respuestas.ts'
+
+type Esquemas = components['schemas']
+type Linea = Esquemas['LineaFusionSolicitud']
+export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string }
+export type RespuestaCompra =
+  | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['SesionPagoDto']
+
+const MAX_LINEAS = 20
+const MAX_CANTIDAD = 10
+const carritos = new Map<string, Linea[]>()
+const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
+export function reiniciarCompra() {
+  carritos.clear()
+  pedidos.clear()
+}
+
+const buscar = (l: Linea) => (l.disenoSlug === playera.slug ? playera.variantes.find((v) => v.varianteId === l.varianteId) : undefined)
+const misma = (a: Linea, b: Linea) => a.disenoSlug === b.disenoSlug && a.varianteId === b.varianteId
+const enRango = (n: unknown, min = 1) => Number.isInteger(n) && (n as number) >= min && (n as number) <= MAX_CANTIDAD
+const validas = (lineas: unknown): lineas is Linea[] =>
+  Array.isArray(lineas) && lineas.length > 0 && lineas.length <= MAX_LINEAS && lineas.every((l: Linea) => buscar(l) && enRango(l.cantidad))
+
+function carritoDto(lineas: Linea[]): Esquemas['CarritoDto'] {
+  const detalle = lineas.map((l) => {
+    const v = buscar(l)!
+    const precio = v.precioMxn as number
+    return { ...l, disenoNombre: playera.nombre, color: v.color, talla: v.talla, disponible: v.disponible, precioUnitarioMxn: precio, subtotalMxn: precio * Number(l.cantidad) }
+  })
+  return { lineas: detalle, totalMxn: detalle.reduce((t, l) => t + (l.disponible ? l.subtotalMxn : 0), 0) }
+}
+
+const avisoAduanal = 'Tu envío podría generar cargos aduanales o impuestos de importación que paga quien lo recibe y que no están incluidos en este costo.'
+const metodos: Esquemas['MetodoEnvioDto'][] = [
+  { id: 'STANDARD', nombre: 'Envío estándar', diasMinimos: 6, diasMaximos: 8, costoMxn: 258, avisoAduanal },
+  { id: 'STANDARD_CARBON_OFFSET', nombre: 'Envío estándar con compensación de CO₂', diasMinimos: 6, diasMaximos: 8, costoMxn: 263, avisoAduanal },
+]
+/** Errores `domicilio.<campo>` como los nombra el API. */
+function erroresDomicilio(d: Partial<Esquemas['DomicilioSolicitud']> | undefined, campos: (keyof Esquemas['DomicilioSolicitud'])[]) {
+  const errores: Record<string, string[]> = {}
+  for (const c of campos) if (!d?.[c]?.trim()) errores[`domicilio.${c}`] = ['Este dato es obligatorio.']
+  if (!/^\d{5}$/.test(d?.codigoPostal ?? '')) errores['domicilio.codigoPostal'] = ['El código postal debe tener cinco dígitos.']
+  return errores
+}
+const invalida = 'Uno o más campos no son válidos.'
+
+// Códigos y mensajes del API real (ErrorUniforme).
+const fallos = {
+  502: ['proveedor_fallo', 'El proveedor de impresión no pudo atender la solicitud.'],
+  503: ['proveedor_saturado', 'El proveedor de impresión está limitando las solicitudes. Intenta de nuevo en unos segundos.'],
+  504: ['proveedor_tiempo_agotado', 'El proveedor de impresión tardó demasiado en responder.'],
+} as const
+
+/** Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor. */
+export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
+  const fallo = Number(cabeceras['x-mock-fallo'])
+  if (fallo === 502 || fallo === 503 || fallo === 504) {
+    const [codigo, detalle] = fallos[fallo]
+    return problema(fallo, codigo, undefined, detalle)
+  }
+  const lineas = carritos.get(usuario) ?? []
+  const guardar = (nuevas: Linea[]) => (carritos.set(usuario, nuevas), carritoDto(nuevas))
+
+  if (ruta === '/carrito') {
+    if (metodo === 'GET') return { estado: 200, cuerpo: carritoDto(lineas) }
+    if (metodo === 'DELETE') return (carritos.delete(usuario), { estado: 204 })
+  }
+  const fijar = /^\/carrito\/lineas\/([^/]+)\/([^/]+)$/.exec(ruta)
+  if (fijar && metodo === 'PUT') {
+    const nueva = { disenoSlug: decodeURIComponent(fijar[1]), varianteId: decodeURIComponent(fijar[2]), cantidad: cuerpo.cantidad as number }
+    if (!enRango(nueva.cantidad, 0)) return problema(400, 'validacion', { cantidad: ['La cantidad debe estar entre 0 y 10.'] })
+    const otras = lineas.filter((l) => !misma(l, nueva))
+    if (nueva.cantidad === 0) return { estado: 200, cuerpo: guardar(otras) }
+    if (!buscar(nueva)) return problema(400, 'validacion', { varianteId: ['La variante no existe para ese diseño.'] })
+    if (otras.length >= MAX_LINEAS) return problema(400, 'validacion', { lineas: ['El carrito admite 20 líneas.'] })
+    const actualizadas = lineas.some((l) => misma(l, nueva)) ? lineas.map((l) => (misma(l, nueva) ? nueva : l)) : [...lineas, nueva]
+    return { estado: 200, cuerpo: guardar(actualizadas) }
+  }
+  if (ruta === '/carrito/fusionar' && metodo === 'POST') {
+    if (!Array.isArray(cuerpo.lineas) || cuerpo.lineas.length > MAX_LINEAS) return problema(400, 'validacion', { lineas: ['Envía hasta 20 líneas.'] })
+    const suma = [...lineas]
+    const omitidas: Esquemas['LineaOmitidaDto'][] = []
+    for (const l of cuerpo.lineas as Linea[]) {
+      if (!buscar(l) || !(Number(l.cantidad) >= 1)) {
+        omitidas.push({ disenoSlug: l.disenoSlug, varianteId: l.varianteId, motivo: 'La playera o la variante ya no está disponible.' })
+        continue
+      }
+      const i = suma.findIndex((x) => misma(x, l))
+      const cantidad = Math.min(MAX_CANTIDAD, Number(l.cantidad) + (i < 0 ? 0 : Number(suma[i].cantidad)))
+      if (i < 0) suma.push({ ...l, cantidad })
+      else suma[i] = { ...l, cantidad }
+    }
+    if (suma.length > MAX_LINEAS) return problema(400, 'validacion', { lineas: ['El carrito admite 20 líneas.'] })
+    return { estado: 200, cuerpo: { carrito: guardar(suma), omitidas } }
+  }
+  if (ruta === '/envios/cotizar' && metodo === 'POST') {
+    const errores = erroresDomicilio(cuerpo.domicilio as Esquemas['DomicilioSolicitud'], ['ciudad'])
+    if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
+    if (Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
+    return { estado: 200, cuerpo: metodos }
+  }
+  if (ruta === '/pedidos' && metodo === 'POST') {
+    const clave = cabeceras['idempotency-key'] ?? ''
+    if (!clave || clave.length > 64) return problema(400, 'validacion', { 'Idempotency-Key': ['Envía una clave de 1 a 64 caracteres.'] })
+    const huella = JSON.stringify(cuerpo)
+    const previo = [...pedidos.values()].find((p) => p.usuario === usuario && p.clave === clave)
+    if (previo) return previo.huella === huella ? { estado: 200, cuerpo: previo.pedido } : problema(409, 'conflicto', undefined, 'Esa clave de idempotencia ya se usó con otro contenido.')
+    const domicilio = cuerpo.domicilio as Esquemas['DomicilioSolicitud']
+    const envio = metodos.find((m) => m.id === cuerpo.metodoEnvioId)
+    const errores = erroresDomicilio(domicilio, ['destinatario', 'telefono', 'calle', 'ciudad', 'estado'])
+    if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
+    if (!envio) errores.metodoEnvioId = ['Ese método de envío ya no está disponible; vuelve a cotizar.']
+    if (!validas(cuerpo.lineas) || !envio || Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
+    const dto = carritoDto(cuerpo.lineas)
+    const pedido: Esquemas['PedidoDto'] = {
+      id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
+      lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, varianteId: l.varianteId, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
+      subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
+    }
+    pedidos.set(pedido.id, { usuario, clave, huella, pedido })
+    carritos.delete(usuario)
+    return { estado: 201, cuerpo: pedido }
+  }
+  const uno = /^\/pedidos\/([^/]+)(\/pago)?$/.exec(ruta)
+  if (uno) {
+    const p = pedidos.get(uno[1])
+    const mio = p?.usuario === usuario ? p.pedido : undefined
+    if (!uno[2] && metodo === 'GET') return mio ? { estado: 200, cuerpo: mio } : problema(404, 'pedido_no_encontrado')
+    if (uno[2] && metodo === 'POST') {
+      return mio ? { estado: 200, cuerpo: { url: `https://checkout.blackhellheim.invalid/${mio.id}`, expiraUtc: new Date(Date.now() + 3_600_000).toISOString() } } : problema(404, 'pedido_no_encontrado')
+    }
+  }
+}

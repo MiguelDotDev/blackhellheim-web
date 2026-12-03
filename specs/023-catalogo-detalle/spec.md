@@ -15,7 +15,7 @@
 
 ### Historia de usuario 2 - Ver el detalle con galería y variantes (Prioridad: P1)
 
-1. **Dado** una playera, **Cuando** abre el detalle, **Entonces** ve la galería de imágenes, colores y tallas disponibles y el precio de la variante elegida.
+1. **Dado** una playera, **Cuando** abre su detalle en `/catalogo/:slug`, **Entonces** ve la galería de imágenes, colores y tallas disponibles y el precio de la variante elegida.
 2. **Dado** una variante sin existencia, **Cuando** la elige, **Entonces** la talla/color aparece no disponible y los botones de compra se deshabilitan con motivo.
 3. **Dado** un cambio de color o talla, **Cuando** lo elige, **Entonces** cambian la imagen principal y el precio mostrado (que viene del backend).
 
@@ -29,19 +29,19 @@
 
 - El precio nunca se calcula ni se redondea en el cliente: se muestra tal cual lo devuelve el backend (principio III).
 - Imagen que no carga: marcador con texto alternativo.
-- Producto inexistente (404): página de no encontrado de la app.
+- Slug inexistente o playera no publicada (404 de `GET /catalogo/playeras/{slug}`): página de no encontrado de la app.
 - Catálogo visto sin conexión: lo resuelve HU-39; aquí solo se deja el estado en un store reutilizable.
 - Respuesta lenta: esqueletos de carga; un fallo de red no borra lo ya mostrado.
 
 ## Requisitos *(obligatorio)*
 
-- **FR-001**: Rutas `/catalogo` y `/catalogo/:id` públicas, con filtros y página en la dirección.
+- **FR-001**: Rutas `/catalogo` y `/catalogo/:slug` públicas, con filtros y página en la dirección. El listado usa `GET /catalogo/playeras`; el detalle se resuelve por **slug** con `GET /catalogo/playeras/{slug}` (la API no ofrece detalle por id).
 - **FR-002**: Todos los tipos y llamadas salen del contrato generado de la API de catálogo (HU-19) y de precios (HU-20); sin tipos a mano (principio II).
 - **FR-003**: MUST NOT calcular, convertir ni enviar precios; el botón de compra solo envía identificadores de variante.
 - **FR-004**: Selector de variante accesible (grupo de opciones con etiquetas, teclado, estado no solo por color).
 - **FR-005**: Galería con teclado, texto alternativo y carga diferida de imágenes.
 - **FR-006**: Slices `entidades/producto`, `funcionalidades/elegir-variante` y `paginas/catalogo`, `paginas/detalle-producto`.
-- **FR-007**: Mock ampliado con listado y detalle que respeten el contrato.
+- **FR-007**: Mock ampliado con listado y detalle (por slug) que respeten el contrato.
 
 ## Criterios de éxito
 
@@ -51,6 +51,9 @@
 
 ## Supuestos
 
+- **Contrato verificado (2026-12-01)**: producción entrega `varianteId` en cada variante del detalle e `imagenesPorColor` (`color`, `posicion`, `url`).
+- **Limitación conocida**: el listado solo trae `imagenUrl` (hoy la primera imagen del detalle, el arte); la API aún no ofrece portada con mockup.
+- **Compra aplazada (US3)**: mientras no existan HU-24 y HU-27, los botones se muestran deshabilitados con el aviso «próximamente».
 - El contrato de HU-19 trae listado paginado, filtros, detalle con imágenes, colores y tallas, y los precios por variante; si no los trae, se anota y se pide ajustar el contrato al backend.
 - Agregar al carrito usa la interfaz del store de HU-24; si HU-24 no está, se publica el gancho y se espera.
 - Los tokens y componentes de marca son los de HU-11.
