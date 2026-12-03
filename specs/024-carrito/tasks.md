@@ -21,8 +21,9 @@
 
 ## Fase 3: Fusión y carrito con sesión
 
-- [ ] T006 [FE] Escribir primero pruebas de fusión (éxito, variante repetida decidida por el servidor, fallo conserva el local) y del repositorio remoto; implementar `entidades/carrito` con la interfaz agregar/cambiar cantidad/quitar/vaciar/contar usada por HU-23 y HU-27 (FR-004) y conectar el gancho de sesión iniciada de HU-14 (FR-002, FR-003)
-- [ ] T007 [FE] Prueba de cierre de sesión (vuelve a carrito local vacío) y sincronización entre pestañas (FR-006)
+- [X] T006 [FE] Escribir primero pruebas de fusión (éxito, variante repetida decidida por el servidor, fallo conserva el local) y del repositorio remoto; implementar `entidades/carrito` con la interfaz agregar/cambiar cantidad/quitar/vaciar/contar usada por HU-23 y HU-27 (FR-004) y conectar el gancho de sesión iniciada de HU-14 (FR-002, FR-003)
+  - El gancho se complementa con un intento al arrancar si la sesión se renovó (reintento de una fusión fallida). Las omitidas y lo pendiente se muestran en `/carrito` (T008).
+- [X] T007 [FE] Prueba de cierre de sesión (vuelve a carrito local vacío) y sincronización entre pestañas (FR-006)
 
 ## Fase 4: Interfaz
 

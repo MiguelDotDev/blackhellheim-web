@@ -37,6 +37,10 @@ mock/respuestas.ts (+ carrito)
 
 El mock (`mock/compra.ts`) simula esas operaciones; `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor.
 
+## Fusión: límite conocido
+
+`POST /carrito/fusionar` **suma** cantidades (tope 10) y **no es idempotente**. La web vacía el carrito local solo tras recibir una respuesta correcta; si el servidor aplicó la fusión y la respuesta se perdió, el reintento puede duplicar cantidades. No se resuelve en el cliente: requeriría una clave de idempotencia en el API. Web Locks evita que dos pestañas fusionen a la vez.
+
 ## Riesgos
 
 - **R-1**: Contrato de carrito inexistente hasta que el API lo publique.

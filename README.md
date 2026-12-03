@@ -73,3 +73,4 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); nunca precios. Si el navegador no deja guardar, vive en memoria.
 - `fake-indexeddb` (Apache-2.0) es dependencia solo de pruebas.
+- Con sesión se usa el carrito del servidor. Al iniciar sesión (y al abrir la web con sesión, si quedó algo) el local se envía a `POST /carrito/fusionar` y se vacía solo tras una respuesta correcta. **La fusión suma y no es idempotente:** si se pierde la respuesta, el reintento puede duplicar cantidades.
