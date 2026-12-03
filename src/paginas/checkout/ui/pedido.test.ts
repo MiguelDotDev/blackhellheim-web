@@ -42,7 +42,7 @@ describe('checkout: pedido y resumen', () => {
     for (const parte of ['Playera de Prueba Colorida', 'Subtotal', 'Envío estándar', '$258.00', 'Total']) expect(resumen).toContain(parte)
     expect(document.activeElement?.textContent?.trim()).toBe('Resumen del pedido')
     expect(w.get('[role="status"]').text()).toBe('Pedido creado.')
-    expect(w.get('[data-pagar]').attributes('disabled')).toBeDefined()
+    expect(w.get('[data-pagar]').attributes('aria-disabled')).toBe('false')
     expect(useCarrito().cuantas).toBe(0)
     expect(peticiones.slice(peticiones.indexOf(creaciones()[0]) + 1).every((p) => p.clave === 'GET /carrito')).toBe(true)
   })

@@ -4,10 +4,10 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useCarrito } from '@/entidades/carrito'
 import { OpcionesEnvio } from '@/funcionalidades/cotizar-envio'
 import { FormularioDomicilio } from '@/funcionalidades/direccion-envio'
+import { BotonPagar } from '@/funcionalidades/pagar'
 import { solicitar, useCheckout } from '../modelo/useCheckout'
 import ResumenPedido from './ResumenPedido.vue'
 
-const emit = defineEmits<{ pagar: [pedidoId: string] }>()
 const carrito = useCarrito()
 const checkout = useCheckout()
 const enrutador = useRouter()
@@ -190,24 +190,11 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
             >
               Cambiar envío
             </button>
-            <!-- Enganche de HU-29 (FR-007): `onPagar` recibe el id del pedido. -->
-            <button
-              type="button"
-              data-pagar
-              disabled
-              aria-describedby="aviso-pagar"
-              class="min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario"
-              @click="emit('pagar', checkout.pedido.id)"
-            >
-              Pagar
-            </button>
           </div>
-          <p
-            id="aviso-pagar"
-            class="mt-2 text-sm text-texto-secundario"
-          >
-            El pago estará disponible próximamente.
-          </p>
+          <BotonPagar
+            :pedido-id="checkout.pedido.id"
+            class="mt-4"
+          />
         </template>
         <template v-else>
           <p>{{ checkout.borrador.destinatario }}: {{ checkout.borrador.calle }}, {{ checkout.borrador.ciudad }}, {{ checkout.borrador.estado }}, C.P. {{ checkout.borrador.codigoPostal }}</p>

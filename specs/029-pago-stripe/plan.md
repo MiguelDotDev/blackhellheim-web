@@ -12,6 +12,12 @@ Slice `funcionalidades/pagar` con crear sesión, redirección y consulta del est
 - **D2 Consulta del estado**: reintentos con espera creciente (1, 2, 4, 8 s, máximo 5 intentos).
 - **D3 Clave de idempotencia**: solo si el contrato la define.
 
+## Contrato usado (T002)
+
+`specs/027-checkout/contratos/openapi.json` (ya lo usa `api:generar`; igual al de HU-24): `iniciarPago` (`POST /pedidos/{id}/pago` → `SesionPagoDto {url, expiraUtc}`) y `obtenerPedido` (`GET /pedidos/{id}` → `PedidoDto`). No define clave de idempotencia para el pago (D3: no se envía), ni instrucciones de pago diferido, ni un estado «fallido»: US3.1 no puede mostrar instrucciones y un pago fallido se ve como pendiente.
+
+La cancelación no muestra el carrito en la misma página (US2.3): el API lo vacía al crear el pedido; se ofrece pagar ese pedido y un enlace al carrito.
+
 ## Verificación de la constitución
 
 I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.

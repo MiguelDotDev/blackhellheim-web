@@ -75,7 +75,14 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - El domicilio sigue el contrato (destinatario, teléfono de 10 dígitos, calle con número y colonia, ciudad, estado y C.P.) y vive solo en memoria.
 
 - La cotización (`POST /envios/cotizar`) se pide al pasar al envío y se repite si cambian el domicilio o el carrito.
-- «Ver resumen del pedido» crea el pedido (`POST /pedidos`) y muestra los importes del servidor. La `Idempotency-Key` se reutiliza mientras no cambien carrito, domicilio ni envío. El API vacía el carrito. «Pagar» queda deshabilitado hasta HU-29.
+- «Ver resumen del pedido» crea el pedido (`POST /pedidos`) y muestra los importes del servidor. La `Idempotency-Key` se reutiliza mientras no cambien carrito, domicilio ni envío. El API vacía el carrito. «Pagar» (HU-29, abajo) inicia el pago.
+
+## Pago (HU-29)
+
+- «Pagar» llama a `POST /pedidos/{id}/pago` y redirige a la dirección devuelta, solo si es `https:`. Sin `stripe.js` ni claves.
+- `/pago/resultado?pedido=<id>` y `/pago/cancelado?pedido=<id>` toman el estado solo de `GET /pedidos/{id}` (con sesión). En resultado, un pedido `PendientePago` se reconsulta a 1, 2, 4 y 8 s.
+- Las URLs de retorno se configuran en el API (`Stripe__UrlExito`, `Stripe__UrlCancelacion`); falta apuntarlas a esas dos rutas.
+- Mock: la dirección de pago es ficticia (`.invalid`), así que se vuelve escribiendo la ruta. `x-mock-fallo: 400|409|502|503|504` en el pago; `x-mock-estado: Pagado` en `GET /pedidos/{id}` cambia el estado del pedido.
 
 ## Carrito (HU-24)
 
