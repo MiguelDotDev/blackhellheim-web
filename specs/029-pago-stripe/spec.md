@@ -53,3 +53,8 @@
 - El API (HU-29 api) crea la sesión, valida el webhook y expone el estado del pedido; la web remite a su contrato.
 - Cuenta de Stripe, claves y webhook los configura la desarrolladora y viven solo en el backend.
 - Los pagos diferidos solo se muestran como pendientes; su conciliación es del backend.
+
+## Pendientes (no implementados)
+
+- **Pago fallido e instrucciones de pago diferido**: `PedidoDto` no tiene estado «fallido» ni instrucciones. Un pago fallido se ve como «pendiente de pago» y US3.1 no muestra instrucciones. Requiere que el API lo publique en el contrato.
+- **Volver a un pedido sin la dirección de retorno**: no hay lista de pedidos hasta HU-34. Quien salga de `/pago/cancelado` o `/pago/resultado` no tiene desde la web un acceso a ese pedido.
