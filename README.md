@@ -74,6 +74,8 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - Ruta `/checkout` con sesión (`/acceso?destino=/checkout`). Con el carrito vacío lleva al catálogo; con líneas sin existencia o sin unir, pide volver al carrito.
 - El domicilio sigue el contrato (destinatario, teléfono de 10 dígitos, calle con número y colonia, ciudad, estado y C.P.) y vive solo en memoria.
 
+- La cotización (`POST /envios/cotizar`) se pide al pasar al envío y se repite si cambian el domicilio o el carrito.
+
 ## Carrito (HU-24)
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.
