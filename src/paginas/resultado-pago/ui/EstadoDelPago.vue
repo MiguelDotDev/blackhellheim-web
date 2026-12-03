@@ -87,7 +87,8 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       </button>
       <BotonPagar
         v-if="cancelado && fase === 'listo' && pedido?.estado === 'PendientePago'"
-        :pedido-id="pedido.id"
+        :pedido="pedido"
+        @actualizado="pedido = $event"
       />
     </template>
     <p class="mt-6">

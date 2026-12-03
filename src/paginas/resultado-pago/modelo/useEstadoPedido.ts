@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { crearClienteApi, type components } from '@/compartido/api'
 import { useSesion } from '@/entidades/sesion'
-import { obtenerPedido } from '../api/obtenerPedido'
+import { obtenerPedido } from '@/funcionalidades/pagar'
 
 /** Esperas entre consultas: 5 intentos en total (plan, D2). */
 export const ESPERAS_MS = [1000, 2000, 4000, 8000]

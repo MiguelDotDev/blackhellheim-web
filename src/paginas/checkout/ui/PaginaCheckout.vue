@@ -192,8 +192,9 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
             </button>
           </div>
           <BotonPagar
-            :pedido-id="checkout.pedido.id"
+            :pedido="checkout.pedido"
             class="mt-4"
+            @actualizado="checkout.pedido = $event"
           />
         </template>
         <template v-else>

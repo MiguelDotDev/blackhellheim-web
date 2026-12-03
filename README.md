@@ -79,7 +79,7 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 
 ## Pago (HU-29)
 
-- «Pagar» llama a `POST /pedidos/{id}/pago` y redirige a la dirección devuelta, solo si es `https:`. Sin `stripe.js` ni claves.
+- «Pagar» llama a `POST /pedidos/{id}/pago` y redirige a la dirección devuelta, solo si es `https:`. Sin `stripe.js` ni claves. Antes de redirigir relee el pedido: si el total cambió, lo muestra y pide pulsar otra vez.
 - `/pago/resultado?pedido=<id>` y `/pago/cancelado?pedido=<id>` toman el estado solo de `GET /pedidos/{id}` (con sesión). En resultado, un pedido `PendientePago` se reconsulta a 1, 2, 4 y 8 s.
 - Las URLs de retorno se configuran en el API (`Stripe__UrlExito`, `Stripe__UrlCancelacion`); falta apuntarlas a esas dos rutas.
 - Mock: la dirección de pago es ficticia (`.invalid`), así que se vuelve escribiendo la ruta. `x-mock-fallo: 400|409|502|503|504` en el pago; `x-mock-estado: Pagado` en `GET /pedidos/{id}` cambia el estado del pedido.

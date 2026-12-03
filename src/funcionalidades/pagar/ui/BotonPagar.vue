@@ -1,16 +1,22 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { RouterLink } from 'vue-router'
-import { crearClienteApi, type Resultado } from '@/compartido/api'
+import { crearClienteApi, type components, type Resultado } from '@/compartido/api'
+import { formatearPrecio } from '@/entidades/producto'
 import { useSesion } from '@/entidades/sesion'
 import { iniciarPago } from '../api/iniciarPago'
+import { obtenerPedido } from '../api/obtenerPedido'
 
-const props = defineProps<{ pedidoId: string }>()
+type Pedido = components['schemas']['PedidoDto']
+const props = defineProps<{ pedido: Pedido }>()
+const emit = defineEmits<{ actualizado: [pedido: Pedido] }>()
 const sesion = useSesion()
 /** Sigue en true tras redirigir: no se vuelve a llamar mientras carga Stripe. */
 const enviando = ref(false)
 const fallo = shallowRef<{ mensaje: string; errores?: string[]; verEstado?: boolean; reintentar?: boolean }>()
+const nuevoTotal = ref('')
 const aviso = useTemplateRef('aviso')
+const cambio = useTemplateRef('cambio')
 let montado = true
 
 function describir(r: Extract<Resultado<unknown>, { ok: false }>) {
@@ -26,11 +32,24 @@ async function pagar() {
   if (enviando.value) return
   enviando.value = true
   fallo.value = undefined
+  nuevoTotal.value = ''
   const api = crearClienteApi(undefined, { obtenerToken: () => sesion.token, renovar: sesion.renovar })
-  const r = await iniciarPago(api, props.pedidoId)
+  const r = await iniciarPago(api, props.pedido.id)
   if (!montado) return
   // Solo https: evita seguir una dirección `javascript:` o sin cifrar (plan, R-2).
-  if (r.ok && URL.parse(r.data.url)?.protocol === 'https:') return location.assign(r.data.url)
+  if (r.ok && URL.parse(r.data.url)?.protocol === 'https:') {
+    // Una sesión nueva recalcula los importes: si el total guardado ya no es el mostrado, se enseña antes de salir.
+    const actual = await obtenerPedido(api, props.pedido.id)
+    if (!montado) return
+    // Si la consulta falla se continúa: Stripe muestra el importe antes de cobrar.
+    if (!actual.ok || actual.data.totalMxn === props.pedido.totalMxn) return location.assign(r.data.url)
+    nuevoTotal.value = formatearPrecio(actual.data.totalMxn)
+    emit('actualizado', actual.data)
+    enviando.value = false
+    await nextTick()
+    cambio.value?.focus()
+    return
+  }
   fallo.value = r.ok ? { mensaje: 'El servidor devolvió una dirección de pago no válida.', reintentar: true } : describir(r)
   enviando.value = false
   await nextTick()
@@ -69,11 +88,21 @@ onBeforeUnmount(() => {
       </ul>
       <RouterLink
         v-if="fallo.verEstado"
-        :to="{ path: '/pago/resultado', query: { pedido: pedidoId } }"
+        :to="{ path: '/pago/resultado', query: { pedido: pedido.id } }"
       >
         Ver el estado del pedido
       </RouterLink>
     </div>
+    <p
+      v-if="nuevoTotal"
+      ref="cambio"
+      data-total-cambiado
+      role="alert"
+      tabindex="-1"
+      class="mb-3 rounded border border-borde p-3"
+    >
+      El total de tu pedido cambió: ahora es {{ nuevoTotal }}. Pulsa «Pagar» de nuevo para continuar.
+    </p>
     <button
       type="button"
       data-pagar

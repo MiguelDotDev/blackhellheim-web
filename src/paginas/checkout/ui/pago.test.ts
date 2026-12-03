@@ -47,6 +47,29 @@ describe('checkout: pagar', () => {
     expect(boton.attributes('aria-disabled')).toBe('true')
     expect(w.get('[data-estado-pago]').text()).toBe('Abriendo la página de pago…')
   })
+  it('si el total guardado cambió al crear la sesión, lo muestra y espera un segundo clic', async () => {
+    const { w } = await hastaPagar()
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => {
+      const res = await real(r)
+      return r.method === 'GET' && /\/pedidos\/[^/]+$/.test(r.url) ? Response.json({ ...(await res.json()), totalMxn: 999.99 }) : res
+    })
+    await pulsar(w)
+    expect(asignar).not.toHaveBeenCalled()
+    const cambio = w.get('[data-total-cambiado]')
+    expect(cambio.text()).toContain('$999.99')
+    expect(document.activeElement).toBe(cambio.element)
+    expect(w.get('[data-total]').text()).toContain('$999.99')
+    await pulsar(w)
+    expect(asignar).toHaveBeenCalledOnce()
+  })
+  it('si no se puede releer el pedido, redirige igual', async () => {
+    const { w } = await hastaPagar()
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.method === 'GET' && r.url.includes('/pedidos/') ? Response.json({}, { status: 500 }) : real(r)))
+    await pulsar(w)
+    expect(asignar).toHaveBeenCalledOnce()
+  })
   it('al restaurar la página desde el historial se puede volver a pagar', async () => {
     const { w } = await hastaPagar()
     await pulsar(w)
