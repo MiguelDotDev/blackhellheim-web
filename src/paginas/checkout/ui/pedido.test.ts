@@ -42,7 +42,7 @@ describe('checkout: pedido y resumen', () => {
     for (const parte of ['Playera de Prueba Colorida', 'Subtotal', 'Envío estándar', '$258.00', 'Total']) expect(resumen).toContain(parte)
     expect(document.activeElement?.textContent?.trim()).toBe('Resumen del pedido')
     expect(w.get('[role="status"]').text()).toBe('Pedido creado.')
-    expect(w.get('[data-pagar]').attributes('disabled')).toBeDefined()
+    expect(w.get('[data-pagar]').attributes('aria-disabled')).toBe('false')
     expect(useCarrito().cuantas).toBe(0)
     expect(peticiones.slice(peticiones.indexOf(creaciones()[0]) + 1).every((p) => p.clave === 'GET /carrito')).toBe(true)
   })
@@ -124,7 +124,7 @@ describe('checkout: pedido y resumen', () => {
   })
   it.each([
     [400, 'Revisa las líneas.'], [409, 'Esa clave ya se usó.'], [502, 'Proveedor caído.'], [503, 'Proveedor saturado.'], [504, 'Proveedor lento.'],
-  ])('%i: muestra el detail con foco y no pierde el carrito', async (estado, detail) => {
+  ])('%i: muestra el detail con foco sin afirmar nada del carrito', async (estado, detail) => {
     const real = globalThis.fetch
     let fallar = true
     vi.stubGlobal('fetch', async (r: Request) => {
@@ -137,7 +137,8 @@ describe('checkout: pedido y resumen', () => {
     const aviso = w.get('[data-fallo-envio]')
     expect(aviso.text()).toContain(detail)
     expect(aviso.text().includes(sinConfirmar)).toBe(estado >= 500)
-    expect(aviso.text().includes('Tu carrito no se pierde')).toBe(estado < 500)
+    // Un intento anterior pudo vaciar el carrito: el texto propio no afirma nada sobre él.
+    expect(aviso.text()).not.toContain('carrito')
     expect(peticiones.at(-1)!.clave).toBe(estado >= 500 ? 'GET /carrito' : 'POST /pedidos')
     expect(document.activeElement).toBe(aviso.element)
     expect(useCarrito().cuantas).toBe(1)
@@ -146,6 +147,18 @@ describe('checkout: pedido y resumen', () => {
     await pedir(w, null)
     expect(claves()[1] === claves()[0]).toBe(estado !== 409)
     expect(w.find('[data-resumen-pedido]').exists()).toBe(true)
+  })
+  it('tras una respuesta perdida que vació el carrito, un 400 al recotizar no promete conservarlo', async () => {
+    const { w } = await hastaEnvio()
+    fallos.de = (c) => (c === 'POST /pedidos' ? 'red' : undefined)
+    await pedir(w)
+    expect(useCarrito().cuantas).toBe(0)
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.url.endsWith('/envios/cotizar') ? Response.json({ detail: 'No válido.' }, { status: 400 }) : real(r)))
+    await w.get('[data-cambiar-domicilio]').trigger('click')
+    await llenar(w, { calle: 'Dos 2, Centro' })
+    expect(w.get('[data-fallo-envio]').text()).toContain('No válido.')
+    expect(w.get('[data-fallo-envio]').text()).not.toContain('carrito')
   })
   it('un 400 de domicilio vuelve al formulario; uno del método obliga a recotizar', async () => {
     const real = globalThis.fetch

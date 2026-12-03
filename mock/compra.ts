@@ -53,12 +53,24 @@ const fallos = {
   504: ['proveedor_tiempo_agotado', 'El proveedor de impresión tardó demasiado en responder.'],
 } as const
 
-/** Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor. */
+const fallosPago = {
+  400: ['validacion', 'Una línea del pedido ya no está disponible.'],
+  409: ['conflicto', 'Ya hay una ficha de pago pendiente para este pedido.'],
+  502: ['proveedor_fallo', 'La pasarela de pago no pudo atender la solicitud.'],
+  503: ['pago_no_disponible', 'El pago no está disponible en este momento.'],
+  504: ['proveedor_tiempo_agotado', 'La pasarela de pago tardó demasiado en responder.'],
+} as const
+
+/**
+ * Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor
+ * (en el pago también 400 y 409). `x-mock-estado` en `GET /pedidos/{id}` cambia el estado del pedido, como haría el webhook.
+ */
 export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
   const fallo = Number(cabeceras['x-mock-fallo'])
-  if (fallo === 502 || fallo === 503 || fallo === 504) {
-    const [codigo, detalle] = fallos[fallo]
-    return problema(fallo, codigo, undefined, detalle)
+  const tabla: Partial<Record<number, readonly [string, string]>> = /^\/pedidos\/[^/]+\/pago$/.test(ruta) ? fallosPago : fallos
+  if (tabla[fallo]) {
+    const [codigo, detalle] = tabla[fallo]!
+    return problema(fallo as keyof typeof fallosPago, codigo, undefined, detalle)
   }
   const lineas = carritos.get(usuario) ?? []
   const guardar = (nuevas: Linea[]) => (carritos.set(usuario, nuevas), carritoDto(nuevas))
@@ -127,9 +139,15 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
   if (uno) {
     const p = pedidos.get(uno[1])
     const mio = p?.usuario === usuario ? p.pedido : undefined
-    if (!uno[2] && metodo === 'GET') return mio ? { estado: 200, cuerpo: mio } : problema(404, 'pedido_no_encontrado')
+    if (!uno[2] && metodo === 'GET') {
+      if (mio && cabeceras['x-mock-estado']) mio.estado = cabeceras['x-mock-estado']
+      return mio ? { estado: 200, cuerpo: { ...mio } } : problema(404, 'pedido_no_encontrado')
+    }
     if (uno[2] && metodo === 'POST') {
-      return mio ? { estado: 200, cuerpo: { url: `https://checkout.blackhellheim.invalid/${mio.id}`, expiraUtc: new Date(Date.now() + 3_600_000).toISOString() } } : problema(404, 'pedido_no_encontrado')
+      if (!mio) return problema(404, 'pedido_no_encontrado')
+      if (mio.estado !== 'PendientePago') return problema(409, 'conflicto', undefined, 'El pedido ya no está pendiente de pago.')
+      // La misma dirección en cada llamada, como el API mientras la sesión siga vigente.
+      return { estado: 200, cuerpo: { url: `https://checkout.blackhellheim.invalid/${mio.id}`, expiraUtc: new Date(Date.now() + 3_600_000).toISOString() } satisfies Esquemas['SesionPagoDto'] }
     }
   }
 }
