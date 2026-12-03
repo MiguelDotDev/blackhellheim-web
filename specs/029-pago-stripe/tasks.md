@@ -6,7 +6,7 @@
 
 ## Fase 1: Preparación
 
-- [ ] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya la creación de sesión de pago y el estado del pedido (HU-29 api) a `specs/029-pago-stripe/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
+- [x] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya la creación de sesión de pago y el estado del pedido (HU-29 api) a `specs/029-pago-stripe/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
 - [x] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
 - [x] T003 [FE] Confirmar que están hechas las dependencias (HU-14, HU-24, HU-27); si no, detenerse y avisar
 
