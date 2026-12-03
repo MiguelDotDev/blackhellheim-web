@@ -10,14 +10,14 @@
 ### Historia de usuario 1 - Pagar con Stripe Checkout (Prioridad: P1)
 
 1. **Dado** un checkout con total válido, **Cuando** pulsa Pagar, **Entonces** la web pide al backend crear la sesión de pago y redirige a la dirección que éste devuelve.
-2. **Dado** que la creación falla, **Cuando** ocurre, **Entonces** ve un mensaje con reintento y el carrito sigue intacto.
+2. **Dado** que la creación falla, **Cuando** ocurre, **Entonces** ve un mensaje y puede volver a intentarlo sobre el mismo pedido. El carrito ya está vacío: el API lo vació al crear el pedido.
 3. **Dado** un doble clic, **Cuando** pulsa Pagar, **Entonces** solo se crea una sesión (botón deshabilitado y clave de idempotencia si el contrato la pide).
 
 ### Historia de usuario 2 - Volver del pago y ver el resultado (Prioridad: P1)
 
 1. **Dado** que paga, **Cuando** Stripe lo regresa a `/pago/resultado`, **Entonces** la web consulta el estado del pedido en el backend (no confía en la dirección de retorno) y muestra pagado, pendiente o fallido.
 2. **Dado** un pago aún sin confirmar por el webhook, **Cuando** consulta, **Entonces** ve «procesando» y se reconsulta con espera creciente hasta un límite.
-3. **Dado** que cancela en Stripe, **Cuando** regresa a `/pago/cancelado`, **Entonces** ve su carrito y puede reintentar.
+3. **Dado** que sale de Stripe sin pagar, **Cuando** regresa a `/pago/cancelado`, **Entonces** ve el estado del pedido según el backend y, si sigue pendiente de pago, puede pagarlo. El carrito no se restaura: el API lo vació al crear el pedido.
 
 ### Historia de usuario 3 - Pagos diferidos (OXXO, SPEI) (Prioridad: P2)
 
@@ -28,7 +28,7 @@
 
 - La dirección de retorno puede ser manipulada: el estado solo se toma del backend.
 - Cierre de la pestaña en Stripe: el pedido queda pendiente y se puede reintentar sin duplicar cobro.
-- Total cambiado entre checkout y pago: lo decide el backend al crear la sesión; la web muestra el total que éste devuelva.
+- Total cambiado entre checkout y pago: al crear una sesión nueva el backend recalcula y guarda el total; la web relee el pedido y, si cambió, lo muestra y pide pulsar Pagar otra vez. Con una sesión vigente no se recalcula.
 - Sesión caducada al volver: se renueva sola (HU-14) y se consulta el estado.
 - Sin conexión al volver: mensaje claro; el estado se consulta al recuperar red.
 
@@ -53,3 +53,8 @@
 - El API (HU-29 api) crea la sesión, valida el webhook y expone el estado del pedido; la web remite a su contrato.
 - Cuenta de Stripe, claves y webhook los configura la desarrolladora y viven solo en el backend.
 - Los pagos diferidos solo se muestran como pendientes; su conciliación es del backend.
+
+## Pendientes (no implementados)
+
+- **Pago fallido e instrucciones de pago diferido**: `PedidoDto` no tiene estado «fallido» ni instrucciones. Un pago fallido se ve como «pendiente de pago» y US3.1 no muestra instrucciones. Requiere que el API lo publique en el contrato.
+- **Volver a un pedido sin la dirección de retorno**: no hay lista de pedidos hasta HU-34. Quien salga de `/pago/cancelado` o `/pago/resultado` no tiene desde la web un acceso a ese pedido.
