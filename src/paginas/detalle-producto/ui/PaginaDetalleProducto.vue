@@ -2,8 +2,9 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { crearClienteApi } from '@/compartido/api'
+import { useCarrito } from '@/entidades/carrito'
 import { obtenerPlayera, type Playera } from '@/entidades/producto'
-import { SelectorVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
+import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
 const ruta = useRoute()
@@ -34,7 +35,34 @@ async function cargar() {
 watch(() => ruta.params.slug, () => { if (ruta.name === 'detalle-producto') void cargar() }, { immediate: true })
 
 const motivo = computed(() => playera.value && motivoSinCompra(playera.value, color.value, talla.value))
-const boton = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
+const apagado = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
+const encendido = 'min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
+
+const carrito = useCarrito()
+const agregando = ref(false)
+const resultado = ref<{ ok: boolean; mensaje: string; enlace?: boolean }>()
+watch([color, talla, playera], () => (resultado.value = undefined))
+
+/** El motivo ya está a la vista: se vacía y se repone para que el lector lo anuncie otra vez, sin duplicarlo. */
+const repitiendo = ref(false)
+function repetirMotivo() {
+  resultado.value = undefined
+  repitiendo.value = true
+  setTimeout(() => (repitiendo.value = false), 100)
+}
+
+async function agregar() {
+  const p = playera.value
+  if (!p || agregando.value) return
+  const variante = buscarVariante(p, color.value, talla.value)
+  if (motivo.value || !variante) return repetirMotivo()
+  agregando.value = true
+  resultado.value = undefined
+  const elegida = `${p.nombre}, ${variante.color}, talla ${variante.talla}`
+  const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId, nombre: p.nombre, color: variante.color, talla: variante.talla })
+  agregando.value = false
+  resultado.value = r.ok ? { ok: true, mensaje: `Agregaste ${elegida} al carrito.`, enlace: true } : r
+}
 </script>
 
 <template>
@@ -91,21 +119,25 @@ const boton = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2
           v-model:talla="talla"
           :playera="playera"
         />
-        <!-- Compra pendiente de HU-24 (carrito) y HU-27 (checkout). -->
         <div class="flex flex-wrap gap-3">
+          <!-- aria-disabled y no disabled: al pulsarlo dice qué falta. -->
           <button
             type="button"
-            disabled
+            data-agregar
+            :aria-disabled="Boolean(motivo)"
+            :aria-busy="agregando"
             aria-describedby="motivo-compra"
-            :class="boton"
+            :class="motivo ? apagado : encendido"
+            @click="agregar"
           >
             Agregar al carrito
           </button>
+          <!-- Comprar ahora llega con el checkout (HU-27). -->
           <button
             type="button"
             disabled
-            aria-describedby="motivo-compra"
-            :class="boton"
+            aria-describedby="aviso-comprar"
+            :class="apagado"
           >
             Comprar ahora
           </button>
@@ -115,7 +147,34 @@ const boton = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2
           aria-live="polite"
           class="text-sm text-texto-secundario"
         >
-          {{ motivo }} La compra estará disponible próximamente.
+          {{ repitiendo ? '' : motivo }}
+        </p>
+        <p
+          data-resultado
+          role="status"
+        >
+          <template v-if="resultado?.ok">
+            {{ resultado.mensaje }}
+            <RouterLink
+              v-if="resultado.enlace"
+              :to="{ name: 'carrito' }"
+            >
+              Ver carrito
+            </RouterLink>
+          </template>
+        </p>
+        <p
+          v-if="resultado && !resultado.ok"
+          role="alert"
+          class="rounded border border-error p-3"
+        >
+          <span aria-hidden="true">⚠ </span>{{ resultado.mensaje }}
+        </p>
+        <p
+          id="aviso-comprar"
+          class="text-sm text-texto-secundario"
+        >
+          Comprar ahora estará disponible próximamente.
         </p>
       </div>
     </article>

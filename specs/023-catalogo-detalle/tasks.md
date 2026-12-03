@@ -32,6 +32,7 @@
 
 - [ ] T009 [FE] Escribir primero pruebas de Agregar al carrito y Comprar ahora (variante exacta, falta color/talla, deshabilitado sin existencia) e implementar contra la interfaz de HU-24/HU-27 (FR-003, FR-004)
   - Parcial (2026-12-01): botones deshabilitados con motivo (falta color/talla, sin existencia) y aviso «próximamente», con pruebas. Pendiente: pasar la variante al carrito y llevar al checkout cuando existan HU-24 y HU-27.
+  - Parcial (2026-12-02, en `sprint/07`): «Agregar al carrito» pasa la variante exacta (cantidad 1) a HU-24; sin color, talla o existencia usa `aria-disabled` y al pulsarlo dice qué falta. Sigue pendiente «Comprar ahora» (HU-27).
 
 ## Fase 6: Prueba real
 

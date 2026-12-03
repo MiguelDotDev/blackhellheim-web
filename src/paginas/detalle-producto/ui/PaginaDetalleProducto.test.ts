@@ -1,8 +1,12 @@
+import 'fake-indexeddb/auto'
+import { IDBFactory } from 'fake-indexeddb'
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
 import { playera } from '../../../../mock/catalogo'
 import { responder } from '../../../../mock/respuestas'
+import { useCarrito } from '@/entidades/carrito'
 import PaginaDetalleProducto from './PaginaDetalleProducto.vue'
 
 async function delMock(peticion: Request) {
@@ -13,6 +17,8 @@ const red = vi.fn(delMock)
 beforeEach(() => {
   red.mockReset().mockImplementation(delMock)
   vi.stubGlobal('fetch', red)
+  vi.stubGlobal('indexedDB', new IDBFactory())
+  vi.stubGlobal('BroadcastChannel', undefined)
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -22,12 +28,15 @@ async function montar(destino = `/catalogo/${playera.slug}`) {
     history: createMemoryHistory(),
     routes: [
       { path: '/catalogo', name: 'catalogo', component: vacio },
+      { path: '/carrito', name: 'carrito', component: vacio },
       { path: '/catalogo/:slug', name: 'detalle-producto', component: PaginaDetalleProducto },
       { path: '/:rutaNoEncontrada(.*)*', name: 'no-encontrada', component: vacio },
     ],
   })
   await enrutador.push(destino)
-  const w = mount(RouterView, { global: { plugins: [enrutador] } })
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  const w = mount(RouterView, { global: { plugins: [pinia, enrutador] } })
   return { w, enrutador }
 }
 const principal = (w: Awaited<ReturnType<typeof montar>>['w']) => w.find('[data-principal]')
@@ -73,15 +82,80 @@ describe('detalle de producto', () => {
     expect(principal(w).attributes('role')).toBe('img')
     expect(principal(w).attributes('aria-label')).toContain('imagen 2 de 2')
   })
-  it('los botones de compra están deshabilitados y dicen qué falta', async () => {
+  const agregar = (w: Awaited<ReturnType<typeof montar>>['w']) => w.get('button[data-agregar]')
+  const asentar = async () => {
+    for (let i = 0; i < 5; i++) {
+      await new Promise((r) => setTimeout(r, 5))
+      await flushPromises()
+    }
+  }
+  it('sin talla: Agregar se anuncia como no disponible, dice qué falta y no agrega', async () => {
     const { w } = await montar()
     await flushPromises()
-    const botones = w.findAll('button').filter((b) => /carrito|Comprar/.test(b.text()))
-    expect(botones).toHaveLength(2)
-    expect(botones.every((b) => b.attributes('disabled') !== undefined)).toBe(true)
-    expect(w.find('#motivo-compra').text()).toBe('Elige una talla. La compra estará disponible próximamente.')
+    expect(agregar(w).attributes('aria-disabled')).toBe('true')
+    expect(agregar(w).attributes('disabled')).toBeUndefined() // sigue alcanzable con teclado
+    expect(agregar(w).attributes('aria-describedby')).toBe('motivo-compra')
+    const motivo = w.get('#motivo-compra')
+    await agregar(w).trigger('click')
+    // Se vacía y se repone la única región viva: el lector lo vuelve a anunciar una vez.
+    expect(motivo.attributes('aria-live')).toBe('polite')
+    expect(motivo.text()).toBe('')
+    await new Promise((r) => setTimeout(r, 150))
+    expect(motivo.text()).toBe('Elige una talla.')
+    expect(w.text().split('Elige una talla.')).toHaveLength(2)
+    expect(w.find('[role="alert"]').exists()).toBe(false)
+    expect(useCarrito().lineas).toEqual([])
+  })
+  it('agrega la variante exacta elegida y lo anuncia con enlace al carrito', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    await w.find('input[value="Ash"]').setValue()
+    await w.find('input[value="L"]').setValue()
+    expect(agregar(w).attributes('aria-disabled')).toBe('false')
+    await agregar(w).trigger('click')
+    await asentar()
+    const elegida = playera.variantes.find((v) => v.color === 'Ash' && v.talla === 'L')!
+    expect(useCarrito().lineas).toMatchObject([{ disenoSlug: playera.slug, varianteId: elegida.varianteId, cantidad: 1 }])
+    expect(w.get('[data-resultado]').attributes('role')).toBe('status')
+    expect(w.get('[data-resultado]').text()).toContain('Agregaste')
+    expect(w.get('[data-resultado] a').attributes('href')).toBe('/carrito')
     await w.find('input[value="M"]').setValue()
-    expect(w.find('#motivo-compra').text()).toBe('La compra estará disponible próximamente.')
+    expect(w.get('[data-resultado]').text()).toBe('')
+  })
+  it('F5: la línea guarda nombre, color y talla para mostrar, sin precios', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    await w.find('input[value="M"]').setValue()
+    await agregar(w).trigger('click')
+    await asentar()
+    const v = playera.variantes.find((x) => x.color === 'Aqua' && x.talla === 'M')!
+    expect(useCarrito().lineas).toEqual([{ disenoSlug: playera.slug, varianteId: v.varianteId, cantidad: 1, nombre: playera.nombre, color: 'Aqua', talla: 'M' }])
+  })
+  it('variante sin existencia: no se agrega', async () => {
+    red.mockImplementation(async () => Response.json({ ...playera, variantes: playera.variantes.map((v) => ({ ...v, disponible: v.talla !== 'M' })) }))
+    const { w } = await montar()
+    await flushPromises()
+    await w.find('input[value="M"]').trigger('change')
+    await agregar(w).trigger('click')
+    await asentar()
+    expect(useCarrito().lineas).toEqual([])
+    expect(agregar(w).attributes('aria-disabled')).toBe('true')
+  })
+  it('si el carrito rechaza, se anuncia como alerta', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    await w.find('input[value="M"]').setValue()
+    await useCarrito().agregar({ disenoSlug: playera.slug, varianteId: playera.variantes.find((v) => v.color === 'Aqua' && v.talla === 'M')!.varianteId }, 10)
+    await agregar(w).trigger('click')
+    await asentar()
+    expect(w.get('[role="alert"]').text()).toContain('Ya tienes 10 en el carrito: Playera de Prueba Colorida, talla M.')
+  })
+  it('Comprar ahora sigue deshabilitado con aviso hasta HU-27', async () => {
+    const { w } = await montar()
+    await flushPromises()
+    const comprar = w.findAll('button').find((b) => b.text() === 'Comprar ahora')!
+    expect(comprar.attributes('disabled')).toBeDefined()
+    expect(w.get(`#${comprar.attributes('aria-describedby')}`).text()).toContain('próximamente')
   })
   it('slug inexistente → no encontrada, sin cambiar la dirección', async () => {
     const { w, enrutador } = await montar('/catalogo/no-existe')
