@@ -29,6 +29,11 @@ async function montar(destino = '/catalogo') {
 const ultimaUrl = () => new URL(red.mock.calls.at(-1)![0].url)
 
 describe('página de catálogo', () => {
+  it('avisa cuando se llega desde un checkout con el carrito vacío', async () => {
+    const { w } = await montar('/catalogo?aviso=carrito-vacio')
+    expect(w.get('[data-aviso]').attributes('role')).toBe('status')
+    expect(w.get('[data-aviso]').text()).toContain('Tu carrito está vacío')
+  })
   it('muestra esqueletos y luego imagen, nombre, precio y enlace por slug', async () => {
     const { w } = await montar()
     expect(w.find('[data-esqueleto]').exists()).toBe(true)
