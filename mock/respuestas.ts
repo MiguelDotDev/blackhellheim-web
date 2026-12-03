@@ -1,16 +1,17 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
+import { reiniciarCompra, responderCompra, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
 
 type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
 export interface Peticion {
-  cuerpo?: Esquemas['CredencialesSolicitud'] & Esquemas['DisenoSolicitud']
+  cuerpo?: Esquemas['CredencialesSolicitud'] & Esquemas['DisenoSolicitud'] & CuerpoCompra
   cabeceras?: Record<string, string | undefined>
   consulta?: Record<string, string | undefined>
 }
@@ -24,6 +25,9 @@ const titulos: Record<number, string> = {
   412: 'Precondición fallida',
   413: 'Archivo demasiado grande',
   415: 'Tipo de archivo no admitido',
+  502: 'El proveedor falló',
+  503: 'Servicio no disponible',
+  504: 'El proveedor no respondió a tiempo',
 }
 
 // Estado en memoria del mock de autenticación (HU-14); `reiniciarMock` lo limpia.
@@ -37,9 +41,10 @@ export function reiniciarMock() {
   usuarios.clear()
   accesos.clear()
   refrescos.clear()
+  reiniciarCompra()
 }
 
-function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415, codigo: string, errores?: Record<string, string[]>): Respuesta {
+export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
   return {
     estado,
     cuerpo: {
@@ -49,6 +54,7 @@ function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415, codigo:
       codigo,
       idCorrelacion: crypto.randomUUID(),
       ...(errores && { errores }),
+      ...(detalle && { detail: detalle }),
     } satisfies Problema,
   }
 }
@@ -203,6 +209,12 @@ export function responder(metodo: string, ruta: string, peticion: Peticion = {})
       if (codigo === 'MEX') return { estado: 200, cuerpo: { codigo: 'MEX', nombre: 'BlackHellHeim', moneda: 'MXN' } satisfies components['schemas']['Tienda'] }
       return problema(404, 'tienda_no_encontrada')
     }
+  }
+  if (/^\/(carrito|envios|pedidos)(\/|$)/.test(ruta)) {
+    const u = autenticar(peticion.cabeceras)
+    if (!u) return problema(401, 'no_autenticado')
+    const compra = responderCompra(metodo, ruta, u.id, peticion, problema)
+    if (compra) return compra
   }
   return responderAuth(metodo, ruta, peticion) ?? responderAdmin(metodo, ruta, peticion) ?? problema(404, 'ruta_no_encontrada')
 }

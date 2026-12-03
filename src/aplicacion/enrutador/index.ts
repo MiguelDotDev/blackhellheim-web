@@ -2,6 +2,7 @@ import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { useSesion } from '@/entidades/sesion'
 import { PaginaDisenos, PaginaEditarDiseno } from '@/paginas/admin-disenos'
 import { PaginaAcceso } from '@/paginas/acceso'
+import { PaginaCarrito } from '@/paginas/carrito'
 import { PaginaCatalogo } from '@/paginas/catalogo'
 import { PaginaCuenta } from '@/paginas/cuenta'
 import { PaginaDetalleProducto } from '@/paginas/detalle-producto'
@@ -24,6 +25,7 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       { path: '/', name: 'inicio', component: PaginaInicio },
       { path: '/catalogo', name: 'catalogo', component: PaginaCatalogo },
       { path: '/catalogo/:slug', name: 'detalle-producto', component: PaginaDetalleProducto },
+      { path: '/carrito', name: 'carrito', component: PaginaCarrito },
       { path: '/acceso', name: 'acceso', component: PaginaAcceso },
       { path: '/cuenta', name: 'cuenta', component: PaginaCuenta, meta: { requiereSesion: true } }, // TEMPORAL: se sustituye en la HU-11/HU-18
       { path: '/admin/disenos', name: 'admin-disenos', component: PaginaDisenos, meta: { rol: 'Administrador' } },
