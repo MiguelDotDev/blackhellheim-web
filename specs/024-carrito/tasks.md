@@ -27,7 +27,8 @@
 
 ## Fase 4: Interfaz
 
-- [ ] T008 [FE] Escribir primero pruebas del contador accesible y de la página `/carrito` (línea no disponible marcada, cantidades, precios del resumen sin sesión tomados del store del catálogo de HU-23 y nunca guardados en el carrito) e implementar `widgets/icono-carrito` y `paginas/carrito` (FR-004, FR-005)
+- [X] T008 [FE] Escribir primero pruebas del contador accesible y de la página `/carrito` (línea no disponible marcada, cantidades, precios del resumen sin sesión tomados del store del catálogo de HU-23 y nunca guardados en el carrito) e implementar `widgets/icono-carrito` y `paginas/carrito` (FR-004, FR-005)
+  - Sin sesión los datos y el precio unitario se piden al detalle del catálogo por slug (no hay un store de detalle en HU-23) y no se guardan; no se muestra subtotal ni total.
 
 ## Fase 5: Integración
 
@@ -35,5 +36,6 @@
 
 ## Fase final: Cierre
 
-- [ ] T010 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
-- [ ] T011 [FE] Fila de HU-24 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-24: Carrito que se conserva`; avisar «HU-24 terminada. Haz push a sprint/07»
+- [X] T010 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
+- [X] T011 [FE] Fila de HU-24 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-24: Carrito que se conserva`; avisar «HU-24 terminada. Haz push a sprint/07»
+  - 2026-12-02: Estado = En progreso. Falta T009 [MANUAL] (fusión contra la API real).
