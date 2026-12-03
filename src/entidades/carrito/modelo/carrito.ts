@@ -18,7 +18,7 @@ const topeLineas = `El carrito admite ${MAX_LINEAS} playeras distintas.`
 function motivoDe(r: Extract<Resultado<unknown>, { ok: false }>) {
   if (r.estado === 0) return 'No hay conexión con el servidor.'
   const respaldo = [502, 503, 504].includes(r.estado)
-    ? 'No pudimos conectar con el servidor. Tu carrito no cambió; inténtalo de nuevo en unos minutos.'
+    ? 'No pudimos confirmar la operación con el servidor. Revisa tu carrito antes de volver a intentarlo.'
     : 'No pudimos actualizar el carrito.'
   return Object.values(r.errores ?? {})[0]?.[0] ?? r.detalle ?? respaldo
 }

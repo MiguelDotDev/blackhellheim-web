@@ -12,7 +12,7 @@ import { conectarCarrito } from './carrito'
 const slug = playera.slug
 const [v1, v2] = playera.variantes.map((v) => v.varianteId)
 const a = { disenoSlug: slug, varianteId: v1 }
-const sinServidor = 'No pudimos conectar con el servidor. Tu carrito no cambió; inténtalo de nuevo en unos minutos.'
+const sinServidor = 'No pudimos confirmar la operación con el servidor. Revisa tu carrito antes de volver a intentarlo.'
 const ana = { correo: 'ana@ejemplo.com', contrasena: 'secreta123' }
 
 let cookie = ''
