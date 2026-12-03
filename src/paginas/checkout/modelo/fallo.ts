@@ -16,5 +16,5 @@ export function describirFalloDePedido(r: Fallido): Fallo {
 /** El `detail` del ProblemDetails manda; si no llega, un texto propio. */
 export function describirFallo(r: Fallido): Fallo {
   const respaldo = r.estado === 0 ? 'No hay conexión con el servidor.' : 'El servidor no pudo atender la solicitud.'
-  return { mensaje: `${r.detalle ?? respaldo} Tu carrito no se pierde.`, errores: Object.values(r.errores ?? {}).flat() }
+  return { mensaje: r.detalle ?? respaldo, errores: Object.values(r.errores ?? {}).flat() }
 }
