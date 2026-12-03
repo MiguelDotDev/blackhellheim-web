@@ -68,3 +68,8 @@ Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-a
 ## Panel de diseños (HU-18)
 
 Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Administrador). El formulario sube arte PNG, avisa si ≥ 85 % de los píxeles opacos son oscuros y hay prenda negra elegida, y guarda con `If-Match` (412 → aviso de conflicto). Con el mock, un correo `admin@…` se registra como Administrador. Pendiente de confirmar con el backend: resolución mínima y límite de imágenes (valores provisionales en `lib/validar-archivo.ts`).
+
+## Carrito (HU-24)
+
+- Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); nunca precios. Si el navegador no deja guardar, vive en memoria.
+- `fake-indexeddb` (Apache-2.0) es dependencia solo de pruebas.

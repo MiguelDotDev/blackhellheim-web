@@ -16,7 +16,8 @@
 
 - [X] T004 [FE] Escribir primero `tests/api/mock-carrito.test.ts` y ampliar el mock con carrito y fusión (FR-007)
   - Incluye también envío, pedidos y pago, CORS para `DELETE` e `Idempotency-Key`, y el arreglo del 204 y de `codigo`/`detail` en `resolver`.
-- [ ] T005 [FE] Escribir primero las pruebas del repositorio local (persistencia, cantidades, límites, memoria si no hay almacenamiento, sin precios guardados) e implementarlo con IndexedDB; si hace falta `fake-indexeddb`, verificar y anotar su licencia (FR-001)
+- [X] T005 [FE] Escribir primero las pruebas del repositorio local (persistencia, cantidades, límites, memoria si no hay almacenamiento, sin precios guardados) e implementarlo con IndexedDB; si hace falta `fake-indexeddb`, verificar y anotar su licencia (FR-001)
+  - `fake-indexeddb` 6.2.8, solo desarrollo: licencia Apache-2.0 (no MIT, como suponía el plan), sin dependencias.
 
 ## Fase 3: Fusión y carrito con sesión
 

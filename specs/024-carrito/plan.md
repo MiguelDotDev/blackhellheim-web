@@ -21,6 +21,8 @@ I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.
 
 Posibles dependencias de desarrollo/ejecución: `fake-indexeddb` (MIT, desarrollo) o `idb` (ISC); se decide en T005, verificando licencia y árbol antes de instalar.
 
+Decidido (2026-12-02): API nativa de IndexedDB sin `idb`; `fake-indexeddb` 6.2.8 (Apache-2.0, sin dependencias) solo para pruebas.
+
 ## Estructura
 
 ```text
