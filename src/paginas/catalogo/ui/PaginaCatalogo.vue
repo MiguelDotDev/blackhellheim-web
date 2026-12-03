@@ -37,6 +37,14 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
     <h1 class="mb-6 text-3xl">
       Catálogo
     </h1>
+    <p
+      v-if="ruta.query.aviso === 'carrito-vacio'"
+      data-aviso
+      role="status"
+      class="mb-4 rounded border border-borde p-3"
+    >
+      Tu carrito está vacío: elige una playera antes de ir al checkout.
+    </p>
     <form
       role="search"
       aria-label="Filtros del catálogo"

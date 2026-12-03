@@ -4,6 +4,7 @@ import { PaginaDisenos, PaginaEditarDiseno } from '@/paginas/admin-disenos'
 import { PaginaAcceso } from '@/paginas/acceso'
 import { PaginaCarrito } from '@/paginas/carrito'
 import { PaginaCatalogo } from '@/paginas/catalogo'
+import { PaginaCheckout } from '@/paginas/checkout'
 import { PaginaCuenta } from '@/paginas/cuenta'
 import { PaginaDetalleProducto } from '@/paginas/detalle-producto'
 import { PaginaInicio } from '@/paginas/inicio'
@@ -26,6 +27,7 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       { path: '/catalogo', name: 'catalogo', component: PaginaCatalogo },
       { path: '/catalogo/:slug', name: 'detalle-producto', component: PaginaDetalleProducto },
       { path: '/carrito', name: 'carrito', component: PaginaCarrito },
+      { path: '/checkout', name: 'checkout', component: PaginaCheckout, meta: { requiereSesion: true } },
       { path: '/acceso', name: 'acceso', component: PaginaAcceso },
       { path: '/cuenta', name: 'cuenta', component: PaginaCuenta, meta: { requiereSesion: true } }, // TEMPORAL: se sustituye en la HU-11/HU-18
       { path: '/admin/disenos', name: 'admin-disenos', component: PaginaDisenos, meta: { rol: 'Administrador' } },

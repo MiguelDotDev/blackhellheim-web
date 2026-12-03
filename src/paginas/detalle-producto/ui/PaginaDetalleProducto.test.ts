@@ -29,6 +29,7 @@ async function montar(destino = `/catalogo/${playera.slug}`) {
     routes: [
       { path: '/catalogo', name: 'catalogo', component: vacio },
       { path: '/carrito', name: 'carrito', component: vacio },
+      { path: '/checkout', name: 'checkout', component: vacio },
       { path: '/catalogo/:slug', name: 'detalle-producto', component: PaginaDetalleProducto },
       { path: '/:rutaNoEncontrada(.*)*', name: 'no-encontrada', component: vacio },
     ],
@@ -150,12 +151,25 @@ describe('detalle de producto', () => {
     await asentar()
     expect(w.get('[role="alert"]').text()).toContain('Ya tienes 10 en el carrito: Playera de Prueba Colorida, talla M.')
   })
-  it('Comprar ahora sigue deshabilitado con aviso hasta HU-27', async () => {
-    const { w } = await montar()
+  it('Comprar ahora agrega la variante elegida y lleva al checkout', async () => {
+    const { w, enrutador } = await montar()
     await flushPromises()
-    const comprar = w.findAll('button').find((b) => b.text() === 'Comprar ahora')!
-    expect(comprar.attributes('disabled')).toBeDefined()
-    expect(w.get(`#${comprar.attributes('aria-describedby')}`).text()).toContain('próximamente')
+    await w.find('input[value="M"]').setValue()
+    await w.get('[data-comprar]').trigger('click')
+    await asentar()
+    expect(useCarrito().lineas).toMatchObject([{ disenoSlug: playera.slug, cantidad: 1, talla: 'M' }])
+    expect(enrutador.currentRoute.value.name).toBe('checkout')
+  })
+  it('Comprar ahora sin talla dice qué falta y no navega', async () => {
+    const { w, enrutador } = await montar()
+    await flushPromises()
+    const comprar = w.get('[data-comprar]')
+    expect(comprar.attributes('aria-disabled')).toBe('true')
+    expect(w.get(`#${comprar.attributes('aria-describedby')}`).text()).not.toBe('')
+    await comprar.trigger('click')
+    await asentar()
+    expect(useCarrito().lineas).toEqual([])
+    expect(enrutador.currentRoute.value.name).toBe('detalle-producto')
   })
   it('slug inexistente → no encontrada, sin cambiar la dirección', async () => {
     const { w, enrutador } = await montar('/catalogo/no-existe')
