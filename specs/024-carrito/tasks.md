@@ -6,13 +6,16 @@
 
 ## Fase 1: Preparación
 
-- [ ] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya el carrito y su fusión (HU-24 api) a `specs/024-carrito/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
-- [ ] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
-- [ ] T003 [FE] Confirmar que están hechas las dependencias (HU-7, HU-9, HU-14, HU-23); si no, detenerse y avisar
+- [X] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya el carrito y su fusión (HU-24 api) a `specs/024-carrito/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
+  - Hecho (2026-12-02, a petición de la desarrolladora): descargado de `/openapi/v1.json` de producción, sin token.
+- [X] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
+- [X] T003 [FE] Confirmar que están hechas las dependencias (HU-7, HU-9, HU-14, HU-23); si no, detenerse y avisar
+  - HU-7, HU-9 y HU-14 «Hecha». HU-23 «En progreso»: su T009 depende de esta HU; la desarrolladora pidió implementarlas juntas.
 
 ## Fase 2: Mock y almacenamiento local
 
-- [ ] T004 [FE] Escribir primero `tests/api/mock-carrito.test.ts` y ampliar el mock con carrito y fusión (FR-007)
+- [X] T004 [FE] Escribir primero `tests/api/mock-carrito.test.ts` y ampliar el mock con carrito y fusión (FR-007)
+  - Incluye también envío, pedidos y pago, CORS para `DELETE` e `Idempotency-Key`, y el arreglo del 204 y de `codigo`/`detail` en `resolver`.
 - [ ] T005 [FE] Escribir primero las pruebas del repositorio local (persistencia, cantidades, límites, memoria si no hay almacenamiento, sin precios guardados) e implementarlo con IndexedDB; si hace falta `fake-indexeddb`, verificar y anotar su licencia (FR-001)
 
 ## Fase 3: Fusión y carrito con sesión

@@ -31,7 +31,7 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/023-catalogo-detalle/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/024-carrito/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
 - `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.

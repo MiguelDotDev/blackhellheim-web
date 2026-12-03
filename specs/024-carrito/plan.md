@@ -29,6 +29,12 @@ src/entidades/carrito/{index.ts, modelo/, api/}  src/widgets/icono-carrito/  src
 mock/respuestas.ts (+ carrito)
 ```
 
+## Contrato vigente (2026-12-02)
+
+`contratos/openapi.json` es el `/openapi/v1.json` publicado por la API de producción, descargado sin token. Operaciones del carrito: `obtenerCarrito` (`GET /carrito`), `fijarLineaCarrito` (`PUT /carrito/lineas/{disenoSlug}/{varianteId}`, cantidad 0 a 10), `vaciarCarrito` (`DELETE /carrito`, 204) y `fusionarCarrito` (`POST /carrito/fusionar`). También trae `cotizarEnvio`, `crearPedido`, `obtenerPedido` e `iniciarPago` (HU-27 y HU-29). Máximo 20 líneas.
+
+El mock (`mock/compra.ts`) simula esas operaciones; `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor.
+
 ## Riesgos
 
 - **R-1**: Contrato de carrito inexistente hasta que el API lo publique.
