@@ -31,11 +31,31 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/009-cliente-api-mock/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
-- `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base` y `GET /tiendas/{codigo}` (`MEX` existe).
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/023-catalogo-detalle/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.
 - Uso en código: `import { crearClienteApi } from '@/compartido/api'`.
+
+## Sesión y mock de autenticación (HU-14)
+
+- Operaciones del contrato: `POST /auth/registro`, `/auth/inicio-sesion`, `/auth/renovar`, `/auth/cerrar-sesion` y `GET /auth/yo`.
+- El token de acceso vive solo en memoria (`useSesion` de `@/entidades/sesion`); el refresh viaja en cookie HttpOnly. Al cargar, `arrancar()` intenta una renovación silenciosa.
+- Para peticiones autenticadas usa `crearApiConSesion()` (`@/aplicacion/proveedores/api`): añade `Authorization` y, ante 401, renueva una sola vez y repite.
+- Rutas privadas: `meta: { requiereSesion: true }` o `meta: { rol: 'Administrador' }`; llevan a `/acceso?destino=…`.
+- Mock: contraseña de al menos 8 caracteres; los datos viven en memoria (se pierden al reiniciar). La cabecera `x-mock-token: caducado` fuerza 401 en `GET /auth/yo`. CORS con credenciales para `http://localhost:5173` (cambia con `MOCK_ORIGENES`, separados por comas).
+- Hook de «sesión iniciada»: `useSesion().alIniciarSesion(fn)`.
+
+## Catálogo y detalle (HU-23)
+
+- Rutas públicas `/catalogo` (filtros y página en la dirección) y `/catalogo/:slug`. Sin cuenta.
+- El listado usa `GET /catalogo/playeras` y el detalle `GET /catalogo/playeras/{slug}`. El precio se muestra tal cual lo envía el backend; una prueba impide hacer cuentas con él.
+- El mock sirve la playera `playera-de-prueba-colorida` con datos copiados de producción (`mock/catalogo.ts`).
+- Limitaciones: la tarjeta usa `imagenUrl` (el API aún no trae portada con mockup); color y talla se filtran escribiendo el nombre; comprar y agregar al carrito están deshabilitados hasta HU-24 y HU-27.
+
+## Despliegue
+
+Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
 
 ## Integración continua
 
@@ -44,3 +64,7 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 - **Leer un fallo**: en la pestaña Actions abre el control en rojo; solo falla el que corresponde.
 - **Reproducir en local**: `npm ci` y luego el comando del control, por ejemplo `npm run lint`.
 - **Exigirlos**: en Settings → Branches, protege `main`, `release` y `developer` exigiendo pull request y los cuatro controles.
+
+## Panel de diseños (HU-18)
+
+Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Administrador). El formulario sube arte PNG, avisa si ≥ 85 % de los píxeles opacos son oscuros y hay prenda negra elegida, y guarda con `If-Match` (412 → aviso de conflicto). Con el mock, un correo `admin@…` se registra como Administrador. Pendiente de confirmar con el backend: resolución mínima y límite de imágenes (valores provisionales en `lib/validar-archivo.ts`).
