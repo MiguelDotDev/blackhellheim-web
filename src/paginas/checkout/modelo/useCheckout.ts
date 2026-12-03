@@ -6,7 +6,7 @@ import { useSesion } from '@/entidades/sesion'
 import { cotizarEnvio, type MetodoEnvio } from '@/funcionalidades/cotizar-envio'
 import { domicilioVacio, erroresDeServidor, type Domicilio, type ErroresDomicilio } from '@/funcionalidades/direccion-envio'
 import { crearPedido, type Pedido } from '../api/crearPedido'
-import { describirFallo, type Fallo } from './fallo'
+import { describirFallo, describirFalloDePedido, sinConfirmar, type Fallo } from './fallo'
 
 export type LineaCheckout = NonNullable<ReturnType<typeof useCarrito>['servidor']>['lineas'][number]
 
@@ -87,8 +87,8 @@ export const useCheckout = defineStore('checkout', () => {
   }
 
   /** Con un 400 de domicilio regresa al formulario, con cada error en su campo. */
-  function fallar(r: Parameters<typeof describirFallo>[0]) {
-    fallo.value = describirFallo(r)
+  function fallar(r: Parameters<typeof describirFallo>[0], describir = describirFallo) {
+    fallo.value = describir(r)
     const porCampo = erroresDeServidor(r.errores)
     if (Object.keys(porCampo).length) {
       erroresDomicilio.value = porCampo
@@ -117,8 +117,10 @@ export const useCheckout = defineStore('checkout', () => {
       return
     }
     if (r.estado === 409) intento.value = undefined
-    else intento.value = { ...actual, pudoCrear: r.estado === 0 || r.estado >= 500 }
-    fallar(r)
+    else intento.value = { ...actual, pudoCrear: sinConfirmar(r) }
+    fallar(r, describirFalloDePedido)
+    // El API pudo vaciar el carrito: se relee para que el contador diga la verdad.
+    if (sinConfirmar(r)) void carrito.cargar()
     // El método dejó de existir: hay que volver a cotizar.
     if (r.errores?.metodoEnvioId) metodos.value = undefined
   }

@@ -10,6 +10,7 @@ afterEach(() => {
 })
 const creaciones = () => peticiones.filter((p) => p.clave === 'POST /pedidos')
 const claves = () => creaciones().map((p) => p.idempotencia)
+const sinConfirmar = 'No pudimos confirmar si se creó tu pedido. Vuelve a intentarlo; si ya existe, usaremos el mismo.'
 type W = Awaited<ReturnType<typeof montar>>['w']
 async function hastaEnvio() {
   await conSesion()
@@ -68,7 +69,10 @@ describe('checkout: pedido y resumen', () => {
     const primero = await hastaEnvio()
     fallos.de = (c) => (c === 'POST /pedidos' ? 'red' : undefined)
     await pedir(primero.w)
-    expect(primero.w.get('[data-fallo-envio]').text()).toContain('No hay conexión')
+    expect(primero.w.get('[data-fallo-envio]').text()).toBe(`⚠ ${sinConfirmar}`)
+    // El estado se vuelve a leer: el contador refleja el carrito real del servidor.
+    expect(useCarrito().cuantas).toBe(0)
+    expect(primero.w.find('[data-crear-pedido]').exists()).toBe(true)
     fallos.de = undefined
     primero.w.unmount()
     const { w, enrutador } = await montar()
@@ -132,6 +136,9 @@ describe('checkout: pedido y resumen', () => {
     await pedir(w)
     const aviso = w.get('[data-fallo-envio]')
     expect(aviso.text()).toContain(detail)
+    expect(aviso.text().includes(sinConfirmar)).toBe(estado >= 500)
+    expect(aviso.text().includes('Tu carrito no se pierde')).toBe(estado < 500)
+    expect(peticiones.at(-1)!.clave).toBe(estado >= 500 ? 'GET /carrito' : 'POST /pedidos')
     expect(document.activeElement).toBe(aviso.element)
     expect(useCarrito().cuantas).toBe(1)
     expect(w.find('[data-resumen-pedido]').exists()).toBe(false)

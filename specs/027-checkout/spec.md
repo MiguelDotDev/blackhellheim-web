@@ -26,6 +26,8 @@
 4. **Dado** un pedido ya intentado, **Cuando** se repite con el mismo contenido, **Entonces** se reutiliza la `Idempotency-Key` (el API responde 200 con el mismo pedido); si cambian el carrito, el domicilio o el método de envío, se genera una nueva.
 5. **Dado** el pedido creado, **Entonces** el API ya vació el carrito y la web no lo restaura.
 6. **Dado** un error 400, 409, 502, 503 o 504, **Entonces** se muestra el `detail` del ProblemDetails (y los errores por campo) y el carrito no se pierde.
+7. **Dado** que al crear el pedido se pierde la respuesta o llega un 5xx, **Entonces** no se afirma nada sobre el carrito: se muestra (tras el `detail`, si llega) «No pudimos confirmar si se creó tu pedido. Vuelve a intentarlo; si ya existe, usaremos el mismo.» y se vuelve a leer el carrito del servidor.
+8. **Dado** que se llega a `/acceso` con destino, o se sale de él, **Entonces** el foco va al título de la página nueva y se anuncia el cambio.
 
 ### Casos límite
 
