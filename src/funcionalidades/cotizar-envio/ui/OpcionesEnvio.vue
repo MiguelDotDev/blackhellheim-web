@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
 import { formatearPrecio } from '@/entidades/producto'
 import type { MetodoEnvio } from '../api/cotizar'
 
-defineProps<{ metodos: MetodoEnvio[] }>()
+defineProps<{ metodos: MetodoEnvio[]; error?: string }>()
 const elegido = defineModel<string>({ required: true })
+const grupo = useTemplateRef('grupo')
+defineExpose({ enfocar: () => grupo.value?.querySelector('input')?.focus() })
 </script>
 
 <template>
@@ -12,11 +15,24 @@ const elegido = defineModel<string>({ required: true })
   </p>
   <fieldset
     v-else
+    ref="grupo"
+    :aria-describedby="error ? 'error-metodo-envio' : undefined"
     class="flex flex-col gap-3"
   >
     <legend class="mb-2">
       Método de envío
     </legend>
+    <p
+      v-if="error"
+      id="error-metodo-envio"
+      role="alert"
+      class="text-sm"
+    >
+      <span
+        aria-hidden="true"
+        class="text-error"
+      >⚠ </span>{{ error }}
+    </p>
     <label
       v-for="m in metodos"
       :key="m.id"

@@ -4,14 +4,17 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useCarrito } from '@/entidades/carrito'
 import { OpcionesEnvio } from '@/funcionalidades/cotizar-envio'
 import { FormularioDomicilio } from '@/funcionalidades/direccion-envio'
-import { useCheckout } from '../modelo/useCheckout'
+import { solicitar, useCheckout } from '../modelo/useCheckout'
+import ResumenPedido from './ResumenPedido.vue'
 
+const emit = defineEmits<{ pagar: [pedidoId: string] }>()
 const carrito = useCarrito()
 const checkout = useCheckout()
 const enrutador = useRouter()
 const cargando = ref(true)
 const falloCarrito = ref('')
-const lineas = computed(() => carrito.servidor?.lineas ?? [])
+/** Si el API ya vació el carrito, valen las líneas del último intento. */
+const lineas = computed(() => (carrito.servidor?.lineas.length ? carrito.servidor.lineas : (checkout.respaldo ?? [])))
 const sinExistencia = computed(() => lineas.value.some((l) => !l.disponible))
 const titulo = useTemplateRef('titulo')
 
@@ -30,8 +33,7 @@ watch(() => checkout.paso, async () => {
   titulo.value?.focus()
 })
 
-/** Solo identificadores y cantidades: nunca precios (FR-005). */
-const solicitadas = computed(() => lineas.value.map(({ disenoSlug, varianteId, cantidad }) => ({ disenoSlug, varianteId, cantidad })))
+const solicitadas = computed(() => solicitar(lineas.value))
 const cotizable = computed(() => !cargando.value && !falloCarrito.value && !carrito.pendientes.length && !sinExistencia.value && checkout.paso === 'envio')
 // Cotiza al entrar al paso de envío y cada vez que cambia el carrito (FR-004).
 watch(() => (cotizable.value && lineas.value.length ? JSON.stringify(solicitadas.value) : ''), (firma) => {
@@ -39,10 +41,28 @@ watch(() => (cotizable.value && lineas.value.length ? JSON.stringify(solicitadas
 })
 const anuncio = computed(() => {
   if (cargando.value) return 'Cargando carrito…'
+  if (checkout.paso === 'resumen') return 'Pedido creado.'
   if (checkout.paso !== 'envio') return ''
+  if (checkout.creando) return 'Creando tu pedido…'
   if (checkout.cotizando) return 'Cargando tarifas de envío…'
   const n = checkout.metodos?.length
   return n ? `${n} ${n === 1 ? 'opción' : 'opciones'} de envío.` : ''
+})
+const titulos = { domicilio: 'Domicilio de envío', envio: 'Envío', resumen: 'Resumen del pedido' }
+
+const opciones = useTemplateRef('opciones')
+const errorMetodo = ref('')
+watch(() => checkout.metodoId, () => (errorMetodo.value = ''))
+function pedir() {
+  if (checkout.metodos?.some((m) => m.id === checkout.metodoId)) return void checkout.crear(lineas.value)
+  errorMetodo.value = 'Elige un método de envío.'
+  opciones.value?.enfocar()
+}
+const aviso = useTemplateRef('aviso')
+watch(() => checkout.fallo, async (f) => {
+  if (!f || checkout.paso !== 'envio') return
+  await nextTick()
+  aviso.value?.focus()
 })
 const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:border-texto-secundario'
 </script>
@@ -97,6 +117,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           </RouterLink>
         </p>
         <ul
+          v-if="checkout.paso !== 'resumen'"
           aria-label="Playeras del pedido"
           class="mb-6"
         >
@@ -112,12 +133,14 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           tabindex="-1"
           class="mb-4 text-2xl"
         >
-          {{ checkout.paso === 'domicilio' ? 'Domicilio de envío' : 'Envío' }}
+          {{ titulos[checkout.paso] }}
         </h2>
         <div
           v-if="checkout.fallo"
+          ref="aviso"
           data-fallo-envio
           role="alert"
+          tabindex="-1"
           class="mb-4 rounded border border-error p-3"
         >
           <p><span aria-hidden="true">⚠ </span>{{ checkout.fallo.mensaje }}</p>
@@ -130,7 +153,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
             </li>
           </ul>
           <button
-            v-if="checkout.paso === 'envio'"
+            v-if="checkout.paso === 'envio' && !checkout.metodos"
             type="button"
             data-recotizar
             :class="boton"
@@ -145,22 +168,78 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           :errores-servidor="checkout.erroresDomicilio"
           @enviar="checkout.conDomicilio"
         />
+        <template v-else-if="checkout.paso === 'resumen' && checkout.pedido">
+          <ResumenPedido
+            :pedido="checkout.pedido"
+            :vistas="checkout.intento?.lineas ?? []"
+          />
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              data-cambiar-domicilio
+              :class="boton"
+              @click="checkout.cambiarDomicilio()"
+            >
+              Cambiar domicilio
+            </button>
+            <button
+              type="button"
+              data-cambiar-envio
+              :class="boton"
+              @click="checkout.cambiarEnvio()"
+            >
+              Cambiar envío
+            </button>
+            <!-- Enganche de HU-29 (FR-007): `onPagar` recibe el id del pedido. -->
+            <button
+              type="button"
+              data-pagar
+              disabled
+              aria-describedby="aviso-pagar"
+              class="min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario"
+              @click="emit('pagar', checkout.pedido.id)"
+            >
+              Pagar
+            </button>
+          </div>
+          <p
+            id="aviso-pagar"
+            class="mt-2 text-sm text-texto-secundario"
+          >
+            El pago estará disponible próximamente.
+          </p>
+        </template>
         <template v-else>
           <p>{{ checkout.borrador.destinatario }}: {{ checkout.borrador.calle }}, {{ checkout.borrador.ciudad }}, {{ checkout.borrador.estado }}, C.P. {{ checkout.borrador.codigoPostal }}</p>
           <button
             type="button"
             data-cambiar-domicilio
+            :disabled="checkout.creando"
             :class="[boton, 'mt-2']"
             @click="checkout.cambiarDomicilio()"
           >
             Cambiar domicilio
           </button>
-          <OpcionesEnvio
-            v-if="checkout.metodos"
-            v-model="checkout.metodoId"
-            :metodos="checkout.metodos"
-            class="mt-4"
-          />
+          <template v-if="checkout.metodos">
+            <OpcionesEnvio
+              ref="opciones"
+              v-model="checkout.metodoId"
+              :metodos="checkout.metodos"
+              :error="errorMetodo"
+              :disabled="checkout.creando"
+              class="mt-4"
+            />
+            <button
+              v-if="checkout.metodos.length"
+              type="button"
+              data-crear-pedido
+              :aria-disabled="checkout.creando"
+              class="mt-4 min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
+              @click="pedir"
+            >
+              Ver resumen del pedido
+            </button>
+          </template>
         </template>
       </template>
       <p v-else>

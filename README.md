@@ -75,6 +75,7 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - El domicilio sigue el contrato (destinatario, teléfono de 10 dígitos, calle con número y colonia, ciudad, estado y C.P.) y vive solo en memoria.
 
 - La cotización (`POST /envios/cotizar`) se pide al pasar al envío y se repite si cambian el domicilio o el carrito.
+- «Ver resumen del pedido» crea el pedido (`POST /pedidos`) y muestra los importes del servidor. La `Idempotency-Key` se reutiliza mientras no cambien carrito, domicilio ni envío. El API vacía el carrito. «Pagar» queda deshabilitado hasta HU-29.
 
 ## Carrito (HU-24)
 

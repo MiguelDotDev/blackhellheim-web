@@ -25,3 +25,17 @@ describe('mock de cotización', () => {
     expect(r).toMatchObject({ estado: 400, cuerpo: { detail: expect.any(String), errores: { 'domicilio.ciudad': [expect.any(String)], 'domicilio.codigoPostal': [expect.any(String)] } } })
   })
 })
+
+describe('mock de pedidos', () => {
+  const cuerpo = { domicilio: { destinatario: 'Ana', telefono: '5512345678', calle: 'Uno 1', ciudad: 'Puebla', estado: 'Puebla', codigoPostal: '72000' }, lineas, metodoEnvioId: 'STANDARD' }
+  const crear = (c: unknown) => pedir('/pedidos', { cuerpo: c as Peticion['cuerpo'], cabeceras: { 'idempotency-key': 'k1' } })
+
+  it('201 al crear, 200 con el mismo pedido al repetir y 409 con otro contenido; vacía el carrito', () => {
+    responder('PUT', `/carrito/lineas/${lineas[0].disenoSlug}/${lineas[0].varianteId}`, { cuerpo: { cantidad: 1 }, cabeceras: { authorization } })
+    const nuevo = crear(cuerpo)
+    expect(nuevo.estado).toBe(201)
+    expect(responder('GET', '/carrito', { cabeceras: { authorization } }).cuerpo).toMatchObject({ lineas: [] })
+    expect(crear(cuerpo)).toMatchObject({ estado: 200, cuerpo: nuevo.cuerpo })
+    expect(crear({ ...cuerpo, metodoEnvioId: 'STANDARD_CARBON_OFFSET' })).toMatchObject({ estado: 409, cuerpo: { detail: expect.any(String) } })
+  })
+})

@@ -13,7 +13,7 @@
 
 ## Fase 2: Mock y validaciones
 
-- [ ] T004 [FE] Escribir primero `tests/api/mock-checkout.test.ts` y ampliar el mock con cotización (`STANDARD` y `STANDARD_CARBON_OFFSET`) y pedidos con idempotencia y 409 (FR-004)
+- [X] T004 [FE] Escribir primero `tests/api/mock-checkout.test.ts` y ampliar el mock con cotización (`STANDARD` y `STANDARD_CARBON_OFFSET`) y pedidos con idempotencia y 409 (FR-004)
 - [X] T005 [FE] Escribir primero pruebas de validación (CP de 5 dígitos, teléfono de 10, obligatorios) e implementar las funciones puras (FR-003)
 
 ## Fase 3: Sesión y retorno (US1)
@@ -23,9 +23,9 @@
 ## Fase 4: Dirección, envío y resumen (US2, US3)
 
 - [X] T007 [FE] Escribir primero pruebas del formulario de dirección (errores por campo, del servidor, accesibilidad, sin colonia ni municipio) e implementar `funcionalidades/direccion-envio` (FR-003, FR-006)
-- [ ] T008 [FE] Escribir primero pruebas de cotización (opciones, error con reintento, recotizar al cambiar, total descartado, Pagar deshabilitado sin total válido) e implementar `funcionalidades/cotizar-envio` y el resumen; prueba de que no hay aritmética de dinero (FR-002, FR-004, FR-005)
+- [X] T008 [FE] Escribir primero pruebas de cotización (opciones, error con reintento, recotizar al cambiar, total descartado, Pagar deshabilitado sin total válido) e implementar `funcionalidades/cotizar-envio` y el resumen; prueba de que no hay aritmética de dinero (FR-002, FR-004, FR-005)
 - [X] T013 [FE] Escribir primero pruebas de «Comprar ahora» y activarlo en el detalle (FR-008)
-- [ ] T009 [FE] Dejar el botón Pagar con el gancho `onPagar` deshabilitado hasta HU-29 (FR-007)
+- [X] T009 [FE] Dejar el botón Pagar con el gancho `onPagar` deshabilitado hasta HU-29 (FR-007)
 
 ## Fase 5: Integración
 
@@ -33,5 +33,5 @@
 
 ## Fase final: Cierre
 
-- [ ] T011 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
-- [ ] T012 [FE] Fila de HU-27 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-27: Checkout con dirección mexicana y envío cotizado`; avisar «HU-27 terminada. Haz push a sprint/07»
+- [X] T011 [FE] `npm run lint`, `npm run type-check`, `npm run test` y `npm run build` en verde; README actualizado con lo nuevo
+- [X] T012 [FE] Fila de HU-27 en `docs/scrum/backlog.md`: Estado = Por auditar/En progreso (hay tareas [MANUAL]); commit `HU-27: Checkout con dirección mexicana y envío cotizado`; avisar «HU-27 terminada. Haz push a sprint/07»
