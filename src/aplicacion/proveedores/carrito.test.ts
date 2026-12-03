@@ -12,6 +12,7 @@ import { conectarCarrito } from './carrito'
 const slug = playera.slug
 const [v1, v2] = playera.variantes.map((v) => v.varianteId)
 const a = { disenoSlug: slug, varianteId: v1 }
+const sinServidor = 'No pudimos conectar con el servidor. Tu carrito no cambió; inténtalo de nuevo en unos minutos.'
 const ana = { correo: 'ana@ejemplo.com', contrasena: 'secreta123' }
 
 let cookie = ''
@@ -110,7 +111,24 @@ describe('carrito con sesión y fusión', () => {
     await sesion.registrar(ana)
     await asentar()
     interceptar = (c) => (c.startsWith('PUT') ? Promise.resolve(Response.json({ status: estado }, { status: estado })) : undefined)
-    expect(await carrito.agregar(a)).toEqual({ ok: false, mensaje: 'No pudimos conectar con el servidor. Tu carrito sigue guardado en este navegador.' })
+    expect(await carrito.agregar(a)).toEqual({ ok: false, mensaje: sinServidor })
+  })
+  it.each([502, 503, 504])('F4: si la fusión falla con un %i sin detail, el aviso usa el texto con sesión', async (estado) => {
+    const { sesion, carrito } = await abrir()
+    await carrito.agregar(a)
+    interceptar = (c) => (c === 'POST /carrito/fusionar' ? Promise.resolve(Response.json({ status: estado }, { status: estado })) : undefined)
+    await sesion.registrar(ana)
+    await asentar()
+    expect(carrito.avisoFusion).toBe(`No pudimos unir el carrito de este navegador con tu cuenta: se conserva aquí. ${sinServidor}`)
+  })
+  it('sin sesión el carrito local no llama al servidor, así que su caída no produce aviso', async () => {
+    const { carrito } = await abrir()
+    peticiones = []
+    interceptar = () => Promise.resolve(Response.json({ status: 503 }, { status: 503 }))
+    expect(await carrito.agregar(a)).toEqual({ ok: true })
+    expect(await carrito.cargar()).toEqual({ ok: true })
+    expect(peticiones).toEqual([])
+    expect(carrito.error).toBe('')
   })
   it('F5: las etiquetas de la línea local no se envían al servidor', async () => {
     const { sesion, carrito } = await abrir()
