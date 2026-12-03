@@ -11,6 +11,12 @@ Página de checkout que encadena sesión, dirección, cotización y resumen, tod
 - **D1 Estado del checkout**: store Pinia en memoria (sin persistir datos personales en almacenamiento).
 - **D2 Re-cotización**: cualquier cambio invalida el total con un identificador de versión local.
 - **D3 Validaciones**: funciones puras de formato (CP, teléfono) con pruebas; el servidor manda.
+- **D4 Pedido al pasar al resumen**: `Idempotency-Key` (`crypto.randomUUID`) ligada a la firma de líneas, domicilio y método; misma firma, misma clave.
+- **D5 Carrito vacío tras crear**: las líneas enviadas se guardan en memoria para reintentar o corregir sin restaurar el carrito.
+
+## Contrato vigente (2026-12-03)
+
+`contratos/openapi.json` es copia del `openapi.json` publicado por la API (la misma de `specs/024-carrito`). Operaciones: `cotizarEnvio` (`POST /envios/cotizar`), `crearPedido` (`POST /pedidos`, cabecera `Idempotency-Key`; 201 nuevo, 200 repetido, 409 clave con otro contenido). `iniciarPago` es de HU-29.
 
 ## Verificación de la constitución
 
@@ -25,7 +31,7 @@ Sin dependencias nuevas.
 ```text
 specs/027-checkout/{spec.md, plan.md, tasks.md, contratos/openapi.json}
 src/funcionalidades/direccion-envio/  src/funcionalidades/cotizar-envio/  src/paginas/checkout/
-mock/respuestas.ts (+ cotización y resumen)
+mock/compra.ts (cotización y pedidos)
 ```
 
 ## Riesgos

@@ -51,17 +51,26 @@ function repetirMotivo() {
   setTimeout(() => (repitiendo.value = false), 100)
 }
 
+/** true si la variante elegida quedó en el carrito. */
 async function agregar() {
   const p = playera.value
-  if (!p || agregando.value) return
+  if (!p || agregando.value) return false
   const variante = buscarVariante(p, color.value, talla.value)
-  if (motivo.value || !variante) return repetirMotivo()
+  if (motivo.value || !variante) {
+    repetirMotivo()
+    return false
+  }
   agregando.value = true
   resultado.value = undefined
   const elegida = `${p.nombre}, ${variante.color}, talla ${variante.talla}`
   const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId, nombre: p.nombre, color: variante.color, talla: variante.talla })
   agregando.value = false
   resultado.value = r.ok ? { ok: true, mensaje: `Agregaste ${elegida} al carrito.`, enlace: true } : r
+  return r.ok
+}
+/** Sin sesión, la guardia de `/checkout` pasa por el acceso y regresa. */
+async function comprar() {
+  if (await agregar()) await enrutador.push({ name: 'checkout' })
 }
 </script>
 
@@ -132,12 +141,14 @@ async function agregar() {
           >
             Agregar al carrito
           </button>
-          <!-- Comprar ahora llega con el checkout (HU-27). -->
           <button
             type="button"
-            disabled
-            aria-describedby="aviso-comprar"
-            :class="apagado"
+            data-comprar
+            :aria-disabled="Boolean(motivo)"
+            :aria-busy="agregando"
+            aria-describedby="motivo-compra"
+            :class="motivo ? apagado : encendido"
+            @click="comprar"
           >
             Comprar ahora
           </button>
@@ -169,12 +180,6 @@ async function agregar() {
           class="rounded border border-error p-3"
         >
           <span aria-hidden="true">⚠ </span>{{ resultado.mensaje }}
-        </p>
-        <p
-          id="aviso-comprar"
-          class="text-sm text-texto-secundario"
-        >
-          Comprar ahora estará disponible próximamente.
         </p>
       </div>
     </article>
