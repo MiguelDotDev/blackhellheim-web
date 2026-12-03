@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import { responder } from '../../mock/respuestas.ts'
 
-const contrato = JSON.parse(readFileSync('specs/027-checkout/contratos/openapi.json', 'utf8'))
+const contrato = JSON.parse(readFileSync('specs/029-pago-stripe/contratos/openapi.json', 'utf8'))
 
 // Fuera del alcance de las HU hechas: el mock se amplía cuando llegue su HU. Los webhooks los llama Printful, no el front.
 const pendientes = /^\/(admin\/precios|webhooks)/

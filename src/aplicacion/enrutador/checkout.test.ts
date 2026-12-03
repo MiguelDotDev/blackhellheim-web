@@ -73,3 +73,12 @@ it.each(['Iniciar sesión', 'Registrarse'])('visitante en /checkout → acceso (
   expect(w.get('[data-anuncio-pagina]').attributes('aria-live')).toBe('polite')
   expect(w.get('[data-anuncio-pagina]').text()).toBe('Página: Checkout')
 })
+
+it.each([['/pago/resultado', 'Resultado del pago'], ['/pago/cancelado', 'Saliste de la página de pago']])('%s es pública y explica la falta de pedido', async (ruta, titulo) => {
+  const enrutador = crearEnrutador(createMemoryHistory())
+  await enrutador.push(ruta)
+  const w = mount(App, { attachTo: document.body, global: { plugins: [pinia, enrutador] } })
+  await asentar()
+  expect(enrutador.currentRoute.value.path).toBe(ruta)
+  expect(w.get('main h1').text()).toBe(titulo)
+})
