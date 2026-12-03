@@ -1,6 +1,7 @@
 import { watch } from 'vue'
 import type { Router } from 'vue-router'
 import { useSesion } from '@/entidades/sesion'
+import { conectarCarrito } from './proveedores/carrito'
 
 /**
  * Renovación silenciosa al cargar (D3): si hay refresh válido, sigue con sesión; si no, queda anónima sin error visible.
@@ -9,6 +10,7 @@ import { useSesion } from '@/entidades/sesion'
 export async function arrancar(enrutador: Router) {
   const sesion = useSesion()
   await sesion.renovar()
+  conectarCarrito() // sin esperar: el carrito no retrasa el montaje
   watch(
     () => sesion.activa,
     (activa) => {

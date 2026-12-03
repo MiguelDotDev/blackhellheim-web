@@ -31,7 +31,7 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/023-catalogo-detalle/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/024-carrito/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
 - `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.
@@ -68,3 +68,12 @@ Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-a
 ## Panel de diseños (HU-18)
 
 Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Administrador). El formulario sube arte PNG, avisa si ≥ 85 % de los píxeles opacos son oscuros y hay prenda negra elegida, y guarda con `If-Match` (412 → aviso de conflicto). Con el mock, un correo `admin@…` se registra como Administrador. Pendiente de confirmar con el backend: resolución mínima y límite de imágenes (valores provisionales en `lib/validar-archivo.ts`).
+
+## Carrito (HU-24)
+
+- Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.
+- `fake-indexeddb` (Apache-2.0) es dependencia solo de pruebas.
+- Con sesión se usa el carrito del servidor. Al iniciar sesión (y al abrir la web con sesión, si quedó algo) el local se envía a `POST /carrito/fusionar` y se vacía solo tras una respuesta correcta. **La fusión suma y no es idempotente:** si se pierde la respuesta, el reintento puede duplicar cantidades.
+- Página `/carrito` (pública) y contador de líneas en el encabezado. Sin sesión, nombre y precio unitario se piden al catálogo y se marcan «se confirma al iniciar sesión».
+- «Agregar al carrito» en el detalle suma 1 unidad de la variante elegida. «Comprar ahora» sigue deshabilitado hasta HU-27.
+- Forzar fallos en el mock: la cabecera `x-mock-fallo: 502`, `503` o `504` hace fallar las rutas de carrito, envío, pedidos y pago (con sesión). La web no la envía sola: añádela a mano, por ejemplo `curl -H 'Authorization: Bearer <token>' -H 'x-mock-fallo: 503' http://localhost:4010/carrito`.

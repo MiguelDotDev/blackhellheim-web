@@ -15,13 +15,17 @@ const sesion = useSesion()
     >
       <LogoMarca class="h-6 w-auto" />
     </RouterLink>
-    <nav aria-label="Principal">
+    <nav
+      aria-label="Principal"
+      class="flex gap-4"
+    >
       <RouterLink
         to="/catalogo"
         class="inline-flex min-h-11 items-center"
       >
         Catálogo
       </RouterLink>
+      <slot />
     </nav>
     <p
       v-if="sesion.activa"
