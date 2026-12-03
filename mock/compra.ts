@@ -32,9 +32,19 @@ function carritoDto(lineas: Linea[]): Esquemas['CarritoDto'] {
   return { lineas: detalle, totalMxn: detalle.reduce((t, l) => t + (l.disponible ? l.subtotalMxn : 0), 0) }
 }
 
-const metodos: Esquemas['MetodoEnvioDto'][] = [{ id: 'STANDARD', nombre: 'Estándar', diasMinimos: 6, diasMaximos: 8, costoMxn: 258, avisoAduanal: 'Puede haber cargos aduanales.' }]
-const domicilioValido = (d: Partial<Esquemas['DomicilioSolicitud']> | undefined, campos: (keyof Esquemas['DomicilioSolicitud'])[]) =>
-  campos.every((c) => d?.[c]?.trim()) && /^\d{5}$/.test(d?.codigoPostal ?? '')
+const avisoAduanal = 'Tu envío podría generar cargos aduanales o impuestos de importación que paga quien lo recibe y que no están incluidos en este costo.'
+const metodos: Esquemas['MetodoEnvioDto'][] = [
+  { id: 'STANDARD', nombre: 'Envío estándar', diasMinimos: 6, diasMaximos: 8, costoMxn: 258, avisoAduanal },
+  { id: 'STANDARD_CARBON_OFFSET', nombre: 'Envío estándar con compensación de CO₂', diasMinimos: 6, diasMaximos: 8, costoMxn: 263, avisoAduanal },
+]
+/** Errores `domicilio.<campo>` como los nombra el API. */
+function erroresDomicilio(d: Partial<Esquemas['DomicilioSolicitud']> | undefined, campos: (keyof Esquemas['DomicilioSolicitud'])[]) {
+  const errores: Record<string, string[]> = {}
+  for (const c of campos) if (!d?.[c]?.trim()) errores[`domicilio.${c}`] = ['Este dato es obligatorio.']
+  if (!/^\d{5}$/.test(d?.codigoPostal ?? '')) errores['domicilio.codigoPostal'] = ['El código postal debe tener cinco dígitos.']
+  return errores
+}
+const invalida = 'Uno o más campos no son válidos.'
 
 // Códigos y mensajes del API real (ErrorUniforme).
 const fallos = {
@@ -86,7 +96,9 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     return { estado: 200, cuerpo: { carrito: guardar(suma), omitidas } }
   }
   if (ruta === '/envios/cotizar' && metodo === 'POST') {
-    if (!validas(cuerpo.lineas) || !domicilioValido(cuerpo.domicilio as Esquemas['DomicilioSolicitud'], ['ciudad'])) return problema(400, 'validacion')
+    const errores = erroresDomicilio(cuerpo.domicilio as Esquemas['DomicilioSolicitud'], ['ciudad'])
+    if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
+    if (Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     return { estado: 200, cuerpo: metodos }
   }
   if (ruta === '/pedidos' && metodo === 'POST') {
@@ -94,10 +106,13 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (!clave || clave.length > 64) return problema(400, 'validacion', { 'Idempotency-Key': ['Envía una clave de 1 a 64 caracteres.'] })
     const huella = JSON.stringify(cuerpo)
     const previo = [...pedidos.values()].find((p) => p.usuario === usuario && p.clave === clave)
-    if (previo) return previo.huella === huella ? { estado: 200, cuerpo: previo.pedido } : problema(409, 'clave_reutilizada')
+    if (previo) return previo.huella === huella ? { estado: 200, cuerpo: previo.pedido } : problema(409, 'conflicto', undefined, 'Esa clave de idempotencia ya se usó con otro contenido.')
     const domicilio = cuerpo.domicilio as Esquemas['DomicilioSolicitud']
     const envio = metodos.find((m) => m.id === cuerpo.metodoEnvioId)
-    if (!validas(cuerpo.lineas) || !envio || !domicilioValido(domicilio, ['destinatario', 'telefono', 'calle', 'ciudad', 'estado'])) return problema(400, 'validacion')
+    const errores = erroresDomicilio(domicilio, ['destinatario', 'telefono', 'calle', 'ciudad', 'estado'])
+    if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
+    if (!envio) errores.metodoEnvioId = ['Ese método de envío ya no está disponible; vuelve a cotizar.']
+    if (!validas(cuerpo.lineas) || !envio || Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     const dto = carritoDto(cuerpo.lineas)
     const pedido: Esquemas['PedidoDto'] = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),

@@ -1,0 +1,145 @@
+import { defineStore } from 'pinia'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { crearClienteApi } from '@/compartido/api'
+import { useCarrito, type Linea } from '@/entidades/carrito'
+import { useSesion } from '@/entidades/sesion'
+import { cotizarEnvio, type MetodoEnvio } from '@/funcionalidades/cotizar-envio'
+import { domicilioVacio, erroresDeServidor, type Domicilio, type ErroresDomicilio } from '@/funcionalidades/direccion-envio'
+import { crearPedido, type Pedido } from '../api/crearPedido'
+import { describirFallo, describirFalloDePedido, sinConfirmar, type Fallo } from './fallo'
+
+export type LineaCheckout = NonNullable<ReturnType<typeof useCarrito>['servidor']>['lineas'][number]
+
+/** Solo identificadores y cantidades: nunca precios (FR-005). */
+export const solicitar = (lineas: Linea[]) => lineas.map(({ disenoSlug, varianteId, cantidad }) => ({ disenoSlug, varianteId, cantidad }))
+
+interface Intento {
+  clave: string
+  firma: string
+  lineas: LineaCheckout[]
+  /** El API pudo haber vaciado el carrito: estas líneas sirven para reintentar (plan, D5). */
+  pudoCrear: boolean
+  carritoVaciado: boolean
+}
+
+/** Estado del checkout solo en memoria (plan, D1): son datos personales. */
+export const useCheckout = defineStore('checkout', () => {
+  const sesion = useSesion()
+  const carrito = useCarrito()
+  const paso = ref<'domicilio' | 'envio' | 'resumen'>('domicilio')
+  const borrador = shallowRef<Domicilio>(domicilioVacio())
+  const erroresDomicilio = shallowRef<ErroresDomicilio>()
+  const metodos = shallowRef<MetodoEnvio[]>()
+  const metodoId = ref('')
+  const cotizando = ref(false)
+  const fallo = shallowRef<Fallo>()
+  const creando = ref(false)
+  const pedido = shallowRef<Pedido>()
+  const intento = shallowRef<Intento>()
+  // shortcut: tras un 5xx sin pedido, si la persona vacía el carrito aún se ofrecen estas líneas; se resuelve si el API permite consultar por clave.
+  const respaldo = computed(() => (intento.value?.pudoCrear ? intento.value.lineas : undefined))
+  /** Las respuestas de cotizaciones anteriores se ignoran (plan, D2). */
+  let version = 0
+
+  const api = () => crearClienteApi(undefined, { obtenerToken: () => sesion.token, renovar: sesion.renovar })
+
+  function descartar() {
+    version++
+    metodos.value = fallo.value = undefined
+    cotizando.value = creando.value = false
+  }
+  function olvidar() {
+    intento.value = pedido.value = undefined
+    if (paso.value === 'resumen') paso.value = 'envio'
+  }
+  function reiniciar() {
+    descartar()
+    olvidar()
+    paso.value = 'domicilio'
+    borrador.value = domicilioVacio()
+    erroresDomicilio.value = undefined
+    metodoId.value = ''
+  }
+  // Otra persona en el mismo navegador no debe ver lo capturado.
+  watch(() => sesion.activa, (activa) => { if (!activa) reiniciar() })
+  sesion.alIniciarSesion(reiniciar)
+  // Carrito distinto al enviado, o con playeras tras haberse vaciado: lo que siga es otro pedido, con otra clave.
+  watch(() => carrito.servidor, (c) => {
+    const i = intento.value
+    if (!i || !c) return
+    if (!c.lineas.length) i.carritoVaciado = true
+    else if (i.carritoVaciado || JSON.stringify(solicitar(c.lineas)) !== JSON.stringify(solicitar(i.lineas))) olvidar()
+  })
+
+  function conDomicilio(d: Domicilio) {
+    borrador.value = d
+    erroresDomicilio.value = fallo.value = undefined
+    paso.value = 'envio'
+  }
+  function cambiarDomicilio() {
+    descartar()
+    pedido.value = undefined
+    paso.value = 'domicilio'
+  }
+  function cambiarEnvio() {
+    pedido.value = undefined
+    paso.value = 'envio'
+  }
+
+  /** Con un 400 de domicilio regresa al formulario, con cada error en su campo. */
+  function fallar(r: Parameters<typeof describirFallo>[0], describir = describirFallo) {
+    fallo.value = describir(r)
+    const porCampo = erroresDeServidor(r.errores)
+    if (Object.keys(porCampo).length) {
+      erroresDomicilio.value = porCampo
+      paso.value = 'domicilio'
+    }
+  }
+
+  async function crear(lineas: LineaCheckout[]) {
+    if (creando.value) return
+    const body = { domicilio: borrador.value, lineas: solicitar(lineas), metodoEnvioId: metodoId.value }
+    const firma = JSON.stringify(body)
+    const previo = intento.value?.firma === firma ? intento.value : undefined
+    const actual: Intento = { clave: previo?.clave ?? crypto.randomUUID(), firma, lineas, pudoCrear: true, carritoVaciado: previo?.carritoVaciado ?? false }
+    intento.value = actual
+    fallo.value = undefined
+    creando.value = true
+    const mia = version
+    const r = await crearPedido(api(), actual.clave, body)
+    if (mia !== version) return
+    creando.value = false
+    if (r.ok) {
+      pedido.value = r.data
+      paso.value = 'resumen'
+      // El API ya vació el carrito: solo se vuelve a leer, no se restaura.
+      void carrito.cargar()
+      return
+    }
+    if (r.estado === 409) intento.value = undefined
+    else intento.value = { ...actual, pudoCrear: sinConfirmar(r) }
+    fallar(r, describirFalloDePedido)
+    // El API pudo vaciar el carrito: se relee para que el contador diga la verdad.
+    if (sinConfirmar(r)) void carrito.cargar()
+    // El método dejó de existir: hay que volver a cotizar.
+    if (r.errores?.metodoEnvioId) metodos.value = undefined
+  }
+
+  async function cotizar(lineas: Linea[]) {
+    descartar()
+    const mia = version
+    cotizando.value = true
+    const { ciudad, estado, codigoPostal } = borrador.value
+    const r = await cotizarEnvio(api(), { domicilio: { ciudad, estado, codigoPostal }, lineas })
+    if (mia !== version) return
+    cotizando.value = false
+    if (r.ok) {
+      metodos.value = r.data
+      if (!r.data.some((m) => m.id === metodoId.value)) metodoId.value = ''
+      return
+    }
+    fallar(r)
+  }
+
+  return { paso, borrador, erroresDomicilio, metodos, metodoId, cotizando, fallo, creando, pedido, intento, respaldo, conDomicilio, cambiarDomicilio, cambiarEnvio, cotizar, crear, reiniciar }
+})
