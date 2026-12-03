@@ -75,3 +75,4 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - `fake-indexeddb` (Apache-2.0) es dependencia solo de pruebas.
 - Con sesión se usa el carrito del servidor. Al iniciar sesión (y al abrir la web con sesión, si quedó algo) el local se envía a `POST /carrito/fusionar` y se vacía solo tras una respuesta correcta. **La fusión suma y no es idempotente:** si se pierde la respuesta, el reintento puede duplicar cantidades.
 - Página `/carrito` (pública) y contador de líneas en el encabezado. Sin sesión, nombre y precio unitario se piden al catálogo y se marcan «se confirma al iniciar sesión».
+- «Agregar al carrito» en el detalle suma 1 unidad de la variante elegida. «Comprar ahora» sigue deshabilitado hasta HU-27.
