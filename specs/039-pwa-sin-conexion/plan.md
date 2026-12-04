@@ -16,7 +16,7 @@ Tres etapas publicables por separado: (1) manifiesto y aviso de sin conexión; (
 
 ### Etapa 2
 
-- **D4 Workbox `generateSW`** con `registerType: 'prompt'`. Precaché por patrón sobre `dist`, solo fuentes `latin` y `latin-ext` (hoy `dist` pesa ~550 kB). `navigateFallback: '/index.html'`, `navigateFallbackDenylist: [/^\/api(\/|$)/]`, `cleanupOutdatedCaches`. Ninguna regla de ejecución coincide con `/api/`. HU-35 decidirá si pasa a `injectManifest` o usa `importScripts` para `push`.
+- **D4 Workbox `generateSW`** con `registerType: 'prompt'` (sin `skipWaiting` automático ni `clientsClaim`) y un solo `sw.js` (`inlineWorkboxRuntime`). Registro propio con `workbox-window` en `src/aplicacion/pwa.ts`: el de `virtual:pwa-register` recarga todas las pestañas que vieron el aviso. La etapa 2 se publica en dos partes: 2a (interfaz, actualización, reversión) y 2b (imágenes y catálogo: D5, D6). Precaché por patrón sobre `dist`, solo fuentes `latin` y `latin-ext` (hoy `dist` pesa ~550 kB). `navigateFallback: '/index.html'`, `navigateFallbackDenylist: [/^\/api(\/|$)/]`, `cleanupOutdatedCaches`. Ninguna regla de ejecución coincide con `/api/`. HU-35 decidirá si pasa a `injectManifest` o usa `importScripts` para `push`.
 - **D5 Imágenes opacas**: `StaleWhileRevalidate`, `cacheableResponse: { statuses: [0, 200] }`, `maxEntries: 30`, 30 días, `purgeOnQuotaError`. Con respuesta opaca no se distingue un error de un acierto: `SWR` lo corrige en la siguiente visita con red (`CacheFirst` lo dejaría fijo). Chrome infla la cuota de cada respuesta opaca (del orden de MB), de ahí el límite bajo. Alternativa mejor, no incluida: CORS en el Blob (`[MANUAL]` en Azure) más `crossorigin="anonymous"` en las imágenes.
 - **D6 Catálogo en IndexedDB**, escrito por la aplicación al recibir respuestas correctas; base `bhh-sin-conexion`, separada de `bhh-carrito`. Se lee solo si la consulta falla sin respuesta o con 5xx. Es público: no se borra al cerrar sesión.
 - **D7 Reversión**: ver «Si el service worker falla en producción».
@@ -78,7 +78,8 @@ Consultadas en npm el 2026-12-04, instalando en una copia temporal sin tocar el 
 | Paquete | Versión | Licencia | Uso |
 |---|---|---|---|
 | `vite-plugin-pwa` | 2.0.0 (admite Vite 8, Node ≥ 20.19) | MIT | desarrollo |
-| `workbox-build`, `workbox-window` | 7.4.1 | MIT | compilación; su código va en `sw.js` y en el registro |
+| `workbox-build` | 7.4.1 | MIT | desarrollo; su código va en `sw.js` |
+| `workbox-window` | 7.4.1 | MIT | ejecución (registro) |
 | `fake-indexeddb` | ya instalado (6.2.x) | Apache-2.0 | pruebas |
 
 Árbol añadido (310 paquetes): 278 MIT, 15 ISC, 5 Apache-2.0, 6 BSD, 4 BlueOak-1.0.0, 1 `MIT OR CC0-1.0` y `caniuse-lite` (CC-BY-4.0, datos, solo compilación). Todas libres. `npm audit`: añade 2 avisos moderados (`vite-plugin-pwa` y `workbox-build`, por `glob`, solo compilación); el crítico de `cross-spawn` ya existe hoy sin ellas. 2.0.0 es una versión mayor reciente (2026-10-03).
