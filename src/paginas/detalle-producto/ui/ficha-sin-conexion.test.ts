@@ -127,3 +127,13 @@ describe('ficha sin conexión', () => {
     expect(w.get('[data-agregar]').attributes('aria-disabled')).toBe('false')
   })
 })
+
+describe('corazón en la ficha', () => {
+  it('habilitado con datos actuales y deshabilitado con la copia', async () => {
+    const { w } = await montar()
+    expect(w.get('[data-deseo]').attributes('disabled')).toBeUndefined()
+    montados.splice(0).forEach((x) => x.unmount())
+    red.mockImplementation(caida)
+    expect((await montar()).w.get('[data-deseo]').attributes('disabled')).toBeDefined()
+  })
+})

@@ -108,6 +108,12 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - Los pedidos pendientes se pueden pagar desde el detalle y desde cada fila (mismas reglas que HU-29).
 - Mock: con un correo `historial@…` hay 23 pedidos; con cualquier otro, ninguno hasta crear uno. `x-mock-fallo: 502|503|504` y `x-mock-token: caducado` fuerzan fallos.
 
+## Lista de deseos (HU-36)
+
+- Corazón en el catálogo y la ficha; sin sesión lleva a `/acceso` y regresa. Página `/deseos` (con sesión): quitar, estado vacío y paginación de 12. Máximo 100; una playera retirada deja de aparecer.
+- Sin conexión los corazones y «Quitar» se deshabilitan; la lista no se guarda.
+- Contrato propio en `specs/036-lista-deseos/contratos/openapi.yaml` (lo genera `npm run api:generar`). Mock: `x-mock-fallo: 404|409|500`.
+
 ## Carrito (HU-24)
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.
