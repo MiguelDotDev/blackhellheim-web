@@ -27,6 +27,11 @@ describe('flujo de despliegue', () => {
     expect(jobs.ci.uses).toBe('./.github/workflows/ci.yml')
     expect(jobs.desplegar.needs).toBe('ci')
   })
+  it('comprueba el tipo del manifiesto tras desplegar', () => {
+    const paso = pasos.find((p) => p.name === 'Comprobar el despliegue')!
+    expect(paso.run).toContain('/manifest.webmanifest')
+    expect(paso.run).toContain("grep -i '^content-type: application/manifest+json'")
+  })
   it('concurrencia sin cancelar y con grupo distinto al del CI', () => {
     expect(flujo.concurrency['cancel-in-progress']).toBe(false)
     expect(flujo.concurrency.group).not.toMatch(/^ci-/)

@@ -64,4 +64,5 @@ jobs:
         run: |
           fqdn=$(az containerapp show --name "$APP_WEB" --resource-group "$GRUPO_RECURSOS" --query properties.configuration.ingress.fqdn -o tsv)
           curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://$fqdn/" > /dev/null
+          curl --fail --silent --show-error --head --retry 10 --retry-delay 6 --retry-all-errors "https://$fqdn/manifest.webmanifest" | grep -i '^content-type: application/manifest+json'
           curl --silent --show-error "https://$fqdn/api/salud" || echo "::warning::/api/salud no respondió (informativo)"
