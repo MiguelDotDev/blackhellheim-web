@@ -11,7 +11,7 @@ Página de checkout que encadena sesión, dirección, cotización y resumen, tod
 - **D1 Estado del checkout**: store Pinia en memoria (sin persistir datos personales en almacenamiento).
 - **D2 Re-cotización**: cualquier cambio invalida el total con un identificador de versión local.
 - **D3 Validaciones**: funciones puras de formato (CP, teléfono) con pruebas; el servidor manda.
-- **D4 Pedido al pasar al resumen**: `Idempotency-Key` (`crypto.randomUUID`) ligada a la firma de líneas, domicilio y método; misma firma, misma clave.
+- **D4 Pedido al pasar al resumen**: `Idempotency-Key` (`crypto.randomUUID`) ligada a la firma de líneas, domicilio y método (desde HU-31, también el código de creadora si lo hay); misma firma, misma clave.
 - **D5 Carrito vacío tras crear**: las líneas enviadas se guardan en memoria para reintentar o corregir sin restaurar el carrito.
 
 ## Contrato vigente (2026-12-03)

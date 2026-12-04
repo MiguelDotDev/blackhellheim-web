@@ -11,6 +11,13 @@ Campo de código en el checkout (HU-27) y sección del panel para crear y listar
 - **D1 Código en el estado del checkout**: se guarda solo en el store del checkout (memoria).
 - **D2 Panel**: lista simple paginada según el contrato; sin dependencias nuevas.
 
+- **D3 Idempotencia** (cambia D4 de la spec 027): el cuerpo, y por tanto la firma, incluye `codigoCreadora` normalizado solo si hay código aplicado; sin él es idéntico al anterior.
+- **D4 Escrito sin aplicar**: bloquea la creación del pedido hasta aplicarlo o quitarlo; nunca se descarta en silencio.
+
+## Contrato vigente (2026-12-04)
+
+`contratos/openapi.json` es copia del publicado por la API en `/openapi/v1.json`. Operaciones: `validarCodigoCreadora`, `listarCodigosCreadora`, `crearCodigoCreadora`; `crearPedido` acepta `codigoCreadora` y `PedidoDto` lo devuelve.
+
 ## Verificación de la constitución
 
 I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.
