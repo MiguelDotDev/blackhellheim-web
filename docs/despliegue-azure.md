@@ -1,6 +1,6 @@
 # Despliegue de la web en Azure (HU-25, parte web)
 
-Flujo: push a `main` → CI (las cuatro verificaciones) → `docker build` → push a GHCR (`ghcr.io/<dueño en minúsculas>/blackhellheim-web:<sha>`) → `az containerapp update --image` → comprobación de `/`. Sin ACR, sin secretos: Azure por OIDC y GHCR con `github.token`.
+Flujo: push a `main` → CI (las cuatro verificaciones) → `docker build` → push a GHCR (`ghcr.io/<dueño en minúsculas>/blackhellheim-web:<sha>`) → `az containerapp update --image` → comprobación de `/` y del tipo de contenido de `/manifest.webmanifest`. Sin ACR, sin secretos: Azure por OIDC y GHCR con `github.token`.
 
 ## Imagen
 
