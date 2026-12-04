@@ -53,9 +53,9 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 - El mock sirve la playera `playera-de-prueba-colorida` con datos copiados de producción (`mock/catalogo.ts`).
 - Limitaciones: la tarjeta usa `imagenUrl` (el API aún no trae portada con mockup); color y talla se filtran escribiendo el nombre; agregar y comprar piden elegir color y talla.
 
-## Instalación y uso sin conexión (HU-39, etapas 1 y 2a)
+## Instalación y uso sin conexión (HU-39, etapas 1 y 2)
 
-`public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Un service worker guarda solo la interfaz: tras una visita, la app **abre sin red**, pero todavía no muestra catálogo ni pedidos guardados. Nada de `/api` pasa por él. Prueba en el teléfono: abrir la tienda dos veces, instalarla desde el menú de Chrome, activar el modo avión y abrirla. El service worker solo se registra en compilaciones (`npm run build`), no en `npm run dev`. Actualización y reversión: [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
+`public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Un service worker guarda la interfaz y hasta 30 imágenes del catálogo (30 días): tras una visita, la app **abre sin red**. Nada de `/api` pasa por él. La app guarda en IndexedDB (`bhh-sin-conexion`) las playeras vistas (100 en la lista, 30 fichas): sin respuesta del servidor o con 5xx se muestran con su fecha y aviso de que precio y disponibilidad pueden haber cambiado; desde una ficha guardada no se puede agregar ni comprar. Se conservan al cerrar sesión (son públicas). Todavía no hay pedidos guardados. Prueba en el teléfono: abrir la tienda dos veces, ver el catálogo y una ficha, activar el modo avión y volver a abrirlos. El service worker solo se registra en compilaciones (`npm run build`), no en `npm run dev`. Actualización y reversión: [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
 
 ## Despliegue
 

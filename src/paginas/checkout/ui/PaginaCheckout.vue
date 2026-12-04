@@ -183,6 +183,19 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
             Reintentar
           </button>
         </div>
+        <div
+          role="status"
+          data-revisar-pedidos
+        >
+          <p
+            v-if="checkout.revisarPedidos"
+            class="mb-4 rounded border border-aviso p-3"
+          >
+            Tu pedido podría haberse creado ya. Antes de reintentar, revisa <RouterLink :to="{ name: 'pedidos' }">
+              Mis pedidos
+            </RouterLink>
+          </p>
+        </div>
         <FormularioDomicilio
           v-if="checkout.paso === 'domicilio'"
           v-model="checkout.borrador"

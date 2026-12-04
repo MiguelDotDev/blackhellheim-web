@@ -1,4 +1,5 @@
 export * from './api/catalogo'
+export * from './api/local'
 export * from './lib/precio'
 export type * from './modelo/tipos'
 export { default as ImagenProducto } from './ui/ImagenProducto.vue'

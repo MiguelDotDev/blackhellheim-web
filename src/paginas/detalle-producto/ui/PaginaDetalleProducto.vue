@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { crearClienteApi } from '@/compartido/api'
+import { crearClienteApi, sinServidor } from '@/compartido/api'
+import { formatearFecha } from '@/compartido/lib'
 import { useCarrito } from '@/entidades/carrito'
-import { obtenerPlayera, type Playera } from '@/entidades/producto'
+import { guardarFicha, leerFicha, obtenerPlayera, olvidarPlayera, type Playera } from '@/entidades/producto'
 import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
 const ruta = useRoute()
 const enrutador = useRouter()
 const playera = shallowRef<Playera>()
-const fallo = ref(false)
+const fallo = ref<'sin-copia' | 'otro'>()
+/** Con valor: lo que se ve es la copia guardada en ese momento, no el dato actual. */
+const guardadoEn = ref<number>()
 // La variante elegida es estado local (plan, D1).
 const color = ref('')
 const talla = ref('')
@@ -20,21 +23,44 @@ async function cargar() {
   const slug = String(ruta.params.slug)
   const peticion = ++ultima
   playera.value = undefined
-  fallo.value = false
-  const r = await obtenerPlayera(crearClienteApi(), slug)
-  if (peticion !== ultima || ruta.params.slug !== slug) return
-  if (r.ok) {
-    color.value = r.data.colores[0]?.nombre ?? ''
+  fallo.value = undefined
+  guardadoEn.value = undefined
+  const vigente = () => peticion === ultima && ruta.params.slug === slug
+  const mostrar = (p: Playera) => {
+    color.value = p.colores[0]?.nombre ?? ''
     talla.value = ''
-    playera.value = r.data
+    playera.value = p
+  }
+  const r = await obtenerPlayera(crearClienteApi(), slug)
+  if (!vigente()) return
+  if (r.ok) {
+    mostrar(r.data)
+    void guardarFicha(r.data)
   } else if (r.estado === 404) {
+    void olvidarPlayera(slug)
     // Se conserva la dirección y se pinta la página de no encontrado de la app.
     void enrutador.replace({ name: 'no-encontrada', params: { rutaNoEncontrada: ruta.path.slice(1).split('/') } })
-  } else fallo.value = true
+  } else if (sinServidor(r)) {
+    const copia = await leerFicha(slug)
+    if (!vigente()) return
+    if (!copia) fallo.value = 'sin-copia'
+    else {
+      guardadoEn.value = copia.guardadoEn
+      mostrar(copia.dato)
+    }
+  } else fallo.value = 'otro'
 }
+function alVolverLaRed() {
+  if (ruta.name === 'detalle-producto' && (guardadoEn.value !== undefined || fallo.value)) void cargar()
+}
+window.addEventListener('online', alVolverLaRed)
+onBeforeUnmount(() => window.removeEventListener('online', alVolverLaRed))
 watch(() => ruta.params.slug, () => { if (ruta.name === 'detalle-producto') void cargar() }, { immediate: true })
 
-const motivo = computed(() => playera.value && motivoSinCompra(playera.value, color.value, talla.value))
+const motivo = computed(() => {
+  if (guardadoEn.value !== undefined) return 'Sin datos actuales no se puede agregar al carrito ni comprar: necesitas conexión.'
+  return playera.value && motivoSinCompra(playera.value, color.value, talla.value)
+})
 const apagado = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
 const encendido = 'min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
 
@@ -86,6 +112,12 @@ async function comprar() {
       role="alert"
     >
       <p><span aria-hidden="true">⚠ </span>No pudimos cargar la playera.</p>
+      <p v-if="fallo === 'sin-copia'">
+        Esta ficha no está guardada en este dispositivo: conéctate para verla o revisa
+        <RouterLink :to="{ name: 'catalogo' }">
+          el catálogo
+        </RouterLink>.
+      </p>
       <button
         type="button"
         class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
@@ -120,6 +152,22 @@ async function comprar() {
         <h1 class="text-3xl">
           {{ playera.nombre }}
         </h1>
+        <div
+          v-if="guardadoEn !== undefined"
+          role="status"
+          data-guardado
+          class="rounded border border-aviso p-3"
+        >
+          <p><span aria-hidden="true">⚠ </span>Datos guardados, no actuales. Guardado el {{ formatearFecha(guardadoEn) }}</p>
+          <p>El precio y la disponibilidad pueden haber cambiado.</p>
+          <button
+            type="button"
+            class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
+            @click="cargar"
+          >
+            Reintentar
+          </button>
+        </div>
         <p v-if="playera.descripcion">
           {{ playera.descripcion }}
         </p>
@@ -127,6 +175,7 @@ async function comprar() {
           v-model:color="color"
           v-model:talla="talla"
           :playera="playera"
+          :guardado="guardadoEn !== undefined"
         />
         <div class="flex flex-wrap gap-3">
           <!-- aria-disabled y no disabled: al pulsarlo dice qué falta. -->

@@ -38,6 +38,8 @@ export const useCheckout = defineStore('checkout', () => {
   const cotizando = ref(false)
   const fallo = shallowRef<Fallo>()
   const creando = ref(false)
+  /** Un reintento chocó (409): el pedido anterior pudo haberse creado. */
+  const revisarPedidos = ref(false)
   const pedido = shallowRef<Pedido>()
   const intento = shallowRef<Intento>()
   // shortcut: tras un 5xx sin pedido, si la persona vacía el carrito aún se ofrecen estas líneas; se resuelve si el API permite consultar por clave.
@@ -50,6 +52,7 @@ export const useCheckout = defineStore('checkout', () => {
   function descartar() {
     version++
     metodos.value = fallo.value = undefined
+    revisarPedidos.value = false
     cotizando.value = creando.value = false
   }
   function olvidar() {
@@ -109,6 +112,8 @@ export const useCheckout = defineStore('checkout', () => {
     const actual: Intento = { clave: previo?.clave ?? crypto.randomUUID(), firma, lineas, pudoCrear: true, carritoVaciado: previo?.carritoVaciado ?? !carrito.servidor?.lineas.length }
     /** El intento anterior pudo crear el pedido (p. ej. se perdió la respuesta). */
     const pudoAntes = intento.value?.pudoCrear ?? false
+    const reintento = intento.value !== undefined
+    revisarPedidos.value = false
     intento.value = actual
     fallo.value = undefined
     errorCodigo.value = ''
@@ -128,6 +133,7 @@ export const useCheckout = defineStore('checkout', () => {
     const pudoCrear = sinConfirmar(r) || pudoAntes || !carrito.servidor?.lineas.length
     // Con un 409 la clave ya no sirve: sin firma, el siguiente intento estrena otra.
     intento.value = { ...actual, pudoCrear, firma: r.estado === 409 ? '' : firma }
+    revisarPedidos.value = reintento && r.estado === 409
     const [porCodigo] = r.errores?.codigoCreadora ?? []
     if (porCodigo) {
       // Deja de estar aplicado, pero el texto sigue: la persona lo quita o lo corrige.
@@ -157,5 +163,5 @@ export const useCheckout = defineStore('checkout', () => {
     fallar(r)
   }
 
-  return { paso, borrador, erroresDomicilio, metodos, metodoId, codigoTexto, codigo, errorCodigo, cotizando, fallo, creando, pedido, intento, respaldo, conDomicilio, cambiarDomicilio, cambiarEnvio, cotizar, crear, reiniciar }
+  return { paso, borrador, erroresDomicilio, metodos, metodoId, codigoTexto, codigo, errorCodigo, cotizando, fallo, creando, revisarPedidos, pedido, intento, respaldo, conDomicilio, cambiarDomicilio, cambiarEnvio, cotizar, crear, reiniciar }
 })
