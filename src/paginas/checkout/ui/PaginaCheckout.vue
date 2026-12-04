@@ -18,6 +18,7 @@ const falloCarrito = ref('')
 const lineas = computed(() => (carrito.servidor?.lineas.length ? carrito.servidor.lineas : (checkout.respaldo ?? [])))
 const sinExistencia = computed(() => lineas.value.some((l) => !l.disponible))
 const titulo = useTemplateRef('titulo')
+const cabecera = useTemplateRef('cabecera')
 
 async function cargar() {
   cargando.value = true
@@ -27,7 +28,11 @@ async function cargar() {
   if (!r.ok) falloCarrito.value = r.mensaje
   else if (!lineas.value.length && !carrito.pendientes.length) await enrutador.replace({ name: 'catalogo', query: { aviso: 'carrito-vacio' } })
 }
-onMounted(cargar)
+onMounted(() => {
+  // Al llegar (p. ej. con «Comprar ahora») el foco no queda en `body` y la página se anuncia.
+  cabecera.value?.focus()
+  void cargar()
+})
 
 watch(() => checkout.paso, async () => {
   await nextTick()
@@ -81,7 +86,11 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
 
 <template>
   <main class="mx-auto max-w-3xl px-4 py-8 text-texto sm:px-6">
-    <h1 class="mb-4 text-3xl">
+    <h1
+      ref="cabecera"
+      tabindex="-1"
+      class="mb-4 text-3xl"
+    >
       Checkout
     </h1>
     <p
