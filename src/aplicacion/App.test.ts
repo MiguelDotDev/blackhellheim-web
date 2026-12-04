@@ -12,5 +12,6 @@ describe('App', () => {
     await enrutador.isReady()
     const envoltorio = mount(App, { global: { plugins: [createPinia(), enrutador] } })
     expect(envoltorio.get('h1').text()).toBe('BlackHellHeim')
+    expect(envoltorio.find('[data-aviso-conexion]').exists()).toBe(true)
   })
 })

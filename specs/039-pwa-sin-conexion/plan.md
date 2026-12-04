@@ -6,7 +6,7 @@
 
 Tres etapas publicables por separado: (1) manifiesto y aviso de sin conexión; (2) service worker solo para interfaz e imágenes, y catálogo visto; (3) pedidos sin conexión y arranque sin bloqueo.
 
-## Decisiones (provisionales hasta aprobación)
+## Decisiones (aprobadas el 2026-12-04)
 
 ### Etapa 1
 

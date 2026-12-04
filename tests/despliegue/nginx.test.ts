@@ -26,6 +26,11 @@ describe('plantilla de nginx', () => {
       expect(bloque(l)).toContain('Cache-Control "no-cache"')
     expect(bloque('location /assets/')).toContain('max-age=31536000, immutable')
   })
+  it('sirve el manifiesto como application/manifest+json (nginx no conoce .webmanifest)', () => {
+    const b = bloque('location = /manifest.webmanifest')
+    expect(b).toContain('default_type application/manifest+json;')
+    expect(b).toContain('cabeceras-seguridad.conf')
+  })
   it('cada location con add_header repite las cabeceras de seguridad', () => {
     for (const l of ['location /assets/', 'location = /sw.js', 'location / {']) expect(bloque(l)).toContain('cabeceras-seguridad.conf')
   })

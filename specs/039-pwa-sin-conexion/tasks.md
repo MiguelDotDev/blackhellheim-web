@@ -6,14 +6,14 @@
 
 ## Fase 0: Aprobación
 
-- [ ] T001 [MANUAL] Aprobar spec, plan y tareas, incluidos: seguir con HU-23/24/33/34 «En progreso», un commit por etapa, D5, D8, D10, D12 y la caducidad de 30 días
+- [x] T001 [MANUAL] Aprobar spec, plan y tareas, incluidos: seguir con HU-23/24/33/34 «En progreso», un commit por etapa, D5, D8, D10, D12 y la caducidad de 30 días (aprobado el 2026-12-04, decisiones 1 a 10)
 
 ## Etapa 1: Manifiesto y aviso
 
-- [ ] T002 [FE] Pruebas y `public/manifest.webmanifest` más su enlace en `index.html`; comprobar medidas de los tres iconos (FR-001)
-- [ ] T003 [FE] Prueba en `tests/despliegue/nginx.test.ts`, `default_type` en nginx y comprobación de `Content-Type` en `despliegue.yml` (con su prueba); verificar con la imagen en Docker local (FR-002)
-- [ ] T004 [FE] `widgets/aviso-conexion` con pruebas, en `App.vue` (FR-003)
-- [ ] T005 [FE] Controles en verde y README; commit `HU-39: etapa 1, manifiesto y aviso sin conexión`; avisar
+- [x] T002 [FE] Pruebas y `public/manifest.webmanifest` más su enlace en `index.html`; comprobar medidas de los tres iconos (FR-001)
+- [x] T003 [FE] Prueba en `tests/despliegue/nginx.test.ts`, `default_type` en nginx y comprobación de `Content-Type` en `despliegue.yml` (con su prueba); verificar con la imagen en Docker local (FR-002)
+- [x] T004 [FE] `widgets/aviso-conexion` con pruebas, en `App.vue` (FR-003)
+- [x] T005 [FE] Controles en verde y README; commit `HU-39: etapa 1, manifiesto y aviso sin conexión`; avisar
 - [ ] T006 [MANUAL] Publicar; confirmar la cabecera en producción; instalar en Android y revisar nombre, icono, colores y aviso en modo avión con la app abierta
 
 ## Etapa 2: Service worker y catálogo
