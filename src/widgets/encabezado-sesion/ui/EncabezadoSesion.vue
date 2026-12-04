@@ -25,6 +25,13 @@ const sesion = useSesion()
       >
         Catálogo
       </RouterLink>
+      <RouterLink
+        v-if="sesion.activa"
+        to="/pedidos"
+        class="inline-flex min-h-11 items-center"
+      >
+        Mis pedidos
+      </RouterLink>
       <slot />
     </nav>
     <p

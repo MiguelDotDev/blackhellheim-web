@@ -81,3 +81,18 @@ it.each(['/admin/disenos', '/admin/disenos/nuevo', `/admin/disenos/${'0'.repeat(
   await e.push(ruta)
   expect(e.currentRoute.value.name).toMatch(/^admin-/)
 })
+
+it('/pedidos/:id es privada: sin sesión va a /acceso conservando el destino', async () => {
+  setActivePinia(createPinia())
+  const e = crearEnrutador(createMemoryHistory())
+  await e.push('/pedidos/11111111-2222-3333-4444-555555555555')
+  expect(e.currentRoute.value.name).toBe('acceso')
+  expect(e.currentRoute.value.query.destino).toBe('/pedidos/11111111-2222-3333-4444-555555555555')
+})
+
+it('/pedidos es privada: sin sesión va a /acceso conservando la página', async () => {
+  setActivePinia(createPinia())
+  const e = crearEnrutador(createMemoryHistory())
+  await e.push('/pedidos?pagina=2')
+  expect(e.currentRoute.value.query.destino).toBe('/pedidos?pagina=2')
+})
