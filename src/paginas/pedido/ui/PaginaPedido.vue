@@ -115,6 +115,14 @@ const domicilio = computed(() => {
           Creado (hora del centro de México)
         </dt>
         <dd>{{ formatearFecha(pedido.creadoUtc) }}</dd>
+        <template v-if="pedido.codigoCreadora">
+          <dt class="text-texto-secundario">
+            Código de creadora
+          </dt>
+          <dd data-codigo-creadora>
+            {{ pedido.codigoCreadora }}
+          </dd>
+        </template>
         <template v-if="pedido.pagadoUtc">
           <dt class="text-texto-secundario">
             Pagado (hora del centro de México)

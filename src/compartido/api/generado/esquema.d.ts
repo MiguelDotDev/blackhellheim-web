@@ -84,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/codigos-creadora/validar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["validarCodigoCreadora"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pedidos/{id}/pago": {
         parameters: {
             query?: never;
@@ -436,6 +452,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/codigos-creadora": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listarCodigosCreadora"];
+        put?: never;
+        post: operations["crearCodigoCreadora"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/disenos/{id}/mockups": {
         parameters: {
             query?: never;
@@ -476,6 +508,16 @@ export interface components {
             /** Format: double */
             totalMxn: number;
         };
+        CodigoCreadoraDto: {
+            codigo: string;
+            nombreCreadora: string;
+            activo: boolean;
+            /** Format: date-time */
+            creadoUtc: string;
+        };
+        CodigoValidoDto: {
+            codigo: string;
+        };
         ColorDto: {
             nombre: string;
             codigo: string;
@@ -484,10 +526,15 @@ export interface components {
             domicilio?: components["schemas"]["DomicilioEnvioSolicitud"];
             lineas?: null | components["schemas"]["LineaCotizarSolicitud"][];
         };
+        CrearCodigoCreadoraSolicitud: {
+            codigo: null | string;
+            nombreCreadora: null | string;
+        };
         CrearPedidoSolicitud: {
             domicilio?: components["schemas"]["DomicilioSolicitud"];
             lineas?: null | components["schemas"]["LineaPedidoSolicitud"][];
             metodoEnvioId?: null | string;
+            codigoCreadora?: null | string;
         };
         CredencialesSolicitud: {
             correo?: null | string;
@@ -645,6 +692,15 @@ export interface components {
             costoMxn: number;
             avisoAduanal: null | string;
         };
+        PaginaCodigosCreadoraDto: {
+            elementos: components["schemas"]["CodigoCreadoraDto"][];
+            /** Format: int32 */
+            pagina: number;
+            /** Format: int32 */
+            tamano: number;
+            /** Format: int32 */
+            total: number;
+        };
         PaginaDisenosDto: {
             elementos: components["schemas"]["DisenoDto"][];
             /** Format: int32 */
@@ -710,6 +766,7 @@ export interface components {
             creadoUtc: string;
             /** Format: date-time */
             pagadoUtc: null | string;
+            codigoCreadora: null | string;
         };
         PedidoResumenDto: {
             /** Format: uuid */
@@ -805,6 +862,9 @@ export interface components {
             codigo: string;
             nombre: string;
             moneda: string;
+        };
+        ValidarCodigoSolicitud: {
+            codigo: null | string;
         };
         VarianteCatalogoDto: {
             /** Format: uuid */
@@ -1116,6 +1176,75 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    validarCodigoCreadora: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidarCodigoSolicitud"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigoValidoDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2802,6 +2931,134 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listarCodigosCreadora: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaCodigosCreadoraDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    crearCodigoCreadora: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearCodigoCreadoraSolicitud"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodigoCreadoraDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

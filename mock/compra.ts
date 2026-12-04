@@ -1,10 +1,11 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { playera } from './catalogo.ts'
+import { disponible, NO_DISPONIBLE, normalizar, validarCodigo } from './creadoras.ts'
 import type { problema as crearProblema, Peticion, Respuesta } from './respuestas.ts'
 
 type Esquemas = components['schemas']
 type Linea = Esquemas['LineaFusionSolicitud']
-export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string }
+export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string; codigo?: string; nombreCreadora?: string; codigoCreadora?: string | null }
 export type RespuestaCompra =
   | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['PaginaPedidosDto'] | Esquemas['SesionPagoDto']
 
@@ -30,7 +31,7 @@ export function sembrarPedidos(usuario: string, cuantos = 23) {
     pedidos.set(id, {
       usuario, clave: `semilla-${i}`, huella: '',
       pedido: {
-        id, estado, creadoUtc: new Date(creado).toISOString(),
+        id, estado, codigoCreadora: null, creadoUtc: new Date(creado).toISOString(),
         pagadoUtc: estado === 'PendientePago' || estado === 'Cancelado' ? null : new Date(creado + 600_000).toISOString(),
         lineas: [{ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number }],
         subtotalMxn: l.subtotalMxn as number, envioMxn: 258, totalMxn: Number(l.subtotalMxn) + 258, metodoEnvioNombre: 'Envío estándar',
@@ -131,6 +132,7 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (suma.length > MAX_LINEAS) return problema(400, 'validacion', { lineas: ['El carrito admite 20 líneas.'] })
     return { estado: 200, cuerpo: { carrito: guardar(suma), omitidas } }
   }
+  if (ruta === '/codigos-creadora/validar' && metodo === 'POST') return validarCodigo(usuario, cuerpo.codigo, problema)
   if (ruta === '/envios/cotizar' && metodo === 'POST') {
     const errores = erroresDomicilio(cuerpo.domicilio as Esquemas['DomicilioSolicitud'], ['ciudad'])
     if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
@@ -153,7 +155,12 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
   if (ruta === '/pedidos' && metodo === 'POST') {
     const clave = cabeceras['idempotency-key'] ?? ''
     if (!clave || clave.length > 64) return problema(400, 'validacion', { 'Idempotency-Key': ['Envía una clave de 1 a 64 caracteres.'] })
-    const huella = JSON.stringify(cuerpo)
+    // Como el API: el código entra normalizado en la huella; vacío es «sin código».
+    const { codigoCreadora, ...resto } = cuerpo
+    const escrito = codigoCreadora?.trim() ?? ''
+    const codigo = normalizar(escrito)
+    if (escrito && !codigo) return problema(400, 'validacion', { codigoCreadora: ['El código tiene de 4 a 20 letras o números.'] }, invalida)
+    const huella = JSON.stringify({ ...resto, codigoCreadora: codigo })
     const previo = [...pedidos.values()].find((p) => p.usuario === usuario && p.clave === clave)
     if (previo) return previo.huella === huella ? { estado: 200, cuerpo: previo.pedido } : problema(409, 'conflicto', undefined, 'Esa clave de idempotencia ya se usó con otro contenido.')
     const domicilio = cuerpo.domicilio as Esquemas['DomicilioSolicitud']
@@ -162,10 +169,11 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
     if (!envio) errores.metodoEnvioId = ['Ese método de envío ya no está disponible; vuelve a cotizar.']
     if (!validas(cuerpo.lineas) || !envio || Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
+    if (codigo && !disponible(codigo)) return problema(400, 'validacion', { codigoCreadora: [NO_DISPONIBLE] }, invalida)
     const dto = carritoDto(cuerpo.lineas)
     const pedido: Esquemas['PedidoDto'] = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
-      pagadoUtc: null,
+      pagadoUtc: null, codigoCreadora: codigo ?? null,
       lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
       subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
     }

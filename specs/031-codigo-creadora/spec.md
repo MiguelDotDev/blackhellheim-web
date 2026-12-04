@@ -48,3 +48,37 @@
 - El API define formato, unicidad y validación del código; la web remite al contrato.
 - Las estadísticas de ventas por código son de HU-38.
 - El panel reutiliza el patrón de formulario y la guardia por rol de HU-14/HU-18.
+
+## Cambios que exige la API ya desplegada (anotado el 2026-12-04; implementado el 2026-12-04)
+
+Fuente: `blackhellheim-api`, `specs/031-codigo-creadora` y contrato 028. En producción desde el merge `8a0a463` de la API.
+
+### Contrato
+- Copiar el `openapi.json` publicado (T001) y regenerar tipos.
+- `validarCodigoCreadora`: `POST /codigos-creadora/validar`, con sesión, `{codigo}` → `200 {codigo}` normalizado.
+- `crearCodigoCreadora` y `listarCodigosCreadora`: `POST`/`GET /admin/codigos-creadora` (`{codigo, nombreCreadora}`; lista con `pagina`, `tamano`, `total`).
+- `crearPedido` acepta `codigoCreadora` opcional; `PedidoDto` trae `codigoCreadora` (`string` o `null`, siempre presente: ajustar mocks y datos de prueba).
+- No hay editar, desactivar ni borrar: FR-004 y el escenario 3 de la US2 quedan en crear y listar.
+- Formato: 4 a 20 letras `A–Z` o dígitos; la API recorta los extremos y pasa a mayúsculas. Sin espacios interiores ni guiones.
+
+### Idempotencia (cambia la decisión D4 de la spec 027)
+- La firma que liga la `Idempotency-Key` MUST incluir el código normalizado, además de líneas, domicilio y método. Añadir, cambiar o quitar el código genera clave nueva; si no, la API responde `409` y la compra se bloquea.
+- Escribirlo igual con otras mayúsculas o espacios en los extremos es el mismo código: misma clave.
+- Sin código (ausente, `null` o vacío) la API se comporta como antes.
+- Cambiar el código crea otro pedido; el anterior queda `PendientePago` en el historial.
+
+### Errores
+| Operación | Respuesta | Qué hace la web |
+|---|---|---|
+| validar | `400`, `errores.codigo` (formato, o «Ese código no está disponible.») | Mostrar el motivo; el checkout sigue sin código. |
+| validar | `429`, `codigo: demasiadas_solicitudes`, `retryAfter: 60` (10 por minuto y usuaria) | Avisar y deshabilitar «Aplicar» durante la espera; no reintentar solo. |
+| crear pedido | `400`, `errores.codigoCreadora` (p. ej. desactivado tras validarlo) | Mostrarlo junto al campo y permitir quitar el código y continuar. |
+| alta (panel) | `409`, `codigo: codigo_creadora_duplicado`, `errores.codigo` | Error junto al campo. |
+| panel | `401` / `403` | Sesión / «sin permiso». |
+
+El código se valida y se pide antes de pasar al resumen (ahí se crea el pedido). No cambia ningún total.
+
+Revisión contra la API (código y contrato publicado): la tabla y el formato coinciden. `retryAfter` llega en el cuerpo del `429` aunque el `ProblemDetails` del contrato no lo declara; `validar` también declara `503`.
+
+### Orden de despliegue
+La API va primero (ya está en producción). Una web que envíe el código a una API anterior lo perdería sin aviso; si se revierte la API, revertir también la web.

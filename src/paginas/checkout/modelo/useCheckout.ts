@@ -31,6 +31,10 @@ export const useCheckout = defineStore('checkout', () => {
   const erroresDomicilio = shallowRef<ErroresDomicilio>()
   const metodos = shallowRef<MetodoEnvio[]>()
   const metodoId = ref('')
+  /** Código de creadora: lo escrito, lo validado (normalizado) y su error. No participa en importes. */
+  const codigoTexto = ref('')
+  const codigo = ref('')
+  const errorCodigo = ref('')
   const cotizando = ref(false)
   const fallo = shallowRef<Fallo>()
   const creando = ref(false)
@@ -58,7 +62,7 @@ export const useCheckout = defineStore('checkout', () => {
     paso.value = 'domicilio'
     borrador.value = domicilioVacio()
     erroresDomicilio.value = undefined
-    metodoId.value = ''
+    metodoId.value = codigoTexto.value = codigo.value = errorCodigo.value = ''
   }
   // Otra persona en el mismo navegador no debe ver lo capturado.
   watch(() => sesion.activa, (activa) => { if (!activa) reiniciar() })
@@ -98,12 +102,14 @@ export const useCheckout = defineStore('checkout', () => {
 
   async function crear(lineas: LineaCheckout[]) {
     if (creando.value) return
-    const body = { domicilio: borrador.value, lineas: solicitar(lineas), metodoEnvioId: metodoId.value }
+    // Sin código el cuerpo, y por tanto la firma, son los de siempre (spec 027, D4).
+    const body = { domicilio: borrador.value, lineas: solicitar(lineas), metodoEnvioId: metodoId.value, ...(codigo.value && { codigoCreadora: codigo.value }) }
     const firma = JSON.stringify(body)
     const previo = intento.value?.firma === firma ? intento.value : undefined
-    const actual: Intento = { clave: previo?.clave ?? crypto.randomUUID(), firma, lineas, pudoCrear: true, carritoVaciado: previo?.carritoVaciado ?? false }
+    const actual: Intento = { clave: previo?.clave ?? crypto.randomUUID(), firma, lineas, pudoCrear: true, carritoVaciado: previo?.carritoVaciado ?? !carrito.servidor?.lineas.length }
     intento.value = actual
     fallo.value = undefined
+    errorCodigo.value = ''
     creando.value = true
     const mia = version
     const r = await crearPedido(api(), actual.clave, body)
@@ -117,8 +123,18 @@ export const useCheckout = defineStore('checkout', () => {
       return
     }
     if (r.estado === 409) intento.value = undefined
-    else intento.value = { ...actual, pudoCrear: sinConfirmar(r) }
-    fallar(r, describirFalloDePedido)
+    else {
+      // Con el carrito ya vacío (un intento anterior pudo crear), las líneas se conservan para corregir y reintentar.
+      const vacio = !carrito.servidor?.lineas.length
+      intento.value = { ...actual, pudoCrear: sinConfirmar(r) || vacio }
+    }
+    const [porCodigo] = r.errores?.codigoCreadora ?? []
+    if (porCodigo) {
+      // Deja de estar aplicado, pero el texto sigue: la persona lo quita o lo corrige.
+      codigo.value = ''
+      errorCodigo.value = porCodigo
+    }
+    if (!porCodigo || Object.keys(r.errores!).length > 1) fallar(r, describirFalloDePedido)
     // El API pudo vaciar el carrito: se relee para que el contador diga la verdad.
     if (sinConfirmar(r)) void carrito.cargar()
     // El método dejó de existir: hay que volver a cotizar.
@@ -141,5 +157,5 @@ export const useCheckout = defineStore('checkout', () => {
     fallar(r)
   }
 
-  return { paso, borrador, erroresDomicilio, metodos, metodoId, cotizando, fallo, creando, pedido, intento, respaldo, conDomicilio, cambiarDomicilio, cambiarEnvio, cotizar, crear, reiniciar }
+  return { paso, borrador, erroresDomicilio, metodos, metodoId, codigoTexto, codigo, errorCodigo, cotizando, fallo, creando, pedido, intento, respaldo, conDomicilio, cambiarDomicilio, cambiarEnvio, cotizar, crear, reiniciar }
 })

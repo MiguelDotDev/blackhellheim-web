@@ -51,6 +51,16 @@ async function montar(direccion = `/pedidos/${id}`) {
 }
 
 describe('detalle del pedido', () => {
+  it('muestra el código de creadora solo si viene en la respuesta', async () => {
+    responder = () => Response.json(pedido({ codigoCreadora: 'ANA10' }))
+    const w = await montar()
+    expect(w.get('[data-codigo-creadora]').text()).toBe('ANA10')
+    w.unmount()
+    responder = () => Response.json(pedido({ codigoCreadora: null }))
+    const sin = await montar()
+    expect(sin.find('[data-codigo-creadora]').exists()).toBe(false)
+    expect(sin.text()).not.toContain('Código de creadora')
+  })
   it('muestra lo que trae el contrato, con foco en el título y estado anunciado', async () => {
     const w = await montar()
     expect(consultas).toEqual([`/pedidos/${id}`])

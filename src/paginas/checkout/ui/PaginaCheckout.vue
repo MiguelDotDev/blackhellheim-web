@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useCarrito } from '@/entidades/carrito'
+import { CampoCodigo } from '@/funcionalidades/codigo-creadora'
 import { OpcionesEnvio } from '@/funcionalidades/cotizar-envio'
 import { FormularioDomicilio } from '@/funcionalidades/direccion-envio'
 import { BotonPagar } from '@/funcionalidades/pagar'
@@ -53,8 +54,19 @@ const titulos = { domicilio: 'Domicilio de envío', envio: 'Envío', resumen: 'R
 const opciones = useTemplateRef('opciones')
 const errorMetodo = ref('')
 watch(() => checkout.metodoId, () => (errorMetodo.value = ''))
+const campoCodigo = useTemplateRef('campoCodigo')
+watch(() => checkout.errorCodigo, async (e) => {
+  if (!e) return
+  await nextTick()
+  campoCodigo.value?.enfocar()
+})
 function pedir() {
-  if (checkout.metodos?.some((m) => m.id === checkout.metodoId)) return void checkout.crear(lineas.value)
+  if (checkout.metodos?.some((m) => m.id === checkout.metodoId)) {
+    // Un código escrito pero no aplicado no se descarta en silencio.
+    if (!checkout.codigoTexto.trim() || checkout.codigo) return void checkout.crear(lineas.value)
+    checkout.errorCodigo ||= 'Aplica el código o quítalo antes de continuar.'
+    return campoCodigo.value?.enfocar()
+  }
   errorMetodo.value = 'Elige un método de envío.'
   opciones.value?.enfocar()
 }
@@ -214,6 +226,15 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
               v-model="checkout.metodoId"
               :metodos="checkout.metodos"
               :error="errorMetodo"
+              :disabled="checkout.creando"
+              class="mt-4"
+            />
+            <CampoCodigo
+              v-if="checkout.metodos.length"
+              ref="campoCodigo"
+              v-model:texto="checkout.codigoTexto"
+              v-model:aplicado="checkout.codigo"
+              v-model:error="checkout.errorCodigo"
               :disabled="checkout.creando"
               class="mt-4"
             />
