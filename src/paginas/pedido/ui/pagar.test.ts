@@ -108,3 +108,20 @@ describe('pagar desde el detalle', () => {
       expect(asignar).not.toHaveBeenCalled()
     })
 })
+
+describe('aviso de pago pendiente', () => {
+  const texto = 'Algunos métodos de pago, como OXXO, tardan en confirmarse'
+  it('pendiente: lo explica en una región status, sin afirmar el método usado ni robar el foco', async () => {
+    const w = await montar()
+    const aviso = w.get('[data-aviso-pendiente]')
+    expect(aviso.attributes('role')).toBe('status')
+    expect(aviso.text()).toContain(texto)
+    expect(aviso.text()).toContain('Si tu ficha de pago venció, puedes pagar de nuevo')
+    expect(aviso.text()).not.toMatch(/tu pago con OXXO|pagaste con OXXO/i)
+    expect(document.activeElement?.tagName).toBe('H1')
+  })
+  it.each(['Pagado', 'Cancelado'])('%s: sin el aviso', async (e) => {
+    detalle = () => Response.json(pedido(e))
+    expect((await montar()).text()).not.toContain(texto)
+  })
+})

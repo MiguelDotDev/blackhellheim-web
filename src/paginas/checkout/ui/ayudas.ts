@@ -61,6 +61,7 @@ export async function montar() {
     routes: [
       { path: '/checkout', name: 'checkout', component: PaginaCheckout },
       { path: '/carrito', name: 'carrito', component: vacio },
+      { path: '/pedidos', name: 'pedidos', component: vacio },
       { path: '/catalogo', name: 'catalogo', component: vacio },
       { path: '/', component: vacio },
     ],
