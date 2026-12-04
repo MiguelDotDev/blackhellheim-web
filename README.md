@@ -90,6 +90,11 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - Todavía no hay guía ni seguimiento (el API no los publica).
 - Mock: registrar un correo `historial@…` crea pedidos de ejemplo en todos los estados.
 
+## Historial de pedidos (HU-34)
+
+- Ruta `/pedidos` con sesión; la página va en la dirección (`?pagina=2`) y una fuera de rango lleva a la última. «Mis pedidos» aparece en el encabezado con sesión.
+- Mock: con un correo `historial@…` hay 23 pedidos; con cualquier otro, ninguno hasta crear uno. `x-mock-fallo: 502|503|504` y `x-mock-token: caducado` fuerzan fallos.
+
 ## Carrito (HU-24)
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.

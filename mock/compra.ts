@@ -6,7 +6,7 @@ type Esquemas = components['schemas']
 type Linea = Esquemas['LineaFusionSolicitud']
 export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string }
 export type RespuestaCompra =
-  | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['SesionPagoDto']
+  | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['PaginaPedidosDto'] | Esquemas['SesionPagoDto']
 
 const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
@@ -89,7 +89,7 @@ const fallosPago = {
  * Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor
  * (en el pago también 400 y 409). `x-mock-estado` en `GET /pedidos/{id}` cambia el estado del pedido, como haría el webhook.
  */
-export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
+export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {}, consulta = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
   const fallo = Number(cabeceras['x-mock-fallo'])
   const tabla: Partial<Record<number, readonly [string, string]>> = /^\/pedidos\/[^/]+\/pago$/.test(ruta) ? fallosPago : fallos
   if (tabla[fallo]) {
@@ -136,6 +136,19 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (!validas(cuerpo.lineas)) errores.lineas = ['Revisa las líneas.']
     if (Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     return { estado: 200, cuerpo: metodos }
+  }
+  if (ruta === '/pedidos' && metodo === 'GET') {
+    const pagina = Number(consulta.pagina ?? 1)
+    const tamano = Number(consulta.tamano ?? 10)
+    if (!Number.isInteger(pagina) || pagina < 1 || !Number.isInteger(tamano) || tamano < 1 || tamano > 50)
+      return problema(400, 'validacion', { pagina: ['La página empieza en 1 y el tamaño va de 1 a 50.'] }, invalida)
+    // `reverse` antes de ordenar: a igual fecha, el creado después va primero.
+    const mios = [...pedidos.values()].filter((p) => p.usuario === usuario).reverse().map((p) => p.pedido)
+      .sort((a, b) => b.creadoUtc.localeCompare(a.creadoUtc))
+    const elementos = mios.slice((pagina - 1) * tamano, pagina * tamano).map((p) => ({
+      id: p.id, creadoUtc: p.creadoUtc, estado: p.estado, totalMxn: p.totalMxn, lineas: p.lineas.length, piezas: p.lineas.reduce((n, l) => n + Number(l.cantidad), 0),
+    }))
+    return { estado: 200, cuerpo: { elementos, pagina, tamano, total: mios.length } satisfies Esquemas['PaginaPedidosDto'] }
   }
   if (ruta === '/pedidos' && metodo === 'POST') {
     const clave = cabeceras['idempotency-key'] ?? ''

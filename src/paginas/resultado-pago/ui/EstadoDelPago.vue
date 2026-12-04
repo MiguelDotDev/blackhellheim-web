@@ -101,7 +101,9 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       />
     </template>
     <p class="mt-6">
-      <RouterLink :to="{ name: 'carrito' }">
+      <RouterLink :to="{ name: 'pedidos' }">
+        Mis pedidos
+      </RouterLink> · <RouterLink :to="{ name: 'carrito' }">
         Ir al carrito
       </RouterLink> · <RouterLink :to="{ name: 'catalogo' }">
         Ver el catálogo

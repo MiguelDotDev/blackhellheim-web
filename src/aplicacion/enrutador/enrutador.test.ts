@@ -89,3 +89,10 @@ it('/pedidos/:id es privada: sin sesión va a /acceso conservando el destino', a
   expect(e.currentRoute.value.name).toBe('acceso')
   expect(e.currentRoute.value.query.destino).toBe('/pedidos/11111111-2222-3333-4444-555555555555')
 })
+
+it('/pedidos es privada: sin sesión va a /acceso conservando la página', async () => {
+  setActivePinia(createPinia())
+  const e = crearEnrutador(createMemoryHistory())
+  await e.push('/pedidos?pagina=2')
+  expect(e.currentRoute.value.query.destino).toBe('/pedidos?pagina=2')
+})

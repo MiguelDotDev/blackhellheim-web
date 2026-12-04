@@ -177,7 +177,9 @@ const domicilio = computed(() => {
       <p>Esta web todavía no ofrece número de guía ni seguimiento del envío.</p>
     </template>
     <p class="mt-6">
-      <RouterLink :to="{ name: 'catalogo' }">
+      <RouterLink :to="{ name: 'pedidos' }">
+        Mis pedidos
+      </RouterLink> · <RouterLink :to="{ name: 'catalogo' }">
         Ver el catálogo
       </RouterLink>
     </p>

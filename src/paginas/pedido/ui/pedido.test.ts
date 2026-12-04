@@ -42,7 +42,7 @@ async function montar(direccion = `/pedidos/${id}`) {
   await useSesion().iniciarSesion({ correo: 'a@b.c', contrasena: 'secreta123' })
   const enrutador = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/pedidos/:id', name: 'pedido', component: PaginaPedido }, { path: '/catalogo', name: 'catalogo', component: { template: '<p />' } }],
+    routes: [{ path: '/pedidos/:id', name: 'pedido', component: PaginaPedido }, { path: '/pedidos', name: 'pedidos', component: { template: '<p />' } }, { path: '/catalogo', name: 'catalogo', component: { template: '<p />' } }],
   })
   await enrutador.push(direccion)
   const w = mount(RouterView, { attachTo: document.body, global: { plugins: [enrutador] } })

@@ -44,3 +44,17 @@
 
 - El API (HU-34 api) devuelve una lista paginada de los pedidos de la cliente con sesión.
 - La notificación de cambios es de HU-35.
+
+## Alcance implementado y pendientes
+
+Contrato usado: `../033-confirmacion-pedido/contratos/openapi.json` (API en producción, 2026-12-03). Operación `listarPedidos` (`GET /pedidos?pagina&tamano`); la web pide 10 por página.
+
+Implementado: US1, US2.1 y FR-001 a FR-006. US2.2 (filtro por estado) no aplica: el contrato no lo trae.
+
+Pendiente (no implementado):
+
+- **Pagar un pedido pendiente desde el historial o el detalle**: solo se ofrece en `/pago/cancelado?pedido=<id>`.
+- **Consulta sin conexión** (HU-39): la lista no se guarda.
+- **Paginación en el contrato**: `pagina` y `tamano` no declaran mínimos ni máximos en el OpenAPI.
+- **Resumen**: el listado no trae nombres de producto ni imagen; cada pedido se identifica por fecha y número.
+- **Posición al volver**: la web no restaura el desplazamiento al regresar del detalle (el enrutador no define `scrollBehavior`).

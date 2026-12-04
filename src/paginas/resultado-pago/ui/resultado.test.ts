@@ -49,7 +49,7 @@ async function montar(direccion = `/pago/resultado?pedido=${id}`, sesion = true)
       { path: '/pago/resultado', component: PaginaResultadoPago },
       { path: '/pago/cancelado', component: PaginaPagoCancelado },
       { path: '/pedidos/:id', name: 'pedido', component: vacio },
-      ...['carrito', 'catalogo', 'acceso'].map((name) => ({ path: `/${name}`, name, component: vacio })),
+      ...['pedidos', 'carrito', 'catalogo', 'acceso'].map((name) => ({ path: `/${name}`, name, component: vacio })),
     ],
   })
   await enrutador.push(direccion)
@@ -171,6 +171,7 @@ describe('pago cancelado', () => {
     expect(estado(w)).toBe('Tu pedido está pendiente de pago.')
     expect(w.find('[data-pagar]').exists()).toBe(true)
     expect(w.find('a[href="/carrito"]').exists()).toBe(true)
+    expect(w.find('a[href="/pedidos"]').exists()).toBe(true)
     expect(w.find(`a[href="/pedidos/${id}"]`).exists()).toBe(true)
   })
   it('si el API dice pagado, la ruta «cancelado» no lo contradice ni ofrece pagar', async () => {

@@ -1,3 +1,4 @@
+export { listarPedidos } from './api/listarPedidos'
 export { obtenerPedido } from './api/obtenerPedido'
 export * from './lib/estado'
 export * from './lib/fallo'
