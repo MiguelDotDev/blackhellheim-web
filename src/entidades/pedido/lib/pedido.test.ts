@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { ETIQUETAS_ESTADO, etiquetaEstado } from './estado'
 import { formatearFecha } from './fecha'
 
-const contrato = JSON.parse(readFileSync('specs/031-codigo-creadora/contratos/openapi.json', 'utf8'))
+const contrato = JSON.parse(readFileSync('specs/038-admin-pedidos/contratos/openapi.json', 'utf8'))
 
 it.each(['PedidoDto', 'PedidoResumenDto'])('todo estado de %s tiene etiqueta', (esquema) => {
   expect(Object.keys(ETIQUETAS_ESTADO).sort()).toEqual([...contrato.components.schemas[esquema].properties.estado.enum].sort())

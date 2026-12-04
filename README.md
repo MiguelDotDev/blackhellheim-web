@@ -31,7 +31,7 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/031-codigo-creadora/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/038-admin-pedidos/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
 - `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.
@@ -68,6 +68,13 @@ Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-a
 ## Panel de diseños (HU-18)
 
 Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Administrador). El formulario sube arte PNG, avisa si ≥ 85 % de los píxeles opacos son oscuros y hay prenda negra elegida, y guarda con `If-Match` (412 → aviso de conflicto). Con el mock, un correo `admin@…` se registra como Administrador. Pendiente de confirmar con el backend: resolución mínima y límite de imágenes (valores provisionales en `lib/validar-archivo.ts`).
+
+## Administración de pedidos y ventas (HU-38)
+
+- Rutas `/admin/pedidos`, `/admin/pedidos/:id` y `/admin/ventas` (rol Administrador). «Marcar como entregado» solo aparece en `Enviado` y pide confirmación.
+- El domicilio solo se pide en el detalle y no se guarda; las peticiones usan `cache: 'no-store'`.
+- Mock: `admin@…` es administradora y `historial@…` nace con pedidos; `x-mock-fallo: 404|409|429|500|503|red` fuerza fallos.
+- Límite: en producción nada llega a `Enviado` hasta la HU-32.
 
 ## Checkout (HU-27)
 

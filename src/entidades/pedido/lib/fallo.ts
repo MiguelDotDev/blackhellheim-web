@@ -5,3 +5,11 @@ export function describirFalloConsulta(estado: number) {
   if (estado === 401) return 'No pudimos confirmar tu sesión. Reintenta o vuelve a iniciar sesión.'
   return 'No pudimos hacer la consulta.'
 }
+
+/** Fallo de una consulta de administración; el 404 lo explica cada página. */
+export function describirFalloAdmin({ estado, espera }: { estado: number; espera?: number }) {
+  if (estado === 403) return 'Tu cuenta no tiene permiso de administración.'
+  if (estado === 401) return 'Tu sesión terminó. Inicia sesión de nuevo.'
+  if (estado === 429) return `Hay demasiadas solicitudes. Espera ${espera ? `${espera} segundos` : 'un momento'} y reintenta.`
+  return describirFalloConsulta(estado)
+}
