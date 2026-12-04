@@ -173,4 +173,37 @@ describe('checkout: pedido y resumen', () => {
     await pedir(w)
     expect(w.get('form[data-domicilio]').text()).toContain('Ese estado no existe.')
   })
+  it.each([400, 404, 409, 422])('respuesta perdida y %i al reintentar: conserva las líneas y muestra el motivo', async (estado) => {
+    const primero = await hastaEnvio()
+    fallos.de = (c) => (c === 'POST /pedidos' ? 'red' : undefined)
+    await pedir(primero.w)
+    expect(useCarrito().cuantas).toBe(0)
+    fallos.de = undefined
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.url.endsWith('/pedidos') ? Response.json({ detail: 'Motivo del rechazo.' }, { status: estado }) : real(r)))
+    await pedir(primero.w, null)
+    expect(primero.w.text()).not.toContain('Tu carrito está vacío')
+    expect(primero.w.get('[data-fallo-envio]').text()).toBe('⚠ Motivo del rechazo.')
+    // También al volver a entrar: el carrito ya está vacío y las líneas siguen en memoria.
+    primero.w.unmount()
+    const { w, enrutador } = await montar()
+    expect(enrutador.currentRoute.value.name).toBe('checkout')
+    expect(w.find('[data-crear-pedido]').exists()).toBe(true)
+  })
+  it('respuesta perdida sin poder releer el carrito y 400 al reintentar: no termina en «carrito vacío»', async () => {
+    const primero = await hastaEnvio()
+    // Se pierden la respuesta y la relectura del carrito: la copia local queda atrasada.
+    fallos.de = (c) => (c === 'POST /pedidos' || c === 'GET /carrito' ? 'red' : undefined)
+    await pedir(primero.w)
+    fallos.de = undefined
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.url.endsWith('/pedidos') ? Response.json({ detail: 'Motivo del rechazo.' }, { status: 400 }) : real(r)))
+    await pedir(primero.w, null)
+    expect(primero.w.text()).not.toContain('Tu carrito está vacío')
+    expect(primero.w.get('[data-fallo-envio]').text()).toBe('⚠ Motivo del rechazo.')
+    primero.w.unmount()
+    const { w, enrutador } = await montar()
+    expect(enrutador.currentRoute.value.name).toBe('checkout')
+    expect(w.find('[data-crear-pedido]').exists()).toBe(true)
+  })
 })
