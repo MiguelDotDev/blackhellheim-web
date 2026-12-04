@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [
     vue(),
     tailwindcss(),
-    // HU-39 etapa 2a: solo la interfaz. Sin cachés en ejecución: ninguna petición a /api pasa por aquí.
+    // HU-39 etapa 2: la interfaz y las imágenes del catálogo. Ninguna petición a /api pasa por aquí.
     VitePWA({
       filename: 'sw.js',
       manifest: false, // el estático de public/
@@ -29,6 +29,21 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         inlineWorkboxRuntime: true, // un solo archivo: sw.js
         sourcemap: false,
+        runtimeCaching: [
+          {
+            // La función se copia a sw.js: no puede usar nada de fuera.
+            urlPattern: ({ url, request }) =>
+              request.destination === 'image' && url.protocol === 'https:' && url.hostname.endsWith('.blob.core.windows.net') && url.pathname.startsWith('/arte/'),
+            // El Blob no envía CORS: respuestas opacas (estado 0), indistinguibles de un error; se revalidan en cada visita con red.
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'imagenes-catalogo',
+              cacheableResponse: { statuses: [0, 200] },
+              // Chrome cuenta cada respuesta opaca como varios MB de cuota: pocas entradas.
+              expiration: { maxEntries: 30, maxAgeSeconds: 30 * 24 * 60 * 60, purgeOnQuotaError: true },
+            },
+          },
+        ],
       },
     }),
   ],
