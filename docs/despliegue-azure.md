@@ -9,6 +9,8 @@ Flujo: push a `main` → CI (las cuatro verificaciones) → `docker build` → p
 - `API_URL` es **obligatoria**, sin barra final (`http://api:8080`). Sin ella el contenedor no arranca y lo dice en español. nginx resuelve el nombre al arrancar: la API debe ser alcanzable entonces.
 - Licencias: nginx y nginx-unprivileged BSD-2-Clause, Node MIT, `azure/login` MIT, `actions/checkout` MIT, Azure CLI MIT, GHCR servicio gratuito.
 
+nginx comprime con gzip el HTML, JS, CSS, JSON, manifiesto y SVG que sirve él (no imágenes ni fuentes). `/api/` no se comprime aquí.
+
 Probar en local:
 
 ```bash

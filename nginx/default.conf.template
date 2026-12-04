@@ -11,10 +11,19 @@ server {
   index index.html;
   include /etc/nginx/snippets/cabeceras-seguridad.conf;
 
+  # Solo texto; imágenes y woff2 ya vienen comprimidos. text/html va siempre incluido.
+  # Al comprimir, nginx vuelve débil el ETag (W/): la revalidación con 304 sigue funcionando.
+  gzip on;
+  gzip_vary on;
+  gzip_min_length 256;
+  gzip_types application/javascript text/css application/json application/manifest+json image/svg+xml;
+
   # /api/salud → ${API_URL}/salud: la barra final de proxy_pass quita el prefijo /api (pendiente de la HU-8).
   # Sin «Host» explícito, nginx envía el de ${API_URL}, que Container Apps necesita para enrutar.
   # Set-Cookie y el resto de cabeceras de la respuesta pasan sin filtrar (cookie de refresh, mismo origen).
   location /api/ {
+    # Las respuestas del API pasan tal cual: su ETag fuerte sirve para If-Match.
+    gzip off;
     proxy_pass ${API_URL}/;
     proxy_http_version 1.1;
     proxy_ssl_server_name on;
