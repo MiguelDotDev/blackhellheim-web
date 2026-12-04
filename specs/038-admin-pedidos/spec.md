@@ -51,3 +51,15 @@
 
 - El API (HU-38 api) expone pedidos para administración, la acción de entregar y las ventas por código.
 - La definición de «venta» (pedido entregado) la aplica el backend.
+
+## Cambios que pide el contrato del API (anotado 2026-12-04, sin implementar)
+
+Fuente: `specs/038-admin-pedidos` de `blackhellheim-api` (spec y `contratos/openapi.yaml`). Pendiente de incorporar a requisitos, plan y tareas antes de implementar.
+
+- **Compras de un código**: la lista sale de `GET /admin/pedidos?codigo=<CODIGO>&soloCompras=true` (paginada; compras = `Pagado`, `EnProduccion`, `Enviado`, `Entregado`). Sin `soloCompras` salen todos los pedidos con ese código. `estado` se puede combinar.
+- **Ventas**: `GET /admin/ventas` devuelve `pedidosEntregados`, `totalEntregadoMxn` y `porCodigo` (todos los códigos, sin paginar, con `nombreCreadora`, `activo`, ventas y compras). Venta = `Entregado`; los importes incluyen envío y la web no suma.
+- **Listado y detalle**: el listado identifica al cliente solo por `clienteId`; el domicilio llega únicamente en `GET /admin/pedidos/{id}` y en la respuesta de entregar (`no-store`: no guardarlo en IndexedDB ni en la caché de la PWA).
+- **Entregar**: `POST /admin/pedidos/{id}/entregar`, sin cuerpo. La confirmación previa es **obligatoria** porque no se puede deshacer. `409` con `codigo` `transicion_invalida` (no está en `Enviado`) o `conflicto` (cambió a la vez): mostrar el motivo y volver a pedir el pedido.
+- **El panel se verá vacío de ventas en producción**: nada llega a `Enviado` hasta HU-32 y la confirmación real de Printful. Las ventas salen en cero y entregar responde `409`; la interfaz debe tratarlo como estado normal, sin atajos.
+- **Despliegue**: la API va primero.
+
