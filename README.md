@@ -93,6 +93,7 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 ## Historial de pedidos (HU-34)
 
 - Ruta `/pedidos` con sesión; la página va en la dirección (`?pagina=2`) y una fuera de rango lleva a la última. «Mis pedidos» aparece en el encabezado con sesión.
+- Los pedidos pendientes se pueden pagar desde el detalle y desde cada fila (mismas reglas que HU-29).
 - Mock: con un correo `historial@…` hay 23 pedidos; con cualquier otro, ninguno hasta crear uno. `x-mock-fallo: 502|503|504` y `x-mock-token: caducado` fuerzan fallos.
 
 ## Carrito (HU-24)

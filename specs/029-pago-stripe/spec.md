@@ -57,4 +57,4 @@
 ## Pendientes (no implementados)
 
 - **Pago fallido e instrucciones de pago diferido**: `PedidoDto` no tiene estado «fallido» ni instrucciones. Un pago fallido se ve como «pendiente de pago» y US3.1 no muestra instrucciones. Requiere que el API lo publique en el contrato.
-- **Volver a un pedido sin la dirección de retorno**: no hay lista de pedidos hasta HU-34. Quien salga de `/pago/cancelado` o `/pago/resultado` no tiene desde la web un acceso a ese pedido.
+- **Volver a un pedido sin la dirección de retorno**: resuelto en HU-34 (historial, detalle y «Pagar» en ambos, FR-007).

@@ -34,6 +34,7 @@
 - **FR-004**: Lista accesible (encabezados, enlaces con nombre, paginación por teclado).
 - **FR-005**: Estado vacío y de error.
 - **FR-006**: Mock con varias páginas de pedidos.
+- **FR-007**: El detalle y el historial MUST ofrecer «Pagar» solo si `GET /pedidos/{id}` devuelve `PendientePago`, reutilizando el botón y las reglas de HU-29 (relectura del total, solo `https:`, un envío, errores con reintento). En el historial el nombre accesible de cada botón identifica el pedido. Vive en esta HU porque son sus pantallas y era su pendiente; el comportamiento del pago sigue definido en HU-29.
 
 ## Criterios de éxito
 
@@ -53,7 +54,8 @@ Implementado: US1, US2.1 y FR-001 a FR-006. US2.2 (filtro por estado) no aplica:
 
 Pendiente (no implementado):
 
-- **Pagar un pedido pendiente desde el historial o el detalle**: solo se ofrece en `/pago/cancelado?pedido=<id>`.
+- **Una consulta por fila pendiente**: el historial pide `GET /pedidos/{id}` por cada fila `PendientePago` (hasta 10). Se evitaría si el listado trajera lo que el pago necesita.
+- **Pagos en dos filas a la vez**: el bloqueo de doble clic es por botón, no por página.
 - **Consulta sin conexión** (HU-39): la lista no se guarda.
 - **Paginación en el contrato**: `pagina` y `tamano` no declaran mínimos ni máximos en el OpenAPI.
 - **Resumen**: el listado no trae nombres de producto ni imagen; cada pedido se identifica por fecha y número.

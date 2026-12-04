@@ -8,7 +8,8 @@ import { iniciarPago } from '../api/iniciarPago'
 import { obtenerPedido } from '@/entidades/pedido'
 
 type Pedido = components['schemas']['PedidoDto']
-const props = defineProps<{ pedido: Pedido }>()
+/** `referencia` completa el nombre accesible cuando hay varios botones en la misma página. */
+const props = defineProps<{ pedido: Pedido; referencia?: string }>()
 const emit = defineEmits<{ actualizado: [pedido: Pedido] }>()
 const sesion = useSesion()
 /** Sigue en true tras redirigir: no se vuelve a llamar mientras carga Stripe. */
@@ -110,7 +111,10 @@ onBeforeUnmount(() => {
       class="min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover aria-disabled:cursor-wait"
       @click="pagar"
     >
-      {{ fallo?.reintentar ? 'Reintentar el pago' : 'Pagar' }}
+      {{ fallo?.reintentar ? 'Reintentar el pago' : 'Pagar' }}<span
+        v-if="referencia"
+        class="sr-only"
+      >, {{ referencia }}</span>
     </button>
     <p
       role="status"

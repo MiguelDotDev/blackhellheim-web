@@ -5,6 +5,7 @@ import { crearClienteApi } from '@/compartido/api'
 import { describirFalloConsulta, etiquetaEstado, formatearFecha, obtenerPedido, type Pedido } from '@/entidades/pedido'
 import { formatearPrecio } from '@/entidades/producto'
 import { useSesion } from '@/entidades/sesion'
+import { BotonPagar } from '@/funcionalidades/pagar'
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 /** El mismo texto para un pedido inexistente, ajeno o con un id imposible. */
@@ -159,6 +160,13 @@ const domicilio = computed(() => {
           {{ formatearPrecio(pedido.totalMxn) }}
         </dd>
       </dl>
+
+      <BotonPagar
+        v-if="pedido.estado === 'PendientePago'"
+        :pedido="pedido"
+        class="mb-6"
+        @actualizado="pedido = $event"
+      />
 
       <h2 class="mb-2 text-xl">
         Dirección de envío
