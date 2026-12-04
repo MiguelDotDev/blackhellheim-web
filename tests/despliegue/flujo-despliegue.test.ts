@@ -32,6 +32,12 @@ describe('flujo de despliegue', () => {
     expect(paso.run).toContain('/manifest.webmanifest')
     expect(paso.run).toContain("grep -i '^content-type: application/manifest+json'")
   })
+  it('comprueba el tipo y la caché del service worker tras desplegar', () => {
+    const paso = pasos.find((p) => p.name === 'Comprobar el despliegue')!
+    expect(paso.run).toContain('/sw.js')
+    expect(paso.run).toContain("grep -i '^content-type: application/javascript'")
+    expect(paso.run).toContain("grep -i '^cache-control: no-cache'")
+  })
   it('concurrencia sin cancelar y con grupo distinto al del CI', () => {
     expect(flujo.concurrency['cancel-in-progress']).toBe(false)
     expect(flujo.concurrency.group).not.toMatch(/^ci-/)

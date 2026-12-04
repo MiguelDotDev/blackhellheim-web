@@ -53,9 +53,9 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 - El mock sirve la playera `playera-de-prueba-colorida` con datos copiados de producción (`mock/catalogo.ts`).
 - Limitaciones: la tarjeta usa `imagenUrl` (el API aún no trae portada con mockup); color y talla se filtran escribiendo el nombre; agregar y comprar piden elegir color y talla.
 
-## Instalación y aviso sin conexión (HU-39, etapa 1)
+## Instalación y uso sin conexión (HU-39, etapas 1 y 2a)
 
-`public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Todavía **no hay service worker**: la app no abre sin conexión. Prueba en el teléfono: instalar desde el menú de Chrome y, con la app abierta, activar el modo avión.
+`public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Un service worker guarda solo la interfaz: tras una visita, la app **abre sin red**, pero todavía no muestra catálogo ni pedidos guardados. Nada de `/api` pasa por él. Prueba en el teléfono: abrir la tienda dos veces, instalarla desde el menú de Chrome, activar el modo avión y abrirla. El service worker solo se registra en compilaciones (`npm run build`), no en `npm run dev`. Actualización y reversión: [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
 
 ## Despliegue
 

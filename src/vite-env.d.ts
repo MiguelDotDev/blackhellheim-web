@@ -6,6 +6,9 @@ declare module '*.vue' {
   export default componente
 }
 
+/** Falso cuando se publica la reversión del service worker (vite.config.ts). */
+declare const __REGISTRAR_SW__: boolean
+
 interface ImportMetaEnv {
   readonly VITE_API_URL: string
 }

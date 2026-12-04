@@ -18,13 +18,15 @@
 
 ## Etapa 2: Service worker y catálogo
 
-- [ ] T007 [FE] Instalar `vite-plugin-pwa@2.0.0` y `workbox-window@7` (y `workbox-build@7`); confirmar licencias y árbol frente a `plan.md`
-- [ ] T008 [FE] Prueba sobre la configuración y el `sw.js` generado: precaché solo de `dist`, sin regla para `/api/`, denylist, límites de imágenes; configurar el plugin (FR-004, FR-005, FR-006)
-- [ ] T009 [FE] Registro del worker (antes de la renovación de sesión) y `widgets/aviso-version`, con pruebas; el carrito se conserva (FR-008)
+**2a** (publicada aparte): T007-T009, T012, T013. **2b**: T010, T011 y las imágenes (FR-006, FR-007), T014-T016.
+
+- [x] T007 [FE] Instalar `vite-plugin-pwa@2.0.0` y `workbox-window@7` (y `workbox-build@7`); confirmar licencias y árbol frente a `plan.md`
+- [x] T008 [FE] Prueba sobre la configuración y el `sw.js` generado: precaché solo de `dist`, sin regla para `/api/`, denylist, límites de imágenes; configurar el plugin (FR-004, FR-005; FR-006 pasa a 2b)
+- [x] T009 [FE] Registro del worker (antes de la renovación de sesión) y `widgets/aviso-version`, con pruebas; el carrito se conserva (FR-008)
 - [ ] T010 [FE] `compartido/lib/almacen-local.ts` y catálogo visto en `entidades/producto`, con pruebas de límites y de almacenamiento caído o lleno (FR-007)
 - [ ] T011 [FE] Catálogo y ficha usan la copia ante fallo sin respuesta o 5xx, con fecha, «Agregar» deshabilitado y mensaje para lo no guardado; reconsultar al volver la red, con pruebas (escenarios 2.2-2.4)
-- [ ] T012 [FE] En Docker local con el mock: abrir sin red, comprobar que Cache Storage no contiene `/api/` y actualizar de una versión a otra (escenarios 2.1, 2.5, 2.6)
-- [ ] T013 [FE] Ensayar la reversión en local: instalar el worker, compilar con `selfDestroying: true`, comprobar desregistro, cachés vacías y carrito intacto; documentarlo en README y `docs/despliegue-azure.md` (FR-009)
+- [x] T012 [FE] En Docker local con el mock: abrir sin red, comprobar que Cache Storage no contiene `/api/` y actualizar de una versión a otra (escenarios 2.1, 2.5, 2.6)
+- [x] T013 [FE] Ensayar la reversión en local: instalar el worker, compilar con `selfDestroying: true`, comprobar desregistro, cachés vacías y carrito intacto; documentarlo en README y `docs/despliegue-azure.md` (FR-009)
 - [ ] T014 [FE] Controles en verde; commit `HU-39: etapa 2, service worker y catálogo sin conexión`; avisar
 - [ ] T015 [MANUAL] Publicar; en Android, modo avión: abrir, catálogo e imágenes vistas, pantalla no guardada; revisar el almacenamiento por depuración remota; comprobar acceso y pago de prueba con el worker activo
 - [ ] T016 [MANUAL] En la siguiente publicación, confirmar que aparece el aviso de versión nueva y que actualiza
