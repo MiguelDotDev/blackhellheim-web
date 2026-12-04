@@ -181,8 +181,7 @@ describe('detalle de producto', () => {
   it('error de red: alerta con reintento', async () => {
     red.mockRejectedValueOnce(new TypeError('sin red'))
     const { w } = await montar()
-    await flushPromises()
-    expect(w.find('[role="alert"]').text()).toContain('No pudimos cargar la playera.')
+    await vi.waitFor(() => expect(w.find('[role="alert"]').text()).toContain('No pudimos cargar la playera.'))
     await w.find('[role="alert"] button').trigger('click')
     await flushPromises()
     expect(w.find('h1').exists()).toBe(true)

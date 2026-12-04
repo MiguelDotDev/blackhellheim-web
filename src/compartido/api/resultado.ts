@@ -5,6 +5,9 @@ export type Resultado<T> =
 type Problema = { codigo?: string; retryAfter?: number; detail?: string; errores?: Record<string, string[]> }
 type Crudo<T> = { data?: T; error?: Problema; response: Response }
 
+/** Sin respuesta o error del servidor: lo único que permite enseñar una copia guardada (nunca 401, 403 ni 404). */
+export const sinServidor = (r: { estado: number }) => r.estado === 0 || r.estado >= 500
+
 /** Unifica éxito/error del cliente generado. */
 export async function resolver<T>(llamada: () => Promise<Crudo<T>>): Promise<Resultado<T>> {
   try {

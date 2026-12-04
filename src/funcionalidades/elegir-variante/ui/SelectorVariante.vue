@@ -3,7 +3,8 @@ import { computed, useId } from 'vue'
 import { formatearPrecio, type Playera } from '@/entidades/producto'
 import { buscarVariante, hayDisponible } from '../modelo/eleccion'
 
-const props = defineProps<{ playera: Playera }>()
+/** `guardado`: precio y existencia son los de la copia, no los actuales. */
+const props = defineProps<{ playera: Playera; guardado?: boolean }>()
 const color = defineModel<string>('color', { required: true })
 const talla = defineModel<string>('talla', { required: true })
 const id = useId()
@@ -74,7 +75,10 @@ const opcion = 'flex min-h-11 cursor-pointer items-center gap-2 rounded border b
     >
       <template v-if="variante">
         {{ formatearPrecio(variante.precioMxn) }}
-        <span class="block text-base text-texto-secundario">{{ variante.disponible ? 'Disponible' : 'No disponible' }}</span>
+        <span class="block text-base text-texto-secundario">
+          <template v-if="guardado">Precio guardado, puede haber cambiado. {{ variante.disponible ? 'Disponible' : 'No disponible' }} al guardar.</template>
+          <template v-else>{{ variante.disponible ? 'Disponible' : 'No disponible' }}</template>
+        </span>
       </template>
       <span
         v-else

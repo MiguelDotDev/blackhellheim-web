@@ -27,20 +27,21 @@ function ejecutar() {
       super(typeof url === 'string' ? new URL(url, origen) : url, o)
     }
   }
-  const almacen = { match: async () => new Response(), keys: async () => [], delete: async () => true, put: async () => {} }
+  // Cachés vacías: solo importa qué se intercepta; con acierto, la caducidad de Workbox pediría IndexedDB.
+  const almacen = { match: async () => undefined, keys: async () => [], delete: async () => true, put: async () => {} }
   const propio = {
     addEventListener: (t: string, f: (e: unknown) => void) => (oyentes[t] ??= []).push(f),
     skipWaiting: vi.fn(),
     clients: { claim: vi.fn() },
     registration: { scope: `${origen}/` },
-    caches: { open: async () => almacen, keys: async () => [], match: async () => new Response(), delete: async () => true },
+    caches: { open: async () => almacen, keys: async () => [], match: async () => undefined, delete: async () => true },
     location: new URL(`${origen}/sw.js`),
   }
   runInNewContext(sw, { ...propio, self: propio, URL, Request: Peticion, Response, Headers, FetchEvent, console })
   const emitir = (t: string, e: object) => oyentes[t]?.forEach((f) => f({ waitUntil: (p: Promise<unknown>) => p.catch(() => {}), ...e }))
-  const intercepta = (ruta: string, mode: string, method = 'GET') => {
+  const intercepta = (ruta: string, mode: string, method = 'GET', destination = '') => {
     const respondWith = vi.fn((p: Promise<unknown>) => void p.catch(() => {}))
-    emitir('fetch', Object.assign(new FetchEvent(), { request: { url: new URL(ruta, origen).href, method, mode }, respondWith, waitUntil: () => {} }))
+    emitir('fetch', Object.assign(new FetchEvent(), { request: { url: new URL(ruta, origen).href, method, mode, destination }, respondWith, waitUntil: () => {} }))
     return respondWith.mock.calls.length > 0
   }
   return { propio, emitir, intercepta }
@@ -75,11 +76,29 @@ describe('service worker generado', () => {
       expect(intercepta(ruta, 'cors', 'POST'), ruta).toBe(false)
     }
   })
-  it.runIf(!revertido)('sin cachés en ejecución: solo responde lo precacheado', () => {
+  it.runIf(!revertido)('ni como imagen intercepta /api', () => {
     const { intercepta } = ejecutar()
+    for (const ruta of ['/api/arte/x.png', '/api/admin/arte', '/arte/x.png']) expect(intercepta(ruta, 'no-cors', 'GET', 'image'), ruta).toBe(false)
+  })
+  it.runIf(!revertido)('única caché en ejecución: imágenes de /arte/ del Blob', () => {
+    const { intercepta } = ejecutar()
+    const blob = 'https://cuenta.blob.core.windows.net'
+    expect(intercepta(`${blob}/arte/x.png`, 'no-cors', 'GET', 'image')).toBe(true)
+    expect(intercepta(`${blob}/arte/mockups/a/aqua-front.png`, 'no-cors', 'GET', 'image')).toBe(true)
+    expect(intercepta(`${blob}/arte/x.png`, 'cors')).toBe(false) // fetch(), no <img>
+    expect(intercepta(`${blob}/arte/x.png`, 'no-cors', 'POST', 'image')).toBe(false)
+    expect(intercepta(`${blob}/privado/x.png`, 'no-cors', 'GET', 'image')).toBe(false)
+    expect(intercepta('https://cuenta.blob.core.windows.net.otro.test/arte/x.png', 'no-cors', 'GET', 'image')).toBe(false)
+    expect(intercepta('http://cuenta.blob.core.windows.net/arte/x.png', 'no-cors', 'GET', 'image')).toBe(false)
     expect(intercepta('/favicon.svg', 'cors')).toBe(true)
     expect(intercepta('/otro.json', 'cors')).toBe(false)
-    expect(intercepta('https://cuenta.blob.core.windows.net/arte/x.png', 'no-cors')).toBe(false)
+  })
+  it.runIf(!revertido)('imágenes: 30 entradas, 30 días, admite respuestas opacas y se purga sin cuota', () => {
+    expect(sw).toContain('imagenes-catalogo')
+    expect(sw).toMatch(/maxEntries:30\b/)
+    expect(sw).toMatch(/maxAgeSeconds:(2592e3|2592000)\b/)
+    expect(sw).toMatch(/purgeOnQuotaError:(!0|true)/)
+    expect(sw).toMatch(/statuses:\[0,200\]/)
   })
   it.runIf(!revertido)('no toma el control sin permiso: skipWaiting solo por mensaje y sin clients.claim', () => {
     const { emitir, propio } = ejecutar()
