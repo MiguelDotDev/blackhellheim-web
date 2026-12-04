@@ -22,6 +22,10 @@
 
 - [x] T006 [FE] Escribir primero pruebas del panel (crear, error por campo, lista, editar/desactivar si el contrato lo permite, rol Administrador con «sin permiso», accesibilidad) e implementar `paginas/admin-creadoras` (FR-004, FR-005, FR-007)
 
+## Pulido tras la verificación manual (2026-12-04)
+
+- [x] T010 [FE] Escribir primero la prueba y añadir en la navegación principal el enlace «Creadoras» a `/admin/creadoras`, visible solo con rol Administrador (la guardia de la ruta no cambia)
+
 ## Fase 5: Integración
 
 - [ ] T007 [MANUAL] Probar la creación y aplicación de un código contra la API real

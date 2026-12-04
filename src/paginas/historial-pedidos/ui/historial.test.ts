@@ -57,15 +57,29 @@ const clic = async (w: W, selector: string) => {
 }
 
 describe('historial de pedidos', () => {
+  it('dos pedidos con la misma fecha y total se distinguen por un número corto en el enlace', async () => {
+    total = 2
+    const ids = ['d7b49046-7568-41c2-a765-d6233d75a0f3', 'cbc0f2d2-80ae-4862-9d44-15b9af1940bd']
+    vi.stubGlobal('fetch', async (r: Request) => (new URL(r.url).pathname === '/auth/inicio-sesion'
+      ? Response.json({ tokenAcceso: 't', rol: 'Cliente' })
+      : Response.json({ elementos: ids.map((id, i) => ({ ...resumen(1), id, piezas: i + 1 })), pagina: 1, tamano: 10, total })))
+    const { w } = await montar()
+    const filas = w.findAll('li')
+    expect(filas.map((f) => f.get('a').text().split(' del ')[0])).toEqual(['Pedido D7B49046', 'Pedido CBC0F2D2'])
+    expect(filas[0].text()).toContain('1 pieza ·')
+    expect(filas[1].text()).toContain('2 piezas ·')
+    // El número completo sigue disponible y coincide con el del detalle.
+    expect(filas[0].text()).toContain(`Número completo: ${ids[0]}`)
+  })
   it('lista en el orden de la API, con estado, total, fecha y enlace con nombre', async () => {
     const { w } = await montar()
     expect(consultas).toEqual(['?pagina=1&tamano=10'])
     const filas = w.findAll('li')
     expect(filas).toHaveLength(10)
     expect(filas[0].get('a').attributes('href')).toBe('/pedidos/id-1')
-    expect(filas[0].get('a').text()).toMatch(/Pedido del 31 de diciembre de 2025/)
+    expect(filas[0].get('a').text()).toMatch(/Pedido ID-1 del 31 de diciembre de 2025/)
     expect(filas[0].text()).toContain('Enviado · $697.00')
-    expect(filas[0].text()).toContain('Líneas: 1 · Piezas: 3')
+    expect(filas[0].text()).toContain('3 piezas · Líneas: 1')
     expect(filas[1].text()).toContain('Estado no reconocido')
     expect(w.get('[role="status"]').text()).toBe('Pedidos en total: 23. Página 1 de 3.')
     expect(document.activeElement).toBe(w.get('h1').element)

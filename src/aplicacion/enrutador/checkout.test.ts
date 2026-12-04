@@ -7,6 +7,7 @@ import { createMemoryHistory } from 'vue-router'
 import { playera } from '../../../mock/catalogo'
 import { reiniciarMock, responder } from '../../../mock/respuestas'
 import { useCarrito } from '@/entidades/carrito'
+import { useSesion } from '@/entidades/sesion'
 import { conectarCarrito } from '../proveedores/carrito'
 import App from '../App.vue'
 import { crearEnrutador } from './index'
@@ -81,4 +82,24 @@ it.each([['/pago/resultado', 'Resultado del pago'], ['/pago/cancelado', 'Saliste
   await asentar()
   expect(enrutador.currentRoute.value.path).toBe(ruta)
   expect(w.get('main h1').text()).toBe(titulo)
+})
+
+it('«Comprar ahora»: al llegar al checkout el foco queda en su título, no en `body`', async () => {
+  responder('POST', '/auth/registro', { cuerpo: { correo: 'ana@ejemplo.com', contrasena: 'secreta123' } })
+  conectarCarrito()
+  await useSesion().iniciarSesion({ correo: 'ana@ejemplo.com', contrasena: 'secreta123' })
+  const enrutador = crearEnrutador(createMemoryHistory())
+  await enrutador.push(`/catalogo/${playera.slug}`)
+  const w = mount(App, { attachTo: document.body, global: { plugins: [pinia, enrutador] } })
+  await asentar()
+  const v = playera.variantes[0]
+  await w.get(`input[type="radio"][value="${v.color}"]`).setValue()
+  await w.get(`input[type="radio"][value="${v.talla}"]`).setValue()
+  const comprar = w.get('[data-comprar]')
+  ;(comprar.element as HTMLElement).focus()
+  await comprar.trigger('click')
+  await asentar()
+  expect(enrutador.currentRoute.value.path).toBe('/checkout')
+  expect(document.activeElement).toBe(w.get('main h1').element)
+  expect(document.activeElement?.textContent?.trim()).toBe('Checkout')
 })

@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { crearClienteApi, type components } from '@/compartido/api'
-import { describirFalloConsulta, formatearFecha, listarPedidos } from '@/entidades/pedido'
+import { describirFalloConsulta, formatearFecha, listarPedidos, numeroCorto } from '@/entidades/pedido'
 import { useSesion } from '@/entidades/sesion'
 import EstadoDeFila from './EstadoDeFila.vue'
 
@@ -123,11 +123,11 @@ const anuncio = computed(() => {
               :to="{ name: 'pedido', params: { id: p.id } }"
               class="inline-flex min-h-11 items-center"
             >
-              Pedido del {{ formatearFecha(p.creadoUtc) }}
+              Pedido {{ numeroCorto(p.id) }} del {{ formatearFecha(p.creadoUtc) }}
             </RouterLink>
             <EstadoDeFila :resumen="p" />
             <p class="break-all text-sm text-texto-secundario">
-              Líneas: {{ p.lineas }} · Piezas: {{ p.piezas }} · Número: {{ p.id }}
+              {{ p.piezas }} {{ Number(p.piezas) === 1 ? 'pieza' : 'piezas' }} · Líneas: {{ p.lineas }} · Número completo: {{ p.id }}
             </p>
           </li>
         </ul>
