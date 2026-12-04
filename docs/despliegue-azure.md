@@ -1,6 +1,6 @@
 # Despliegue de la web en Azure (HU-25, parte web)
 
-Flujo: push a `main` → CI (las cuatro verificaciones) → `docker build` → push a GHCR (`ghcr.io/<dueño en minúsculas>/blackhellheim-web:<sha>`) → `az containerapp update --image` → comprobación de `/` y del tipo de contenido de `/manifest.webmanifest`. Sin ACR, sin secretos: Azure por OIDC y GHCR con `github.token`.
+Flujo: push a `main` → CI (las cuatro verificaciones) → `docker build` → push a GHCR (`ghcr.io/<dueño en minúsculas>/blackhellheim-web:<sha>`) → `az containerapp update --image` → comprobación de `/`, del tipo de contenido de `/manifest.webmanifest` y del tipo y la caché de `/sw.js`. Sin ACR, sin secretos: Azure por OIDC y GHCR con `github.token`.
 
 ## Imagen
 
@@ -17,6 +17,36 @@ MOCK_PUERTO=4011 npm run mock &
 docker run --rm --network host -e API_URL=http://127.0.0.1:4011 bhh-web:local
 curl http://127.0.0.1:8080/api/salud    # {"estado":"ok"}
 ```
+
+## Service worker (HU-39, etapa 2a)
+
+`vite-plugin-pwa` genera un único `sw.js` que precachea solo la interfaz (HTML, JS, CSS, fuentes latinas, manifiesto e iconos). Las navegaciones de la app responden con `index.html`; **`/api/` está excluido** y no hay cachés en ejecución.
+
+**Actualización** (sin `skipWaiting` automático ni `clientsClaim`): la versión nueva se instala y espera. La web muestra «Hay una versión nueva» y solo al pulsar «Actualizar» se activa y recarga esa pestaña; las demás muestran el aviso y no se recargan solas. En el checkout y en el formulario de diseños no se ofrece actualizar. Motivo: una recarga no pedida pierde lo que está en memoria (checkout, formularios). Si no se pulsa, la versión nueva entra cuando se cierran todas las pestañas o la app instalada.
+
+### Reversión: quitar el service worker de los dispositivos
+
+Volver a una imagen anterior **no sirve**: un `sw.js` con 404 no desinstala el ya registrado.
+
+1. En una rama desde `developer` (o en `sprint/NN`), en `vite.config.ts` cambiar `const REVERTIR_SW = false` por `true`. Nada más; no renombrar ni borrar `sw.js`.
+2. `npm run lint && npm run type-check && npm run test && npm run build`. Las pruebas se adaptan al interruptor. `dist/sw.js` debe contener `self.registration.unregister()`.
+3. Publicar por la cadena normal: PR → `developer` → `release` → `main`, y esperar el despliegue.
+4. Comprobar: `curl -s https://<FQDN>/sw.js` muestra `unregister`; con `-I`, 200, `application/javascript` y `no-cache`.
+5. En un dispositivo afectado: abrir la tienda con red. Se desregistra, borra Cache Storage y recarga sola. No toca IndexedDB (el carrito se conserva).
+6. Mantener `true` hasta que los dispositivos hayan vuelto a abrir la tienda (se sugiere al menos una semana): quien no la abra mientras tanto conserva el worker viejo.
+
+**Cuánto tarda en llegar a un teléfono**
+- Publicar: la cadena de tres PR tardó unos 13 minutos el 2026-12-04 sin contar la preparación del cambio (despliegue solo: unos 4 minutos).
+- Teléfono que abre o recarga la tienda con red: el navegador vuelve a pedir `sw.js` al navegar; se aplica en esa misma visita, tras unos segundos.
+- App abierta en segundo plano: al volver a ella se busca versión nueva.
+- App en primer plano sin navegar: hasta la siguiente navegación o vuelta a la app (el navegador además revisa como máximo cada 24 h cuando el worker recibe eventos).
+- Sin red o sin abrir la tienda: no llega hasta que ocurra.
+
+La recarga de la reversión **no pide permiso**: puede interrumpir un checkout.
+
+**Para volver a activar**: `REVERTIR_SW = false` y publicar.
+
+**Ensayo (2026-12-04, Firefox contra la imagen Docker local)**: con el worker instalado y una playera en el carrito, se publicó la variante revertida; quedaron 0 registros y 0 cachés, el carrito intacto y sin bucle de recargas; al volver a `false` se registró de nuevo. No ensayado en Chrome para Android.
 
 ## Recursos de Azure (scripts en `scripts/azure/`)
 

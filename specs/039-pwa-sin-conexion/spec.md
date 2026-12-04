@@ -1,6 +1,6 @@
 # Especificación de la funcionalidad: PWA instalable y consulta sin conexión (HU-39)
 
-**Rama de trabajo**: `sprint/11` · **Creada**: 2026-11-11 · **Reescrita**: 2026-12-04 · **Estado**: Aprobada (2026-12-04); implementada la etapa 1
+**Rama de trabajo**: `sprint/11` · **Creada**: 2026-11-11 · **Reescrita**: 2026-12-04 · **Estado**: Aprobada (2026-12-04); implementadas las etapas 1 y 2a
 **Historia**: HU-39 · **Sprint**: 11 · **Repos**: web · **Componente**: FE · **Depende de**: HU-11, HU-14, HU-23, HU-24, HU-33, HU-34
 **Entrada**: «Como cliente, quiero instalar la app y ver mis compras, avisos y parte del catálogo sin conexión. Criterio: instalable en Android; en modo avión abre y muestra pedidos, notificaciones y catálogo visto.»
 

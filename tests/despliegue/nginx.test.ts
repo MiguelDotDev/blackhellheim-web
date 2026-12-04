@@ -31,6 +31,10 @@ describe('plantilla de nginx', () => {
     expect(b).toContain('default_type application/manifest+json;')
     expect(b).toContain('cabeceras-seguridad.conf')
   })
+  it('el service worker conserva su tipo de JavaScript (sin forzar otro) y nunca pasa por el respaldo SPA', () => {
+    const b = bloque('location = /sw.js')
+    expect(b).not.toMatch(/default_type|types \{|try_files .*index\.html|immutable|max-age/)
+  })
   it('cada location con add_header repite las cabeceras de seguridad', () => {
     for (const l of ['location /assets/', 'location = /sw.js', 'location / {']) expect(bloque(l)).toContain('cabeceras-seguridad.conf')
   })
