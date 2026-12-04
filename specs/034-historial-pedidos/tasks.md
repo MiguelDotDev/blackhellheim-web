@@ -17,6 +17,8 @@
 - [x] T003 [FE] Escribir primero pruebas de la lista (orden, paginación en la dirección, vacío, error con reintento, fuera de rango → última página válida, filtro por estado si el contrato lo trae, fecha con `Intl` en zona de México, sin sesión, sin cálculo de totales) e implementar `paginas/historial-pedidos` (FR-001, FR-002, FR-003, FR-004, FR-005)
 - [x] T004 [FE] Enlace al detalle de HU-33 y prueba de navegación por teclado de la paginación (FR-002, FR-004)
 
+- [x] T008 [FE] Escribir primero pruebas de «Pagar» en detalle e historial (solo `PendientePago` según `GET /pedidos/{id}`, nombre accesible por fila, doble clic, total cambiado, `https:`, 400/409/502/503/504 y red, paginación y foco) e implementarlo reutilizando `funcionalidades/pagar` (FR-007)
+
 ## Fase 4: Integración
 
 - [ ] T005 [MANUAL] Probar el historial contra la API real con más de una página

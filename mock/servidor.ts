@@ -9,7 +9,7 @@ function cors(origen = ''): Record<string, string> {
     'access-control-allow-origin': origenes.includes(origen) ? origen : origenes[0],
     'access-control-allow-credentials': 'true',
     'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'access-control-allow-headers': 'authorization, content-type, x-mock-token, x-mock-arte, if-match, x-reintento, idempotency-key, x-mock-fallo, x-mock-estado',
+    'access-control-allow-headers': 'authorization, content-type, x-mock-token, x-mock-arte, if-match, x-reintento, idempotency-key, x-mock-fallo, x-mock-estado, x-mock-total',
     vary: 'Origin',
   }
 }
