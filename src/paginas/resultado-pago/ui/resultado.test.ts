@@ -48,6 +48,7 @@ async function montar(direccion = `/pago/resultado?pedido=${id}`, sesion = true)
     routes: [
       { path: '/pago/resultado', component: PaginaResultadoPago },
       { path: '/pago/cancelado', component: PaginaPagoCancelado },
+      { path: '/pedidos/:id', name: 'pedido', component: vacio },
       ...['carrito', 'catalogo', 'acceso'].map((name) => ({ path: `/${name}`, name, component: vacio })),
     ],
   })
@@ -67,10 +68,11 @@ describe('resultado del pago', () => {
     expect(w.get('[data-total]').text()).toContain('700')
     expect(document.activeElement).toBe(w.get('h1').element)
     expect(w.find('[data-pagar]').exists()).toBe(false)
+    expect(w.find(`a[href="/pedidos/${id}"]`).exists()).toBe(true)
   })
   it.each([
     ['EnProduccion', 'en producción'], ['Enviado', 'enviado'], ['Entregado', 'entregado'],
-    ['Cancelado', 'está cancelado'], ['Reembolsado', 'está reembolsado'], ['Raro', 'Estado del pedido: Raro.'],
+    ['Cancelado', 'está cancelado'], ['Reembolsado', 'está reembolsado'], ['Raro', 'Estado no reconocido.'],
   ])('estado %s', async (e, texto) => {
     responderPedido = () => pedido(e)
     expect(estado((await montar()).w)).toContain(texto)
@@ -169,6 +171,7 @@ describe('pago cancelado', () => {
     expect(estado(w)).toBe('Tu pedido está pendiente de pago.')
     expect(w.find('[data-pagar]').exists()).toBe(true)
     expect(w.find('a[href="/carrito"]').exists()).toBe(true)
+    expect(w.find(`a[href="/pedidos/${id}"]`).exists()).toBe(true)
   })
   it('si el API dice pagado, la ruta «cancelado» no lo contradice ni ofrece pagar', async () => {
     const { w } = await montar(direccion)

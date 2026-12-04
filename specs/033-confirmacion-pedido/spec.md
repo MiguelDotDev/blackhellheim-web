@@ -46,3 +46,19 @@
 
 - El API (HU-33 y 34 api) expone el pedido con estado, dirección y guía; la web remite a su contrato.
 - El historial es de HU-34; las notificaciones de cambio de estado, de HU-35.
+
+## Alcance implementado y pendientes
+
+Contrato usado: `contratos/openapi.json` (API en producción, 2026-12-03).
+
+Implementado: US1, US2.2, FR-001, FR-002 (estado y dirección), FR-003, FR-005, FR-007, y el enlace al detalle desde `/pago/resultado` y `/pago/cancelado`.
+
+Pendiente (no implementado):
+
+- **Guía y rastreo** (US2.1, US2.3, FR-004): el contrato no expone guía ni enlace; depende de HU-32. La página dice que todavía no hay seguimiento; no se muestra «guía pendiente».
+- **Pagar desde el detalle**: un pedido `PendientePago` abierto desde el detalle o el historial no tiene botón «Pagar»; solo lo ofrece `/pago/cancelado?pedido=<id>`.
+- **Pago fallido e instrucciones de pago diferido**: no están en el contrato.
+- **Store y consulta sin conexión** (FR-006, parcial; HU-39): la entidad no guarda el pedido; cada visita consulta la API. HU-39 debe añadir IndexedDB.
+- **Cliente con sesión**: las páginas repiten las opciones de `crearApiConSesion()` porque vive en `aplicacion`; conviene moverlo a una capa inferior.
+- **Contrato**: `PedidoDto.domicilio` reutiliza `DomicilioSolicitud`, cuyos campos admiten `null`.
+- **Descripción en las pantallas de pago**: «Pago confirmado» se deduce de que el estado sea `Pagado`, `EnProduccion`, `Enviado` o `Entregado`.

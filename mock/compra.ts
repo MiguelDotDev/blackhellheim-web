@@ -10,11 +10,35 @@ export type RespuestaCompra =
 
 const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
+const ESTADOS: Esquemas['PedidoDto']['estado'][] = ['PendientePago', 'Pagado', 'EnProduccion', 'Enviado', 'Entregado', 'Cancelado', 'Reembolsado']
 const carritos = new Map<string, Linea[]>()
 const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
 export function reiniciarCompra() {
   carritos.clear()
   pedidos.clear()
+}
+
+/** Pedidos de ejemplo, uno por estado en cada vuelta; el primero es el más reciente. */
+export function sembrarPedidos(usuario: string, cuantos = 23) {
+  const ids: string[] = []
+  for (let i = cuantos - 1; i >= 0; i--) {
+    const estado = ESTADOS[i % ESTADOS.length]
+    const creado = Date.UTC(2026, 10, 30, 18) - i * 86_400_000
+    const [l] = carritoDto([{ disenoSlug: playera.slug, varianteId: playera.variantes[0].varianteId, cantidad: 1 }]).lineas
+    const id = crypto.randomUUID()
+    ids.unshift(id)
+    pedidos.set(id, {
+      usuario, clave: `semilla-${i}`, huella: '',
+      pedido: {
+        id, estado, creadoUtc: new Date(creado).toISOString(),
+        pagadoUtc: estado === 'PendientePago' || estado === 'Cancelado' ? null : new Date(creado + 600_000).toISOString(),
+        lineas: [{ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number }],
+        subtotalMxn: l.subtotalMxn as number, envioMxn: 258, totalMxn: Number(l.subtotalMxn) + 258, metodoEnvioNombre: 'Envío estándar',
+        domicilio: { destinatario: 'Ana de Prueba', telefono: '5512345678', calle: 'Uno 1, Centro', ciudad: 'Puebla', estado: 'Puebla', codigoPostal: '72000' },
+      },
+    })
+  }
+  return ids
 }
 
 const buscar = (l: Linea) => (l.disenoSlug === playera.slug ? playera.variantes.find((v) => v.varianteId === l.varianteId) : undefined)
@@ -128,7 +152,8 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     const dto = carritoDto(cuerpo.lineas)
     const pedido: Esquemas['PedidoDto'] = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
-      lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, varianteId: l.varianteId, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
+      pagadoUtc: null,
+      lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
       subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
     }
     pedidos.set(pedido.id, { usuario, clave, huella, pedido })
@@ -140,7 +165,7 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     const p = pedidos.get(uno[1])
     const mio = p?.usuario === usuario ? p.pedido : undefined
     if (!uno[2] && metodo === 'GET') {
-      if (mio && cabeceras['x-mock-estado']) mio.estado = cabeceras['x-mock-estado']
+      if (mio && cabeceras['x-mock-estado']) mio.estado = cabeceras['x-mock-estado'] as Esquemas['PedidoDto']['estado']
       return mio ? { estado: 200, cuerpo: { ...mio } } : problema(404, 'pedido_no_encontrado')
     }
     if (uno[2] && metodo === 'POST') {

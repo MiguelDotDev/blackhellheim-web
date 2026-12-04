@@ -9,6 +9,7 @@ import { PaginaCuenta } from '@/paginas/cuenta'
 import { PaginaDetalleProducto } from '@/paginas/detalle-producto'
 import { PaginaInicio } from '@/paginas/inicio'
 import { PaginaNoEncontrada } from '@/paginas/no-encontrada'
+import { PaginaPedido } from '@/paginas/pedido'
 import { PaginaPagoCancelado, PaginaResultadoPago } from '@/paginas/resultado-pago'
 import { PaginaSinPermiso } from '@/paginas/sin-permiso'
 
@@ -32,6 +33,7 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       // Sin guardia: la página explica la falta de sesión y reintenta al volver la red.
       { path: '/pago/resultado', name: 'pago-resultado', component: PaginaResultadoPago },
       { path: '/pago/cancelado', name: 'pago-cancelado', component: PaginaPagoCancelado },
+      { path: '/pedidos/:id', name: 'pedido', component: PaginaPedido, meta: { requiereSesion: true } },
       { path: '/acceso', name: 'acceso', component: PaginaAcceso },
       { path: '/cuenta', name: 'cuenta', component: PaginaCuenta, meta: { requiereSesion: true } }, // TEMPORAL: se sustituye en la HU-11/HU-18
       { path: '/admin/disenos', name: 'admin-disenos', component: PaginaDisenos, meta: { rol: 'Administrador' } },

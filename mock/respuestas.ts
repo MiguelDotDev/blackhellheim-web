@@ -1,6 +1,6 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
-import { reiniciarCompra, responderCompra, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
+import { reiniciarCompra, responderCompra, sembrarPedidos, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
 
 type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
@@ -97,6 +97,7 @@ function responderAuth(metodo: string, ruta: string, { cuerpo, cabeceras = {} }:
     if (usuarios.has(correo)) return problema(409, 'correo_en_uso')
     const u = { id: crypto.randomUUID(), correo, contrasena: cuerpo!.contrasena!, rol: correo.startsWith('admin@') ? 'Administrador' : 'Cliente' } // mock: «admin@…» es administradora
     usuarios.set(correo, u)
+    if (correo.startsWith('historial@')) sembrarPedidos(u.id) // mock: «historial@…» nace con pedidos
     return sesionPara(u, 201)
   }
   if (ruta === '/auth/inicio-sesion') {

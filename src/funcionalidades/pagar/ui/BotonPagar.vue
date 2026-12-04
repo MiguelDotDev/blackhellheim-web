@@ -5,7 +5,7 @@ import { crearClienteApi, type components, type Resultado } from '@/compartido/a
 import { formatearPrecio } from '@/entidades/producto'
 import { useSesion } from '@/entidades/sesion'
 import { iniciarPago } from '../api/iniciarPago'
-import { obtenerPedido } from '../api/obtenerPedido'
+import { obtenerPedido } from '@/entidades/pedido'
 
 type Pedido = components['schemas']['PedidoDto']
 const props = defineProps<{ pedido: Pedido }>()
