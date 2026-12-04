@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { useSesion } from '@/entidades/sesion'
+import { PaginaCreadoras } from '@/paginas/admin-creadoras'
 import { PaginaDisenos, PaginaEditarDiseno } from '@/paginas/admin-disenos'
 import { PaginaAcceso } from '@/paginas/acceso'
 import { PaginaCarrito } from '@/paginas/carrito'
@@ -41,6 +42,7 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       { path: '/admin/disenos', name: 'admin-disenos', component: PaginaDisenos, meta: { rol: 'Administrador' } },
       { path: '/admin/disenos/nuevo', name: 'admin-diseno-nuevo', component: PaginaEditarDiseno, meta: { rol: 'Administrador' } },
       { path: '/admin/disenos/:id', name: 'admin-diseno', component: PaginaEditarDiseno, meta: { rol: 'Administrador' } },
+      { path: '/admin/creadoras', name: 'admin-creadoras', component: PaginaCreadoras, meta: { rol: 'Administrador' } },
       { path: '/sin-permiso', name: 'sin-permiso', component: PaginaSinPermiso },
       { path: '/:rutaNoEncontrada(.*)*', name: 'no-encontrada', component: PaginaNoEncontrada },
     ],

@@ -25,6 +25,9 @@ function nombre(varianteId: string, slug: string) {
       </li>
     </ul>
     <p>Enviar a {{ pedido.domicilio.destinatario }}: {{ pedido.domicilio.calle }}, {{ pedido.domicilio.ciudad }}, {{ pedido.domicilio.estado }}, C.P. {{ pedido.domicilio.codigoPostal }}</p>
+    <p v-if="pedido.codigoCreadora">
+      Código de creadora: {{ pedido.codigoCreadora }}
+    </p>
     <dl class="my-4 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
       <dt>Subtotal</dt>
       <dd>{{ formatearPrecio(pedido.subtotalMxn) }}</dd>

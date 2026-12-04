@@ -1,12 +1,13 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
 import { reiniciarCompra, responderCompra, sembrarPedidos, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
+import { reiniciarCreadoras, responderAdminCodigos, type RespuestaCreadoras } from './creadoras.ts'
 
 type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
@@ -24,6 +25,7 @@ const titulos: Record<number, string> = {
   409: 'Conflicto',
   412: 'Precondición fallida',
   413: 'Archivo demasiado grande',
+  429: 'Demasiadas solicitudes',
   415: 'Tipo de archivo no admitido',
   502: 'El proveedor falló',
   503: 'Servicio no disponible',
@@ -42,9 +44,10 @@ export function reiniciarMock() {
   accesos.clear()
   refrescos.clear()
   reiniciarCompra()
+  reiniciarCreadoras()
 }
 
-export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
+export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 429 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
   return {
     estado,
     cuerpo: {
@@ -135,10 +138,11 @@ const variantesPrintful: Esquemas['VariantePrintfulDto'][] = colores.flatMap(([c
   ['S', 'M', 'L', 'XL'].map((talla, t) => ({ id: 1000 + c * 10 + t, productoId: 71, color, codigoColor, talla, costoBaseUsd: 9.5, tecnica: 'dtg', disponiblePais: true })))
 
 function responderAdmin(metodo: string, ruta: string, { cuerpo, cabeceras = {}, consulta = {} }: Peticion): Respuesta | undefined {
-  if (!/^\/admin\/(disenos|arte|printful)/.test(ruta)) return undefined
+  if (!/^\/admin\/(disenos|arte|printful|codigos-creadora)/.test(ruta)) return undefined
   const u = autenticar(cabeceras)
   if (!u) return problema(401, 'no_autenticado')
   if (u.rol !== 'Administrador') return problema(403, 'sin_permiso')
+  if (ruta === '/admin/codigos-creadora') return responderAdminCodigos(metodo, { cuerpo, consulta }, problema)
   if (ruta.startsWith('/admin/printful') && metodo === 'GET') {
     if (ruta === '/admin/printful/productos') return { estado: 200, cuerpo: [{ id: 71, nombre: 'Playera unisex', tipo: 'T-SHIRT', tecnicas: ['dtg'] }] }
     const m = /^\/admin\/printful\/productos\/(\d+)\/variantes$/.exec(ruta)
@@ -211,7 +215,7 @@ export function responder(metodo: string, ruta: string, peticion: Peticion = {})
       return problema(404, 'tienda_no_encontrada')
     }
   }
-  if (/^\/(carrito|envios|pedidos)(\/|$)/.test(ruta)) {
+  if (/^\/(carrito|envios|pedidos|codigos-creadora)(\/|$)/.test(ruta)) {
     const u = autenticar(peticion.cabeceras)
     if (!u) return problema(401, 'no_autenticado')
     const compra = responderCompra(metodo, ruta, u.id, peticion, problema)
