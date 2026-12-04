@@ -29,6 +29,7 @@ export function iniciarServidor(puerto: number): Promise<Server> {
     const cabecerasCors = cors(req.headers.origin)
     if (req.method === 'OPTIONS') return void res.writeHead(204, cabecerasCors).end()
     const cabeceras = Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k, [v].flat().join(', ')]))
+    if (cabeceras['x-mock-fallo'] === 'red') return void req.socket.destroy() // corte de red
     const { estado, cuerpo, cabeceras: extra } = responder(
       req.method ?? 'GET',
       new URL(req.url ?? '/', 'https://x').pathname,
