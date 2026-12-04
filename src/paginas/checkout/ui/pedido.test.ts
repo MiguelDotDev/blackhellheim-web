@@ -207,3 +207,28 @@ describe('checkout: pedido y resumen', () => {
     expect(w.find('[data-crear-pedido]').exists()).toBe(true)
   })
 })
+
+describe('checkout: 409 al reintentar', () => {
+  const aviso = '[data-revisar-pedidos]'
+  it('sugiere revisar Mis pedidos en una región status que no toma el foco', async () => {
+    const { w } = await hastaEnvio()
+    fallos.de = (c) => (c === 'POST /pedidos' ? 'red' : undefined)
+    await pedir(w)
+    expect(w.get(aviso).text()).toBe('')
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.method === 'POST' && r.url.endsWith('/pedidos') ? Response.json({ detail: 'Conflicto.' }, { status: 409 }) : real(r)))
+    fallos.de = undefined
+    await pedir(w, null)
+    expect(w.get(aviso).attributes('role')).toBe('status')
+    expect(w.get(aviso).text()).toMatch(/Antes de reintentar, revisa\s+Mis pedidos/)
+    expect(w.get(`${aviso} a`).attributes('href')).toBe('/pedidos')
+    expect(w.get(aviso).element.contains(document.activeElement)).toBe(false)
+  })
+  it('un 409 en el primer intento no lo muestra', async () => {
+    const { w } = await hastaEnvio()
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (r: Request) => (r.method === 'POST' && r.url.endsWith('/pedidos') ? Response.json({ detail: 'Conflicto.' }, { status: 409 }) : real(r)))
+    await pedir(w)
+    expect(w.get(aviso).text()).toBe('')
+  })
+})

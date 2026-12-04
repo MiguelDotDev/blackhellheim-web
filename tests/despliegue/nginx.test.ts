@@ -35,6 +35,16 @@ describe('plantilla de nginx', () => {
     const b = bloque('location = /sw.js')
     expect(b).not.toMatch(/default_type|types \{|try_files .*index\.html|immutable|max-age/)
   })
+  it('gzip para texto estático (HTML siempre va incluido), con Vary y sin imágenes ni fuentes', () => {
+    expect(conf).toMatch(/^ {2}gzip on;$/m)
+    expect(conf).toMatch(/^ {2}gzip_vary on;$/m)
+    const tipos = conf.match(/^ {2}gzip_types ([^;]+);$/m)?.[1]!.split(/\s+/)
+    expect(tipos).toEqual(expect.arrayContaining(['application/javascript', 'text/css', 'application/json', 'application/manifest+json', 'image/svg+xml']))
+    expect(tipos?.filter((t) => /^(image\/(?!svg)|font\/)|\*/.test(t))).toEqual([])
+  })
+  it('lo que viene del API no se comprime aquí: comprimir debilitaría sus ETag', () => {
+    expect(bloque('location /api/')).toContain('gzip off;')
+  })
   it('cada location con add_header repite las cabeceras de seguridad', () => {
     for (const l of ['location /assets/', 'location = /sw.js', 'location / {']) expect(bloque(l)).toContain('cabeceras-seguridad.conf')
   })

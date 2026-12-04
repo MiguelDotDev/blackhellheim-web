@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { sinServidor } from '@/compartido/api'
 import { TarjetaPlayera } from '@/entidades/producto'
 import { CAMPOS, filtrosDeConsulta } from '../modelo/filtros'
 import { useCatalogo } from '../modelo/useCatalogo'
@@ -18,6 +19,11 @@ watch(() => ruta.query, () => {
 }, { immediate: true })
 
 const reintentar = () => catalogo.cargar(filtros.value)
+function alVolverLaRed() {
+  if (catalogo.guardadas || catalogo.fallo) void reintentar()
+}
+window.addEventListener('online', alVolverLaRed)
+onBeforeUnmount(() => window.removeEventListener('online', alVolverLaRed))
 /** Aplicar filtros vuelve a la primera página. */
 function aplicar() {
   const query = Object.fromEntries(CAMPOS.map((c) => [c, String(formulario[c]).trim()]).filter(([, v]) => v))
@@ -45,7 +51,41 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
     >
       Tu carrito está vacío: elige una playera antes de ir al checkout.
     </p>
+    <div
+      v-if="catalogo.guardadas"
+      role="status"
+      data-guardado
+      class="mb-6 rounded border border-aviso p-3"
+    >
+      <p><span aria-hidden="true">⚠ </span>No pudimos obtener el catálogo actual: estos son datos guardados en este dispositivo. Los precios y la disponibilidad pueden haber cambiado.</p>
+      <p class="text-sm text-texto-secundario">
+        Se muestran las playeras vistas antes, sin filtros ni paginación.
+      </p>
+      <button
+        type="button"
+        :disabled="catalogo.cargando"
+        class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
+        @click="reintentar"
+      >
+        Reintentar
+      </button>
+    </div>
+    <ul
+      v-if="catalogo.guardadas"
+      class="grid grid-cols-2 gap-4 sm:grid-cols-3"
+    >
+      <li
+        v-for="g in catalogo.guardadas"
+        :key="g.id"
+      >
+        <TarjetaPlayera
+          :playera="g.dato"
+          :guardado-en="g.guardadoEn"
+        />
+      </li>
+    </ul>
     <form
+      v-if="!catalogo.guardadas"
       role="search"
       aria-label="Filtros del catálogo"
       class="mb-6 grid gap-3 sm:grid-cols-3"
@@ -125,6 +165,9 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
       class="mb-4 rounded border border-error p-3"
     >
       <p><span aria-hidden="true">⚠ </span>{{ mensajes.length ? 'Revisa los filtros.' : 'No pudimos cargar el catálogo.' }}</p>
+      <p v-if="sinServidor(catalogo.fallo) && !catalogo.datos">
+        Además, no hay playeras guardadas en este dispositivo: conéctate para verlas.
+      </p>
       <ul v-if="mensajes.length">
         <li
           v-for="m in mensajes"
@@ -147,11 +190,11 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
       role="status"
       class="sr-only"
     >
-      {{ catalogo.cargando ? 'Cargando catálogo…' : catalogo.datos && !catalogo.fallo ? `Playeras encontradas: ${catalogo.datos.total}` : '' }}
+      {{ catalogo.cargando ? 'Cargando catálogo…' : catalogo.datos && !catalogo.fallo && !catalogo.guardadas ? `Playeras encontradas: ${catalogo.datos.total}` : '' }}
     </p>
 
     <ul
-      v-if="catalogo.cargando && !catalogo.datos"
+      v-if="catalogo.cargando && !catalogo.datos && !catalogo.guardadas"
       aria-hidden="true"
       data-esqueleto
       class="grid grid-cols-2 gap-4 sm:grid-cols-3"
@@ -162,7 +205,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
         class="aspect-[3/4] animate-pulse rounded bg-tarjeta motion-reduce:animate-none"
       />
     </ul>
-    <template v-else-if="catalogo.datos">
+    <template v-else-if="catalogo.datos && !catalogo.guardadas">
       <p v-if="!catalogo.datos.elementos.length">
         No hay playeras que coincidan.
       </p>

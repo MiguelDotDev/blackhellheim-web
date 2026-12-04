@@ -169,6 +169,18 @@ const domicilio = computed(() => {
         </dd>
       </dl>
 
+      <div
+        role="status"
+        data-aviso-pendiente
+      >
+        <p
+          v-if="pedido.estado === 'PendientePago'"
+          class="mb-4 rounded border border-borde p-3"
+        >
+          Algunos métodos de pago, como OXXO, tardan en confirmarse: si ya pagaste, el pedido puede seguir pendiente un tiempo. Si tu ficha de pago venció, puedes pagar de nuevo.
+        </p>
+      </div>
+
       <BotonPagar
         v-if="pedido.estado === 'PendientePago'"
         :pedido="pedido"

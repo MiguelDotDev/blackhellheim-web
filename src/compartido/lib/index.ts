@@ -1,3 +1,5 @@
 export * from './entorno'
 export * from './destino'
 export { razonDeContraste } from './contraste'
+export * from './fecha'
+export * from './almacen-local'
