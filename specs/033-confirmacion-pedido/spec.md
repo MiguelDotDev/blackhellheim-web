@@ -56,7 +56,7 @@ Implementado: US1, US2.2, FR-001, FR-002 (estado y dirección), FR-003, FR-005, 
 Pendiente (no implementado):
 
 - **Guía y rastreo** (US2.1, US2.3, FR-004): el contrato no expone guía ni enlace; depende de HU-32. La página dice que todavía no hay seguimiento; no se muestra «guía pendiente».
-- **Pagar desde el detalle**: un pedido `PendientePago` abierto desde el detalle o el historial no tiene botón «Pagar»; solo lo ofrece `/pago/cancelado?pedido=<id>`.
+- **Pagar desde el detalle**: resuelto en HU-34 (FR-007).
 - **Pago fallido e instrucciones de pago diferido**: no están en el contrato.
 - **Store y consulta sin conexión** (FR-006, parcial; HU-39): la entidad no guarda el pedido; cada visita consulta la API. HU-39 debe añadir IndexedDB.
 - **Cliente con sesión**: las páginas repiten las opciones de `crearApiConSesion()` porque vive en `aplicacion`; conviene moverlo a una capa inferior.
