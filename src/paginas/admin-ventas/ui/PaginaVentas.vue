@@ -110,7 +110,7 @@ const anuncio = computed(() => (cargando.value ? 'Consultando las ventas…' : v
         role="region"
         aria-label="Tabla de ventas por código"
         tabindex="0"
-        class="overflow-x-auto"
+        class="relative overflow-x-auto"
       >
         <table class="w-full text-left">
           <caption class="sr-only">
