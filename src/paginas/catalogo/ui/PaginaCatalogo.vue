@@ -1,0 +1,204 @@
+<script setup lang="ts">
+import { computed, reactive, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { TarjetaPlayera } from '@/entidades/producto'
+import { CAMPOS, filtrosDeConsulta } from '../modelo/filtros'
+import { useCatalogo } from '../modelo/useCatalogo'
+
+const ruta = useRoute()
+const enrutador = useRouter()
+const catalogo = useCatalogo()
+const formulario = reactive<Record<(typeof CAMPOS)[number], string | number>>({ texto: '', color: '', talla: '', precioMin: '', precioMax: '', orden: '' })
+const filtros = computed(() => filtrosDeConsulta(ruta.query))
+
+watch(() => ruta.query, () => {
+  if (ruta.name !== 'catalogo') return
+  for (const campo of CAMPOS) formulario[campo] = filtros.value[campo] ?? ''
+  void catalogo.cargar(filtros.value)
+}, { immediate: true })
+
+const reintentar = () => catalogo.cargar(filtros.value)
+/** Aplicar filtros vuelve a la primera página. */
+function aplicar() {
+  const query = Object.fromEntries(CAMPOS.map((c) => [c, String(formulario[c]).trim()]).filter(([, v]) => v))
+  void enrutador.push({ name: 'catalogo', query })
+}
+
+const pagina = computed(() => catalogo.datos?.pagina ?? 1)
+const totalPaginas = computed(() => (catalogo.datos ? Math.max(1, Math.ceil(catalogo.datos.total / catalogo.datos.tamano)) : 1))
+const enPagina = (n: number) => ({ name: 'catalogo', query: { ...ruta.query, pagina: String(n) } })
+const mensajes = computed(() => Object.values(catalogo.fallo?.errores ?? {}).flat())
+
+const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 text-texto'
+</script>
+
+<template>
+  <main class="mx-auto max-w-5xl px-4 py-8 text-texto sm:px-6">
+    <h1 class="mb-6 text-3xl">
+      Catálogo
+    </h1>
+    <p
+      v-if="ruta.query.aviso === 'carrito-vacio'"
+      data-aviso
+      role="status"
+      class="mb-4 rounded border border-borde p-3"
+    >
+      Tu carrito está vacío: elige una playera antes de ir al checkout.
+    </p>
+    <form
+      role="search"
+      aria-label="Filtros del catálogo"
+      class="mb-6 grid gap-3 sm:grid-cols-3"
+      @submit.prevent="aplicar"
+    >
+      <label class="flex flex-col gap-1 text-sm">Buscar
+        <input
+          v-model="formulario.texto"
+          name="texto"
+          type="search"
+          :class="campo"
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-sm">Color
+        <input
+          v-model="formulario.color"
+          name="color"
+          :class="campo"
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-sm">Talla
+        <input
+          v-model="formulario.talla"
+          name="talla"
+          :class="campo"
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-sm">Precio mínimo (MXN)
+        <input
+          v-model="formulario.precioMin"
+          name="precioMin"
+          type="number"
+          min="0"
+          step="any"
+          :class="campo"
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-sm">Precio máximo (MXN)
+        <input
+          v-model="formulario.precioMax"
+          name="precioMax"
+          type="number"
+          min="0"
+          step="any"
+          :class="campo"
+        >
+      </label>
+      <label class="flex flex-col gap-1 text-sm">Ordenar por
+        <select
+          v-model="formulario.orden"
+          name="orden"
+          :class="campo"
+        >
+          <option value="">Predeterminado</option>
+          <option value="novedad">Novedad</option>
+          <option value="precio_asc">Precio: menor a mayor</option>
+          <option value="precio_desc">Precio: mayor a menor</option>
+          <option value="nombre">Nombre</option>
+        </select>
+      </label>
+      <div class="flex flex-wrap items-center gap-4 sm:col-span-3">
+        <button
+          type="submit"
+          class="min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
+        >
+          Aplicar filtros
+        </button>
+        <RouterLink :to="{ name: 'catalogo' }">
+          Quitar filtros
+        </RouterLink>
+      </div>
+    </form>
+
+    <div
+      v-if="catalogo.fallo"
+      role="alert"
+      class="mb-4 rounded border border-error p-3"
+    >
+      <p><span aria-hidden="true">⚠ </span>{{ mensajes.length ? 'Revisa los filtros.' : 'No pudimos cargar el catálogo.' }}</p>
+      <ul v-if="mensajes.length">
+        <li
+          v-for="m in mensajes"
+          :key="m"
+        >
+          {{ m }}
+        </li>
+      </ul>
+      <button
+        v-else
+        type="button"
+        class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
+        @click="reintentar"
+      >
+        Reintentar
+      </button>
+    </div>
+
+    <p
+      role="status"
+      class="sr-only"
+    >
+      {{ catalogo.cargando ? 'Cargando catálogo…' : catalogo.datos && !catalogo.fallo ? `Playeras encontradas: ${catalogo.datos.total}` : '' }}
+    </p>
+
+    <ul
+      v-if="catalogo.cargando && !catalogo.datos"
+      aria-hidden="true"
+      data-esqueleto
+      class="grid grid-cols-2 gap-4 sm:grid-cols-3"
+    >
+      <li
+        v-for="n in 6"
+        :key="n"
+        class="aspect-[3/4] animate-pulse rounded bg-tarjeta motion-reduce:animate-none"
+      />
+    </ul>
+    <template v-else-if="catalogo.datos">
+      <p v-if="!catalogo.datos.elementos.length">
+        No hay playeras que coincidan.
+      </p>
+      <ul
+        v-else
+        :aria-busy="catalogo.cargando"
+        class="grid grid-cols-2 gap-4 sm:grid-cols-3"
+      >
+        <li
+          v-for="p in catalogo.datos.elementos"
+          :key="p.slug"
+        >
+          <TarjetaPlayera :playera="p" />
+        </li>
+      </ul>
+      <nav
+        v-if="pagina > 1 || totalPaginas > 1"
+        aria-label="Paginación"
+        class="mt-6 flex items-center justify-center gap-4"
+      >
+        <RouterLink
+          v-if="pagina > 1"
+          :to="enPagina(pagina - 1)"
+          rel="prev"
+        >
+          Anterior
+        </RouterLink>
+        <span>Página {{ pagina }} de {{ totalPaginas }}</span>
+        <RouterLink
+          v-if="pagina < totalPaginas"
+          :to="enPagina(pagina + 1)"
+          rel="next"
+        >
+          Siguiente
+        </RouterLink>
+      </nav>
+    </template>
+  </main>
+</template>

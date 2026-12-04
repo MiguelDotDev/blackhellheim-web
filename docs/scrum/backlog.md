@@ -14,7 +14,7 @@ Meta: Backend en Docker, SDD y Jira listos. Rama: `sprint/01`.
 
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
-| 1 | api + web | DOC | 3 | M | Como desarrolladora, quiero la constitución y las plantillas de Spec Kit en ambos repos para que cada cambio nazca de una spec. | constitucion.md aprobada y /speckit.specify corre en los dos repos. |  | Por auditar |
+| 1 | api + web | DOC | 3 | M | Como desarrolladora, quiero la constitución y las plantillas de Spec Kit en ambos repos para que cada cambio nazca de una spec. | constitucion.md aprobada y /speckit.specify corre en los dos repos. | specs/000-fundacion | Hecha |
 | 2 | api | BE | 9 | M | Quiero la solución .NET 10 en capas con Mediator y comportamientos de pipeline. | Compila, y una consulta de ejemplo cruza API, Aplicación y Dominio sin violar dependencias. |  | Pendiente |
 | 3 | api | BE DB | 8 | M | Quiero SQL Server en Compose, EF Core, migración inicial y datos semilla. | docker compose up crea la base y aplica la migración con semillas. |  | Pendiente |
 | 4 | api | BE | 4 | M | Quiero OpenAPI con Scalar y errores como ProblemDetails. | /scalar muestra el contrato y un error de validación devuelve ProblemDetails. |  | Pendiente |
@@ -31,7 +31,7 @@ Meta: CI del backend, esqueleto Vue con ambientes, cliente y mock. Rama: `sprint
 | 7 | web | FE | 9 | M | Quiero el esqueleto Vue 3 con TypeScript, Vite, Pinia, Router, Tailwind y capas FSD. | npm run lint falla si una capa importa de otra superior. | specs/007-esqueleto-vue-fsd | Hecha |
 | 8 | web | FE | 3 | M | Quiero ambientes de desarrollo, prueba y producción. | La URL del API cambia según .env.development, .env.test y .env.production. | specs/008-ambientes | Hecha |
 | 9 | web | FE | 6 | M | Quiero un cliente API tipado generado desde OpenAPI y un servidor mock. | El cliente se regenera con un comando y el mock responde un endpoint de ejemplo. | specs/009-cliente-api-mock | Hecha |
-| 10 | web | CI | 5 | M | Quiero CI del frontend con lint, tipos, pruebas y build. | Cada push corre las cuatro verificaciones. | specs/010-ci-frontend | En progreso |
+| 10 | web | CI | 5 | M | Quiero CI del frontend con lint, tipos, pruebas y build. | Cada push corre las cuatro verificaciones. | specs/010-ci-frontend | Hecha |
 
 ## Sprint 3 · 2–8 oct · 31 h
 
@@ -40,8 +40,8 @@ Meta: Acceso con JWT de punta a punta y primer despliegue a Azure. Rama: `sprint
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
 | 13 | api | BE DB | 12 | M | Como cliente, quiero registrarme e iniciar sesión con JWT de acceso corto y refresh rotativo, con roles Cliente y Administrador. | Un refresh reusado revoca la familia de tokens; pruebas de caso exitoso, error y validación. |  | Pendiente |
-| 14 | web | FE | 9 | M | Como cliente, quiero pantallas de acceso y que mi sesión se renueve sola. | Tras caducar el acceso, la siguiente petición se repite con un token nuevo sin pedir contraseña. | specs/014-acceso-sesion | Pendiente |
-| 25 | api + web | CI | 10 | M | Quiero un primer despliegue continuo a Azure con la dirección por defecto, incluyendo el proxy de /api. | Un push a la rama principal publica API y web como contenedores; la web carga por HTTPS y /api responde a través de ella. | specs/025-despliegue-azure | Pendiente |
+| 14 | web | FE | 9 | M | Como cliente, quiero pantallas de acceso y que mi sesión se renueve sola. | Tras caducar el acceso, la siguiente petición se repite con un token nuevo sin pedir contraseña. | specs/014-acceso-sesion | Hecha |
+| 25 | api + web | CI | 10 | M | Quiero un primer despliegue continuo a Azure con la dirección por defecto, incluyendo el proxy de /api. | Un push a la rama principal publica API y web como contenedores; la web carga por HTTPS y /api responde a través de ella. | specs/025-despliegue-azure | En progreso |
 
 ## Sprint 4 · 9–15 oct · 36 h
 
@@ -49,7 +49,7 @@ Meta: Marca, cliente Printful, dominio de diseños y subida de arte. Rama: `spri
 
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
-| 11 | web | FE | 8 | M | Como cliente, quiero una marca reconocible: tokens, fuentes locales, logo y monograma. | Tokens de Tailwind, logo SVG y monograma entregados y usados en el esqueleto. | specs/011-marca | Pendiente |
+| 11 | web | FE | 8 | M | Como cliente, quiero una marca reconocible: tokens, fuentes locales, logo y monograma. | Tokens de Tailwind, logo SVG y monograma entregados y usados en el esqueleto. | specs/011-marca | Hecha |
 | 15 | api | BE | 10 | M | Quiero un cliente de Printful para catálogo, variantes y disponibilidad. | Lista variantes de una playera filtradas por técnica y país; un 429 se reintenta con retry-after. |  | Pendiente |
 | 16 | api | BE DB | 8 | M | Quiero el dominio de diseño, producto base y variante. | Migración aplicada; un diseño apunta a variantes de Printful y a un archivo de arte. |  | Pendiente |
 | 17 | api | BE | 10 | M | Como administradora, quiero subir el arte a Azure Blob con validaciones. | Rechaza lo que no sea PNG con fondo transparente, menor de 200 MB y de resolución mínima; devuelve URL pública. |  | Pendiente |
@@ -61,7 +61,7 @@ Meta: API de catálogo, panel de alta de diseños y motor de precios. Rama: `spr
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
 | 19 | api | BE | 6 | M | Como visitante, quiero que la API de catálogo liste, filtre y detalle las playeras. | Listado paginado con filtros; el detalle trae imágenes, colores y tallas. |  | Pendiente |
-| 18 | web | FE | 12 | M | Como administradora, quiero crear y editar diseños con varias imágenes, colores y tallas. | El formulario guarda un diseño completo y avisa si el arte negro va sobre prenda negra. | specs/018-editor-disenos | Pendiente |
+| 18 | web | FE | 12 | M | Como administradora, quiero crear y editar diseños con varias imágenes, colores y tallas. | El formulario guarda un diseño completo y avisa si el arte negro va sobre prenda negra. | specs/018-editor-disenos | En progreso |
 | 20 | api | BE | 12 | M | Quiero un motor de precios con tipo de cambio, colchón y margen estático. | Para entradas dadas, el precio coincide con la fórmula y termina en 9 o 90; el tipo de cambio se guarda por día. |  | Pendiente |
 
 ## Sprint 6 · 23–29 oct · 36 h
@@ -72,7 +72,7 @@ Meta: Webhooks, mockups y catálogo visible en la web. Rama: `sprint/06`.
 |---|---|---|---|---|---|---|---|---|
 | 22 | api | BE | 8 | M | Quiero un endpoint de webhooks de Printful con firma verificada. | Una firma inválida se rechaza; un evento repetido no se procesa dos veces. |  | Pendiente |
 | 21 | api | BE | 12 | M | Quiero mockups asíncronos de Printful. | Se pide la tarea, llega mockup_task_finished, hay polling de respaldo y las imágenes se copian a Blob. |  | Pendiente |
-| 23 | web | FE | 16 | M | Como visitante, quiero ver el catálogo y el detalle con galería, color, talla, precio, Agregar al carrito y Comprar ahora. | Todo se ve sin cuenta; los botones respetan la variante elegida; Comprar ahora lleva al checkout. | specs/023-catalogo-detalle | Pendiente |
+| 23 | web | FE | 16 | M | Como visitante, quiero ver el catálogo y el detalle con galería, color, talla, precio, Agregar al carrito y Comprar ahora. | Todo se ve sin cuenta; los botones respetan la variante elegida; Comprar ahora lleva al checkout. | specs/023-catalogo-detalle | En progreso |
 
 ## Sprint 7 · 30 oct–5 nov · 33 h
 
@@ -80,9 +80,9 @@ Meta: Carrito, cotización de envío y checkout con sesión obligatoria. Rama: `
 
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
-| 24 | api + web | BE FE | 12 | M | Como visitante, quiero un carrito que se conserve. | Sin sesión el carrito vive en el navegador; al iniciar sesión se fusiona con el del servidor. | specs/024-carrito | Pendiente |
+| 24 | api + web | BE FE | 12 | M | Como visitante, quiero un carrito que se conserve. | Sin sesión el carrito vive en el navegador; al iniciar sesión se fusiona con el del servidor. | specs/024-carrito | En progreso |
 | 26 | api | BE | 8 | M | Quiero cotizar el envío con Printful. | Devuelve métodos con días estimados, costo en MXN y aviso de posibles cargos aduanales. |  | Pendiente |
-| 27 | web | FE | 13 | M | Como cliente, quiero un checkout con dirección mexicana, envío cotizado y resumen, y que me pida iniciar sesión si no la tengo. | Un visitante que llega al pago es enviado a iniciar sesión o registrarse y regresa al checkout con el carrito intacto; muestra el total antes de pagar. El botón Pagar se conecta en la historia 29. | specs/027-checkout | Pendiente |
+| 27 | web | FE | 13 | M | Como cliente, quiero un checkout con dirección mexicana, envío cotizado y resumen, y que me pida iniciar sesión si no la tengo. | Un visitante que llega al pago es enviado a iniciar sesión o registrarse y regresa al checkout con el carrito intacto; muestra el total antes de pagar. El botón Pagar se conecta en la historia 29. | specs/027-checkout | En progreso |
 
 ## Sprint 8 · 6–12 nov · 36 h
 
@@ -91,7 +91,7 @@ Meta: Pedido, pago con Stripe y borrador en Printful. Rama: `sprint/08`.
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
 | 28 | api | BE DB | 12 | M | Quiero pedidos con estados e idempotencia. | Reintentar un pago no duplica el pedido; el precio queda congelado al pagar; solo usuarios autenticados crean pedidos. |  | Pendiente |
-| 29 | api + web | BE FE CI | 14 | M | Como cliente, quiero pagar con Stripe. | Crea la sesión de Stripe Checkout, redirige, valida el webhook y marca el pedido pagado; los pagos diferidos (OXXO, SPEI) quedan pendientes. | specs/029-pago-stripe | Pendiente |
+| 29 | api + web | BE FE CI | 14 | M | Como cliente, quiero pagar con Stripe. | Crea la sesión de Stripe Checkout, redirige, valida el webhook y marca el pedido pagado; los pagos diferidos (OXXO, SPEI) quedan pendientes. | specs/029-pago-stripe | En progreso |
 | 30 | api | BE | 10 | M | Quiero que un pago aprobado cree el borrador en Printful. | El pedido se crea como borrador con external_id; confirmar solo si la bandera real está activa. |  | Pendiente |
 
 ## Sprint 9 · 13–19 nov · 41 h
@@ -100,11 +100,11 @@ Meta: Código de creadora, seguimiento, historial y panel de pedidos. Rama: `spr
 
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
-| 31 | api + web | BE FE DB | 7 | M | Como administradora, quiero crear códigos de creadora y que la cliente los escriba en el checkout, para saber cuántas ventas trae cada una. | El código se valida al aplicarlo y el pedido lo guarda; no cambia el precio ni genera comisión. | specs/031-codigo-creadora | Pendiente |
+| 31 | api + web | BE FE DB | 7 | M | Como administradora, quiero crear códigos de creadora y que la cliente los escriba en el checkout, para saber cuántas ventas trae cada una. | El código se valida al aplicarlo y el pedido lo guarda; no cambia el precio ni genera comisión. | specs/031-codigo-creadora | En progreso |
 | 32 | api | BE | 8 | M | Quiero actualizar pedidos con los webhooks de envío de Printful. | El pedido pasa a enviado con número y enlace de guía. |  | Pendiente |
-| 33 | web | FE | 5 | M | Como cliente, quiero ver la confirmación y el estado de mi pedido. | Muestra estado, dirección y guía del pedido de la cliente con sesión. | specs/033-confirmacion-pedido | Pendiente |
-| 34 | api + web | BE FE | 10 | M | Como cliente, quiero mi historial de pedidos con detalle. | Lista mis pedidos paginados y abre el detalle de cada uno. | specs/034-historial-pedidos | Pendiente |
-| 38 | api + web | BE FE | 11 | M | Como administradora, quiero ver los pedidos y, por cada código de creadora, cuántas ventas tiene y la lista paginada de sus compras. | El panel muestra el total de ventas (pedidos entregados) por código y una lista paginada de las compras con ese código; los pedidos se filtran por estado y la administradora puede marcar uno como entregado. | specs/038-admin-pedidos | Pendiente |
+| 33 | web | FE | 5 | M | Como cliente, quiero ver la confirmación y el estado de mi pedido. | Muestra estado, dirección y guía del pedido de la cliente con sesión. | specs/033-confirmacion-pedido | En progreso |
+| 34 | api + web | BE FE | 10 | M | Como cliente, quiero mi historial de pedidos con detalle. | Lista mis pedidos paginados y abre el detalle de cada uno. | specs/034-historial-pedidos | En progreso |
+| 38 | api + web | BE FE | 11 | M | Como administradora, quiero ver los pedidos y, por cada código de creadora, cuántas ventas tiene y la lista paginada de sus compras. | El panel muestra el total de ventas (pedidos entregados) por código y una lista paginada de las compras con ese código; los pedidos se filtran por estado y la administradora puede marcar uno como entregado. | specs/038-admin-pedidos | En progreso |
 
 ## Sprint 10 · 20–26 nov · 36 h
 

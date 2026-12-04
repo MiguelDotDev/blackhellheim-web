@@ -11,6 +11,10 @@ Entidad `pedido` y página de detalle/estado reutilizable por el historial.
 - **D1 Etiquetas**: `Record<EstadoPedido, string>` con tipo del contrato, de modo que un estado nuevo rompa la verificación de tipos.
 - **D2 Dirección y guía**: solo lectura.
 
+## Contrato usado (T002)
+
+`contratos/openapi.json`, descargado de `/openapi/v1.json` de la API en producción (2026-12-03). Operación `obtenerPedido` (`GET /pedidos/{id}` → `PedidoDto`; 200, 401, 404, 500). HU-34 reutiliza este archivo.
+
 ## Verificación de la constitución
 
 I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.

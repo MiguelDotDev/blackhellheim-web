@@ -21,6 +21,8 @@ I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.
 
 Posibles dependencias de desarrollo/ejecución: `fake-indexeddb` (MIT, desarrollo) o `idb` (ISC); se decide en T005, verificando licencia y árbol antes de instalar.
 
+Decidido (2026-12-02): API nativa de IndexedDB sin `idb`; `fake-indexeddb` 6.2.8 (Apache-2.0, sin dependencias) solo para pruebas.
+
 ## Estructura
 
 ```text
@@ -28,6 +30,16 @@ specs/024-carrito/{spec.md, plan.md, tasks.md, contratos/openapi.json}
 src/entidades/carrito/{index.ts, modelo/, api/}  src/widgets/icono-carrito/  src/paginas/carrito/
 mock/respuestas.ts (+ carrito)
 ```
+
+## Contrato vigente (2026-12-02)
+
+`contratos/openapi.json` es el `/openapi/v1.json` publicado por la API de producción, descargado sin token. Operaciones del carrito: `obtenerCarrito` (`GET /carrito`), `fijarLineaCarrito` (`PUT /carrito/lineas/{disenoSlug}/{varianteId}`, cantidad 0 a 10), `vaciarCarrito` (`DELETE /carrito`, 204) y `fusionarCarrito` (`POST /carrito/fusionar`). También trae `cotizarEnvio`, `crearPedido`, `obtenerPedido` e `iniciarPago` (HU-27 y HU-29). Máximo 20 líneas.
+
+El mock (`mock/compra.ts`) simula esas operaciones; `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor.
+
+## Fusión: límite conocido
+
+`POST /carrito/fusionar` **suma** cantidades (tope 10) y **no es idempotente**. La web vacía el carrito local solo tras recibir una respuesta correcta; si el servidor aplicó la fusión y la respuesta se perdió, el reintento puede duplicar cantidades. No se resuelve en el cliente: requeriría una clave de idempotencia en el API. Web Locks evita que dos pestañas fusionen a la vez.
 
 ## Riesgos
 

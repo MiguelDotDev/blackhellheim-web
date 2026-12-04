@@ -34,6 +34,7 @@
 - **FR-004**: Lista accesible (encabezados, enlaces con nombre, paginación por teclado).
 - **FR-005**: Estado vacío y de error.
 - **FR-006**: Mock con varias páginas de pedidos.
+- **FR-007**: El detalle y el historial MUST ofrecer «Pagar» solo si `GET /pedidos/{id}` devuelve `PendientePago`, reutilizando el botón y las reglas de HU-29 (relectura del total, solo `https:`, un envío, errores con reintento). En el historial el nombre accesible de cada botón identifica el pedido. Vive en esta HU porque son sus pantallas y era su pendiente; el comportamiento del pago sigue definido en HU-29.
 
 ## Criterios de éxito
 
@@ -44,3 +45,18 @@
 
 - El API (HU-34 api) devuelve una lista paginada de los pedidos de la cliente con sesión.
 - La notificación de cambios es de HU-35.
+
+## Alcance implementado y pendientes
+
+Contrato usado: `../033-confirmacion-pedido/contratos/openapi.json` (API en producción, 2026-12-03). Operación `listarPedidos` (`GET /pedidos?pagina&tamano`); la web pide 10 por página.
+
+Implementado: US1, US2.1 y FR-001 a FR-006. US2.2 (filtro por estado) no aplica: el contrato no lo trae.
+
+Pendiente (no implementado):
+
+- **Una consulta por fila pendiente**: el historial pide `GET /pedidos/{id}` por cada fila `PendientePago` (hasta 10). Se evitaría si el listado trajera lo que el pago necesita.
+- **Pagos en dos filas a la vez**: el bloqueo de doble clic es por botón, no por página.
+- **Consulta sin conexión** (HU-39): la lista no se guarda.
+- **Paginación en el contrato**: `pagina` y `tamano` no declaran mínimos ni máximos en el OpenAPI.
+- **Resumen**: el listado no trae nombres de producto ni imagen; cada pedido se identifica por fecha y número.
+- **Posición al volver**: la web no restaura el desplazamiento al regresar del detalle (el enrutador no define `scrollBehavior`).
