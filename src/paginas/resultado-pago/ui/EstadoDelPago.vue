@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import { etiquetaEstado, type EstadoPedido } from '@/entidades/pedido'
 import { useSesion } from '@/entidades/sesion'
 import { formatearPrecio } from '@/entidades/producto'
 import { BotonPagar } from '@/funcionalidades/pagar'
@@ -15,13 +16,13 @@ const sesion = useSesion()
 const id = computed(() => (typeof ruta.query.pedido === 'string' && UUID.test(ruta.query.pedido) ? ruta.query.pedido : undefined))
 const { fase, pedido, error, consultar } = useEstadoPedido(() => id.value, !props.cancelado)
 
-const pagados: Record<string, string> = { Pagado: 'pagado', EnProduccion: 'en producción', Enviado: 'enviado', Entregado: 'entregado' }
-function describir(estado: string) {
+const pagados: Partial<Record<EstadoPedido, string>> = { Pagado: 'pagado', EnProduccion: 'en producción', Enviado: 'enviado', Entregado: 'entregado' }
+function describir(estado: EstadoPedido) {
   if (pagados[estado]) return `Pago confirmado. Tu pedido está ${pagados[estado]}.`
   if (estado === 'PendientePago') return 'Tu pedido está pendiente de pago.'
   if (estado === 'Cancelado') return 'Este pedido está cancelado.'
   if (estado === 'Reembolsado') return 'Este pedido está reembolsado.'
-  return `Estado del pedido: ${estado}.`
+  return `${etiquetaEstado(estado)}.`
 }
 const anuncio = computed(() => {
   if (!id.value || !sesion.activa) return ''
@@ -85,6 +86,14 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       >
         Consultar de nuevo
       </button>
+      <p
+        v-if="pedido"
+        class="mb-4"
+      >
+        <RouterLink :to="{ name: 'pedido', params: { id: pedido.id } }">
+          Ver el detalle del pedido
+        </RouterLink>
+      </p>
       <BotonPagar
         v-if="cancelado && fase === 'listo' && pedido?.estado === 'PendientePago'"
         :pedido="pedido"
@@ -92,7 +101,9 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       />
     </template>
     <p class="mt-6">
-      <RouterLink :to="{ name: 'carrito' }">
+      <RouterLink :to="{ name: 'pedidos' }">
+        Mis pedidos
+      </RouterLink> · <RouterLink :to="{ name: 'carrito' }">
         Ir al carrito
       </RouterLink> · <RouterLink :to="{ name: 'catalogo' }">
         Ver el catálogo

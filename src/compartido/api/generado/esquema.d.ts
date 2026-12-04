@@ -411,7 +411,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["listarPedidos"];
         put?: never;
         post: operations["crearPedido"];
         delete?: never;
@@ -617,8 +617,11 @@ export interface components {
         };
         LineaPedidoDto: {
             disenoSlug: string;
+            disenoNombre: string;
             /** Format: uuid */
             varianteId: string;
+            color: string;
+            talla: string;
             /** Format: int32 */
             cantidad: number;
             /** Format: double */
@@ -644,6 +647,15 @@ export interface components {
         };
         PaginaDisenosDto: {
             elementos: components["schemas"]["DisenoDto"][];
+            /** Format: int32 */
+            pagina: number;
+            /** Format: int32 */
+            tamano: number;
+            /** Format: int32 */
+            total: number;
+        };
+        PaginaPedidosDto: {
+            elementos: components["schemas"]["PedidoResumenDto"][];
             /** Format: int32 */
             pagina: number;
             /** Format: int32 */
@@ -683,7 +695,8 @@ export interface components {
         PedidoDto: {
             /** Format: uuid */
             id: string;
-            estado: string;
+            /** @enum {string} */
+            estado: "PendientePago" | "Pagado" | "EnProduccion" | "Enviado" | "Entregado" | "Cancelado" | "Reembolsado";
             lineas: components["schemas"]["LineaPedidoDto"][];
             /** Format: double */
             subtotalMxn: number;
@@ -695,6 +708,22 @@ export interface components {
             metodoEnvioNombre: string;
             /** Format: date-time */
             creadoUtc: string;
+            /** Format: date-time */
+            pagadoUtc: null | string;
+        };
+        PedidoResumenDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            creadoUtc: string;
+            /** @enum {string} */
+            estado: "PendientePago" | "Pagado" | "EnProduccion" | "Enviado" | "Entregado" | "Cancelado" | "Reembolsado";
+            /** Format: double */
+            totalMxn: number;
+            /** Format: int32 */
+            lineas: number;
+            /** Format: int32 */
+            piezas: number;
         };
         PerfilDto: {
             /** Format: uuid */
@@ -2585,6 +2614,56 @@ export interface operations {
             };
             /** @description Gateway Timeout */
             504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listarPedidos: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaPedidosDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

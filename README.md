@@ -31,7 +31,7 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 
 ## Cliente de API y mock
 
-- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/029-pago-stripe/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
+- `npm run api:generar` regenera `src/compartido/api/generado/esquema.d.ts` desde `specs/033-confirmacion-pedido/contratos/openapi.json` (copia del backend; no se edita aquí). Una prueba falla si los tipos versionados no corresponden al contrato.
 - `npm run mock` levanta el mock en `http://localhost:4010` (otro puerto con `MOCK_PUERTO`). Responde `GET /salud`, `GET /salud/base`, `GET /tiendas/{codigo}` (`MEX` existe), el catálogo (ver abajo) y la autenticación (ver abajo).
 - Para trabajar sin backend usa dos terminales: `npm run mock` y `npm run dev`.
 - Actualizar el contrato: copia el nuevo `openapi.json` del backend, ejecuta `npm run api:generar`, corrige `mock/respuestas.ts` si `npm run type-check` o `tests/api/mock-cobertura.test.ts` fallan, y haz commit de ambos.
@@ -83,6 +83,17 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - `/pago/resultado?pedido=<id>` y `/pago/cancelado?pedido=<id>` toman el estado solo de `GET /pedidos/{id}` (con sesión). En resultado, un pedido `PendientePago` se reconsulta a 1, 2, 4 y 8 s.
 - Las URLs de retorno se configuran en el API (`Stripe__UrlExito`, `Stripe__UrlCancelacion`); falta apuntarlas a esas dos rutas.
 - Mock: la dirección de pago es ficticia (`.invalid`), así que se vuelve escribiendo la ruta. `x-mock-fallo: 400|409|502|503|504` en el pago; `x-mock-estado: Pagado` en `GET /pedidos/{id}` cambia el estado del pedido.
+
+## Detalle del pedido (HU-33)
+
+- Ruta `/pedidos/:id` con sesión; todo sale de `GET /pedidos/{id}`. Un pedido ajeno o inexistente muestra el mismo mensaje.
+- Todavía no hay guía ni seguimiento (el API no los publica).
+- Mock: registrar un correo `historial@…` crea pedidos de ejemplo en todos los estados.
+
+## Historial de pedidos (HU-34)
+
+- Ruta `/pedidos` con sesión; la página va en la dirección (`?pagina=2`) y una fuera de rango lleva a la última. «Mis pedidos» aparece en el encabezado con sesión.
+- Mock: con un correo `historial@…` hay 23 pedidos; con cualquier otro, ninguno hasta crear uno. `x-mock-fallo: 502|503|504` y `x-mock-token: caducado` fuerzan fallos.
 
 ## Carrito (HU-24)
 

@@ -6,15 +6,39 @@ type Esquemas = components['schemas']
 type Linea = Esquemas['LineaFusionSolicitud']
 export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string }
 export type RespuestaCompra =
-  | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['SesionPagoDto']
+  | Esquemas['CarritoDto'] | Esquemas['FusionResultadoDto'] | Esquemas['MetodoEnvioDto'][] | Esquemas['PedidoDto'] | Esquemas['PaginaPedidosDto'] | Esquemas['SesionPagoDto']
 
 const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
+const ESTADOS: Esquemas['PedidoDto']['estado'][] = ['PendientePago', 'Pagado', 'EnProduccion', 'Enviado', 'Entregado', 'Cancelado', 'Reembolsado']
 const carritos = new Map<string, Linea[]>()
 const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
 export function reiniciarCompra() {
   carritos.clear()
   pedidos.clear()
+}
+
+/** Pedidos de ejemplo, uno por estado en cada vuelta; el primero es el más reciente. */
+export function sembrarPedidos(usuario: string, cuantos = 23) {
+  const ids: string[] = []
+  for (let i = cuantos - 1; i >= 0; i--) {
+    const estado = ESTADOS[i % ESTADOS.length]
+    const creado = Date.UTC(2026, 10, 30, 18) - i * 86_400_000
+    const [l] = carritoDto([{ disenoSlug: playera.slug, varianteId: playera.variantes[0].varianteId, cantidad: 1 }]).lineas
+    const id = crypto.randomUUID()
+    ids.unshift(id)
+    pedidos.set(id, {
+      usuario, clave: `semilla-${i}`, huella: '',
+      pedido: {
+        id, estado, creadoUtc: new Date(creado).toISOString(),
+        pagadoUtc: estado === 'PendientePago' || estado === 'Cancelado' ? null : new Date(creado + 600_000).toISOString(),
+        lineas: [{ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number }],
+        subtotalMxn: l.subtotalMxn as number, envioMxn: 258, totalMxn: Number(l.subtotalMxn) + 258, metodoEnvioNombre: 'Envío estándar',
+        domicilio: { destinatario: 'Ana de Prueba', telefono: '5512345678', calle: 'Uno 1, Centro', ciudad: 'Puebla', estado: 'Puebla', codigoPostal: '72000' },
+      },
+    })
+  }
+  return ids
 }
 
 const buscar = (l: Linea) => (l.disenoSlug === playera.slug ? playera.variantes.find((v) => v.varianteId === l.varianteId) : undefined)
@@ -65,7 +89,7 @@ const fallosPago = {
  * Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor
  * (en el pago también 400 y 409). `x-mock-estado` en `GET /pedidos/{id}` cambia el estado del pedido, como haría el webhook.
  */
-export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
+export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {}, consulta = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
   const fallo = Number(cabeceras['x-mock-fallo'])
   const tabla: Partial<Record<number, readonly [string, string]>> = /^\/pedidos\/[^/]+\/pago$/.test(ruta) ? fallosPago : fallos
   if (tabla[fallo]) {
@@ -113,6 +137,19 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     return { estado: 200, cuerpo: metodos }
   }
+  if (ruta === '/pedidos' && metodo === 'GET') {
+    const pagina = Number(consulta.pagina ?? 1)
+    const tamano = Number(consulta.tamano ?? 10)
+    if (!Number.isInteger(pagina) || pagina < 1 || !Number.isInteger(tamano) || tamano < 1 || tamano > 50)
+      return problema(400, 'validacion', { pagina: ['La página empieza en 1 y el tamaño va de 1 a 50.'] }, invalida)
+    // `reverse` antes de ordenar: a igual fecha, el creado después va primero.
+    const mios = [...pedidos.values()].filter((p) => p.usuario === usuario).reverse().map((p) => p.pedido)
+      .sort((a, b) => b.creadoUtc.localeCompare(a.creadoUtc))
+    const elementos = mios.slice((pagina - 1) * tamano, pagina * tamano).map((p) => ({
+      id: p.id, creadoUtc: p.creadoUtc, estado: p.estado, totalMxn: p.totalMxn, lineas: p.lineas.length, piezas: p.lineas.reduce((n, l) => n + Number(l.cantidad), 0),
+    }))
+    return { estado: 200, cuerpo: { elementos, pagina, tamano, total: mios.length } satisfies Esquemas['PaginaPedidosDto'] }
+  }
   if (ruta === '/pedidos' && metodo === 'POST') {
     const clave = cabeceras['idempotency-key'] ?? ''
     if (!clave || clave.length > 64) return problema(400, 'validacion', { 'Idempotency-Key': ['Envía una clave de 1 a 64 caracteres.'] })
@@ -128,7 +165,8 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     const dto = carritoDto(cuerpo.lineas)
     const pedido: Esquemas['PedidoDto'] = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
-      lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, varianteId: l.varianteId, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
+      pagadoUtc: null,
+      lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
       subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
     }
     pedidos.set(pedido.id, { usuario, clave, huella, pedido })
@@ -140,7 +178,7 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     const p = pedidos.get(uno[1])
     const mio = p?.usuario === usuario ? p.pedido : undefined
     if (!uno[2] && metodo === 'GET') {
-      if (mio && cabeceras['x-mock-estado']) mio.estado = cabeceras['x-mock-estado']
+      if (mio && cabeceras['x-mock-estado']) mio.estado = cabeceras['x-mock-estado'] as Esquemas['PedidoDto']['estado']
       return mio ? { estado: 200, cuerpo: { ...mio } } : problema(404, 'pedido_no_encontrado')
     }
     if (uno[2] && metodo === 'POST') {
