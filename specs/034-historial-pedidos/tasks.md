@@ -19,6 +19,10 @@
 
 - [x] T008 [FE] Escribir primero pruebas de «Pagar» en detalle e historial (solo `PendientePago` según `GET /pedidos/{id}`, nombre accesible por fila, doble clic, total cambiado, `https:`, 400/409/502/503/504 y red, paginación y foco) e implementarlo reutilizando `funcionalidades/pagar` (FR-007)
 
+## Pulido tras la verificación manual (2026-12-04)
+
+- [x] T009 [FE] Escribir primero pruebas y mostrar en cada fila un número corto del pedido (primeros 8 caracteres del id) en el enlace, y las piezas, solo con campos del contrato
+
 ## Fase 4: Integración
 
 - [ ] T005 [MANUAL] Probar el historial contra la API real con más de una página

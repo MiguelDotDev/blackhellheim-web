@@ -32,6 +32,13 @@ const sesion = useSesion()
       >
         Mis pedidos
       </RouterLink>
+      <RouterLink
+        v-if="sesion.activa && sesion.rol === 'Administrador'"
+        to="/admin/creadoras"
+        class="inline-flex min-h-11 items-center"
+      >
+        Creadoras
+      </RouterLink>
       <slot />
     </nav>
     <p

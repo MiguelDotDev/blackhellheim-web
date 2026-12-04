@@ -107,6 +107,8 @@ export const useCheckout = defineStore('checkout', () => {
     const firma = JSON.stringify(body)
     const previo = intento.value?.firma === firma ? intento.value : undefined
     const actual: Intento = { clave: previo?.clave ?? crypto.randomUUID(), firma, lineas, pudoCrear: true, carritoVaciado: previo?.carritoVaciado ?? !carrito.servidor?.lineas.length }
+    /** El intento anterior pudo crear el pedido (p. ej. se perdió la respuesta). */
+    const pudoAntes = intento.value?.pudoCrear ?? false
     intento.value = actual
     fallo.value = undefined
     errorCodigo.value = ''
@@ -122,12 +124,10 @@ export const useCheckout = defineStore('checkout', () => {
       void carrito.cargar()
       return
     }
-    if (r.estado === 409) intento.value = undefined
-    else {
-      // Con el carrito ya vacío (un intento anterior pudo crear), las líneas se conservan para corregir y reintentar.
-      const vacio = !carrito.servidor?.lineas.length
-      intento.value = { ...actual, pudoCrear: sinConfirmar(r) || vacio }
-    }
+    // Si este intento o uno anterior pudo crear, el carrito puede estar ya vacío: las líneas se conservan para reintentar.
+    const pudoCrear = sinConfirmar(r) || pudoAntes || !carrito.servidor?.lineas.length
+    // Con un 409 la clave ya no sirve: sin firma, el siguiente intento estrena otra.
+    intento.value = { ...actual, pudoCrear, firma: r.estado === 409 ? '' : firma }
     const [porCodigo] = r.errores?.codigoCreadora ?? []
     if (porCodigo) {
       // Deja de estar aplicado, pero el texto sigue: la persona lo quita o lo corrige.
@@ -136,7 +136,7 @@ export const useCheckout = defineStore('checkout', () => {
     }
     if (!porCodigo || Object.keys(r.errores!).length > 1) fallar(r, describirFalloDePedido)
     // El API pudo vaciar el carrito: se relee para que el contador diga la verdad.
-    if (sinConfirmar(r)) void carrito.cargar()
+    if (pudoCrear) void carrito.cargar()
     // El método dejó de existir: hay que volver a cotizar.
     if (r.errores?.metodoEnvioId) metodos.value = undefined
   }
