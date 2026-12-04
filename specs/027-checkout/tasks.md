@@ -34,6 +34,7 @@
 ## Pulido tras la verificación manual (2026-12-04)
 
 - [x] T014 [FE] Escribir primero la prueba de «Comprar ahora» → checkout y llevar el foco al `h1` al montar la página (antes quedaba en `body`)
+- [x] T015 [FE] Escribir primero pruebas de respuesta perdida seguida de un 4xx (incluido el 409 y sin poder releer el carrito) y conservar las líneas y el motivo, en vez de «Tu carrito está vacío»
 
 ## Fase final: Cierre
 
