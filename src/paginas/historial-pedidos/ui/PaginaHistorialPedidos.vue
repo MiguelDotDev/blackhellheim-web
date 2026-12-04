@@ -2,9 +2,9 @@
 import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { crearClienteApi, type components } from '@/compartido/api'
-import { describirFalloConsulta, etiquetaEstado, formatearFecha, listarPedidos } from '@/entidades/pedido'
-import { formatearPrecio } from '@/entidades/producto'
+import { describirFalloConsulta, formatearFecha, listarPedidos } from '@/entidades/pedido'
 import { useSesion } from '@/entidades/sesion'
+import EstadoDeFila from './EstadoDeFila.vue'
 
 const TAMANO = 10
 const ruta = useRoute()
@@ -125,7 +125,7 @@ const anuncio = computed(() => {
             >
               Pedido del {{ formatearFecha(p.creadoUtc) }}
             </RouterLink>
-            <p>{{ etiquetaEstado(p.estado) }} · {{ formatearPrecio(Number(p.totalMxn)) }}</p>
+            <EstadoDeFila :resumen="p" />
             <p class="break-all text-sm text-texto-secundario">
               Líneas: {{ p.lineas }} · Piezas: {{ p.piezas }} · Número: {{ p.id }}
             </p>

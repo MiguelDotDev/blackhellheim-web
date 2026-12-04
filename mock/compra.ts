@@ -87,7 +87,7 @@ const fallosPago = {
 
 /**
  * Carrito, envío, pedidos y pago (rutas con sesión). `x-mock-fallo: 502|503|504` fuerza un fallo del proveedor
- * (en el pago también 400 y 409). `x-mock-estado` en `GET /pedidos/{id}` cambia el estado del pedido, como haría el webhook.
+ * (en el pago también 400 y 409). `x-mock-estado` en `GET /pedidos/{id}` cambia el estado del pedido, como haría el webhook; `x-mock-total` en el pago cambia su total.
  */
 export function responderCompra(metodo: string, ruta: string, usuario: string, { cuerpo = {}, cabeceras = {}, consulta = {} }: Peticion, problema: typeof crearProblema): Respuesta | undefined {
   const fallo = Number(cabeceras['x-mock-fallo'])
@@ -184,6 +184,8 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (uno[2] && metodo === 'POST') {
       if (!mio) return problema(404, 'pedido_no_encontrado')
       if (mio.estado !== 'PendientePago') return problema(409, 'conflicto', undefined, 'El pedido ya no está pendiente de pago.')
+      // Como el API al crear una sesión nueva: el total guardado puede cambiar.
+      if (cabeceras['x-mock-total']) mio.totalMxn = Number(cabeceras['x-mock-total'])
       // La misma dirección en cada llamada, como el API mientras la sesión siga vigente.
       return { estado: 200, cuerpo: { url: `https://checkout.blackhellheim.invalid/${mio.id}`, expiraUtc: new Date(Date.now() + 3_600_000).toISOString() } satisfies Esquemas['SesionPagoDto'] }
     }

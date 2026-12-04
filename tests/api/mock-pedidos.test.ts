@@ -24,6 +24,13 @@ describe('mock de detalle de pedido', () => {
     expect(vistos[1].pagadoUtc).toEqual(expect.any(String))
     expect(vistos[1].lineas[0]).toMatchObject({ disenoNombre: expect.any(String), color: expect.any(String), talla: expect.any(String) })
   })
+  it('pagar: solo el pendiente; los demás 409; x-mock-total cambia el total guardado', () => {
+    const pagar = (id: string, cabeceras: Record<string, string> = {}) => responder('POST', `/pedidos/${id}/pago`, { cabeceras: { authorization, ...cabeceras } })
+    expect(ids.map((id) => pagar(id).estado)).toEqual([200, 409, 409, 409, 409, 409, 409])
+    pagar(ids[0], { 'x-mock-total': '750' })
+    expect(pedir(`/pedidos/${ids[0]}`).cuerpo).toMatchObject({ totalMxn: 750 })
+    for (const n of [400, 409, 502, 503, 504]) expect(pagar(ids[0], { 'x-mock-fallo': String(n) }).estado).toBe(n)
+  })
   it('ajeno e inexistente: 404', () => {
     expect(pedir('/pedidos/no-existe').estado).toBe(404)
     authorization = registrar('otra@ejemplo.com')
