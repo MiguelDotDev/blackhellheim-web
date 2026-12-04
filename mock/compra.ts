@@ -13,7 +13,7 @@ const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
 const ESTADOS: Esquemas['PedidoDto']['estado'][] = ['PendientePago', 'Pagado', 'EnProduccion', 'Enviado', 'Entregado', 'Cancelado', 'Reembolsado']
 const carritos = new Map<string, Linea[]>()
-const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
+export const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
 export function reiniciarCompra() {
   carritos.clear()
   pedidos.clear()
@@ -31,7 +31,7 @@ export function sembrarPedidos(usuario: string, cuantos = 23) {
     pedidos.set(id, {
       usuario, clave: `semilla-${i}`, huella: '',
       pedido: {
-        id, estado, codigoCreadora: null, creadoUtc: new Date(creado).toISOString(),
+        id, estado, codigoCreadora: i % 3 === 0 ? 'ANA10' : null, creadoUtc: new Date(creado).toISOString(),
         pagadoUtc: estado === 'PendientePago' || estado === 'Cancelado' ? null : new Date(creado + 600_000).toISOString(),
         lineas: [{ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number }],
         subtotalMxn: l.subtotalMxn as number, envioMxn: 258, totalMxn: Number(l.subtotalMxn) + 258, metodoEnvioNombre: 'Envío estándar',

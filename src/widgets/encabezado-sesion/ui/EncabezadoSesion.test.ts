@@ -26,3 +26,12 @@ it.each([['Administrador', 1], ['Cliente', 0]])('el rol %s ve %i enlace a «Crea
   await flushPromises()
   expect(enlaces(w)).toHaveLength(0)
 })
+
+it.each([['Administrador', true], ['Cliente', false]])('el rol %s ve los enlaces de pedidos y ventas: %s', async (r, ve) => {
+  rol = r
+  const w = mount(EncabezadoSesion, { global: { stubs: { RouterLink: RouterLinkStub } } })
+  await useSesion().iniciarSesion({ correo: 'a@b.c', contrasena: 'secreta123' })
+  await flushPromises()
+  const destinos = w.findAllComponents(RouterLinkStub).map((l) => l.props('to'))
+  for (const ruta of ['/admin/pedidos', '/admin/ventas']) expect(destinos.includes(ruta)).toBe(ve)
+})

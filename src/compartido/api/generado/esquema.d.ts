@@ -452,6 +452,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/pedidos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listarPedidosAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pedidos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["obtenerPedidoAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/pedidos/{id}/entregar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["entregarPedido"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/ventas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["obtenerVentas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/codigos-creadora": {
         parameters: {
             query?: never;
@@ -710,6 +774,15 @@ export interface components {
             /** Format: int32 */
             total: number;
         };
+        PaginaPedidosAdminDto: {
+            elementos: components["schemas"]["PedidoAdminResumenDto"][];
+            /** Format: int32 */
+            pagina: number;
+            /** Format: int32 */
+            tamano: number;
+            /** Format: int32 */
+            total: number;
+        };
         PaginaPedidosDto: {
             elementos: components["schemas"]["PedidoResumenDto"][];
             /** Format: int32 */
@@ -747,6 +820,47 @@ export interface components {
             comisionPasarela?: null | number;
             /** Format: double */
             impresionExtraUsd?: null | number;
+        };
+        PedidoAdminDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clienteId: string;
+            /** Format: date-time */
+            creadoUtc: string;
+            /** @enum {string} */
+            estado: "PendientePago" | "Pagado" | "EnProduccion" | "Enviado" | "Entregado" | "Cancelado" | "Reembolsado";
+            /** Format: double */
+            totalMxn: number;
+            /** Format: int32 */
+            piezas: number;
+            codigoCreadora: null | string;
+            lineas: components["schemas"]["LineaPedidoDto"][];
+            /** Format: double */
+            subtotalMxn: number;
+            /** Format: double */
+            envioMxn: number;
+            metodoEnvioNombre: string;
+            domicilio: components["schemas"]["DomicilioSolicitud"];
+            /** Format: date-time */
+            pagadoUtc: null | string;
+            /** Format: date-time */
+            actualizadoUtc: string;
+        };
+        PedidoAdminResumenDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clienteId: string;
+            /** Format: date-time */
+            creadoUtc: string;
+            /** @enum {string} */
+            estado: "PendientePago" | "Pagado" | "EnProduccion" | "Enviado" | "Entregado" | "Cancelado" | "Reembolsado";
+            /** Format: double */
+            totalMxn: number;
+            /** Format: int32 */
+            piezas: number;
+            codigoCreadora: null | string;
         };
         PedidoDto: {
             /** Format: uuid */
@@ -827,6 +941,32 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        ProblemDetailsReintento: {
+            /**
+             * Format: uri
+             * @description URI que identifica el tipo de problema.
+             */
+            type: string;
+            title: string;
+            /** Format: int32 */
+            status: number;
+            detail?: string;
+            /** Format: uri-reference */
+            instance?: string;
+            /** @description Código estable del error. */
+            codigo: string;
+            /** @description Identificador de correlación de la ejecución. */
+            idCorrelacion: string;
+            /** @description Errores por campo; solo en errores de validación. */
+            errores?: {
+                [key: string]: string[];
+            };
+            /**
+             * Format: int32
+             * @description Segundos que hay que esperar antes de reintentar.
+             */
+            retryAfter: number;
+        };
         ProductoPrintfulDto: {
             /** Format: int32 */
             id: number;
@@ -900,6 +1040,26 @@ export interface components {
             costoBaseUsd: number;
             tecnica: string;
             disponiblePais: boolean;
+        };
+        VentasCodigoDto: {
+            codigo: string;
+            nombreCreadora: string;
+            activo: boolean;
+            /** Format: int32 */
+            pedidosEntregados: number;
+            /** Format: double */
+            totalEntregadoMxn: number;
+            /** Format: int32 */
+            compras: number;
+            /** Format: double */
+            totalComprasMxn: number;
+        };
+        VentasDto: {
+            /** Format: int32 */
+            pedidosEntregados: number;
+            /** Format: double */
+            totalEntregadoMxn: number;
+            porCodigo: components["schemas"]["VentasCodigoDto"][];
         };
     };
     responses: never;
@@ -1231,7 +1391,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                    "application/problem+json": components["schemas"]["ProblemDetailsReintento"];
                 };
             };
             /** @description Internal Server Error */
@@ -2931,6 +3091,240 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    listarPedidosAdmin: {
+        parameters: {
+            query?: {
+                pagina?: number;
+                tamano?: number;
+                estado?: "PendientePago" | "Pagado" | "EnProduccion" | "Enviado" | "Entregado" | "Cancelado" | "Reembolsado";
+                codigo?: string;
+                soloCompras?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaPedidosAdminDto"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerPedidoAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoAdminDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    entregarPedido: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PedidoAdminDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    obtenerVentas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VentasDto"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
