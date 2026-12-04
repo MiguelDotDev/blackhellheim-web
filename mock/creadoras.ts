@@ -18,6 +18,8 @@ export function reiniciarCreadoras() {
 }
 reiniciarCreadoras()
 
+export const todosLosCodigos = () => [...codigos.values()]
+
 export const normalizar = (texto: unknown) => {
   const t = typeof texto === 'string' ? texto.trim() : ''
   return /^[A-Za-z0-9]{4,20}$/.test(t) ? t.toUpperCase() : undefined

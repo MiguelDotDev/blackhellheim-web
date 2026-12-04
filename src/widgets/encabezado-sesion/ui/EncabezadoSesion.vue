@@ -17,7 +17,7 @@ const sesion = useSesion()
     </RouterLink>
     <nav
       aria-label="Principal"
-      class="flex gap-4"
+      class="flex flex-wrap gap-x-4"
     >
       <RouterLink
         to="/catalogo"
@@ -38,6 +38,20 @@ const sesion = useSesion()
         class="inline-flex min-h-11 items-center"
       >
         Creadoras
+      </RouterLink>
+      <RouterLink
+        v-if="sesion.activa && sesion.rol === 'Administrador'"
+        to="/admin/pedidos"
+        class="inline-flex min-h-11 items-center"
+      >
+        Administrar pedidos
+      </RouterLink>
+      <RouterLink
+        v-if="sesion.activa && sesion.rol === 'Administrador'"
+        to="/admin/ventas"
+        class="inline-flex min-h-11 items-center"
+      >
+        Ventas
       </RouterLink>
       <slot />
     </nav>

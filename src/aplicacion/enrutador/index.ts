@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory, type RouterHistory } from 'vue-router'
 import { useSesion } from '@/entidades/sesion'
 import { PaginaCreadoras } from '@/paginas/admin-creadoras'
+import { PaginaAdminPedido, PaginaAdminPedidos } from '@/paginas/admin-pedidos'
+import { PaginaVentas } from '@/paginas/admin-ventas'
 import { PaginaDisenos, PaginaEditarDiseno } from '@/paginas/admin-disenos'
 import { PaginaAcceso } from '@/paginas/acceso'
 import { PaginaCarrito } from '@/paginas/carrito'
@@ -43,6 +45,9 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       { path: '/admin/disenos/nuevo', name: 'admin-diseno-nuevo', component: PaginaEditarDiseno, meta: { rol: 'Administrador' } },
       { path: '/admin/disenos/:id', name: 'admin-diseno', component: PaginaEditarDiseno, meta: { rol: 'Administrador' } },
       { path: '/admin/creadoras', name: 'admin-creadoras', component: PaginaCreadoras, meta: { rol: 'Administrador' } },
+      { path: '/admin/pedidos', name: 'admin-pedidos', component: PaginaAdminPedidos, meta: { rol: 'Administrador' } },
+      { path: '/admin/pedidos/:id', name: 'admin-pedido', component: PaginaAdminPedido, meta: { rol: 'Administrador' } },
+      { path: '/admin/ventas', name: 'admin-ventas', component: PaginaVentas, meta: { rol: 'Administrador' } },
       { path: '/sin-permiso', name: 'sin-permiso', component: PaginaSinPermiso },
       { path: '/:rutaNoEncontrada(.*)*', name: 'no-encontrada', component: PaginaNoEncontrada },
     ],
