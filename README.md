@@ -53,6 +53,10 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 - El mock sirve la playera `playera-de-prueba-colorida` con datos copiados de producción (`mock/catalogo.ts`).
 - Limitaciones: la tarjeta usa `imagenUrl` (el API aún no trae portada con mockup); color y talla se filtran escribiendo el nombre; agregar y comprar piden elegir color y talla.
 
+## Instalación y aviso sin conexión (HU-39, etapa 1)
+
+`public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Todavía **no hay service worker**: la app no abre sin conexión. Prueba en el teléfono: instalar desde el menú de Chrome y, con la app abierta, activar el modo avión.
+
 ## Despliegue
 
 Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-azure.md`](docs/despliegue-azure.md).

@@ -37,6 +37,8 @@ server {
     include /etc/nginx/snippets/cabeceras-seguridad.conf;
   }
   location = /manifest.webmanifest {
+    # El mime.types de la imagen no conoce .webmanifest.
+    default_type application/manifest+json;
     add_header Cache-Control "no-cache";
     include /etc/nginx/snippets/cabeceras-seguridad.conf;
   }
