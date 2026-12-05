@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, reactive, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { sinServidor } from '@/compartido/api'
 import { TarjetaPlayera } from '@/entidades/producto'
+import { BotonDeseo } from '@/funcionalidades/lista-deseos'
 import { CAMPOS, filtrosDeConsulta } from '../modelo/filtros'
 import { useCatalogo } from '../modelo/useCatalogo'
 
@@ -77,10 +78,17 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
       <li
         v-for="g in catalogo.guardadas"
         :key="g.id"
+        class="relative"
       >
         <TarjetaPlayera
           :playera="g.dato"
           :guardado-en="g.guardadoEn"
+        />
+        <BotonDeseo
+          :slug="g.dato.slug"
+          :nombre="g.dato.nombre"
+          deshabilitado
+          class="absolute top-4 right-4"
         />
       </li>
     </ul>
@@ -217,8 +225,15 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
         <li
           v-for="p in catalogo.datos.elementos"
           :key="p.slug"
+          class="relative"
         >
           <TarjetaPlayera :playera="p" />
+          <!-- Hermano de la tarjeta, no dentro: la tarjeta entera es un enlace. -->
+          <BotonDeseo
+            :slug="p.slug"
+            :nombre="p.nombre"
+            class="absolute top-4 right-4"
+          />
         </li>
       </ul>
       <nav
