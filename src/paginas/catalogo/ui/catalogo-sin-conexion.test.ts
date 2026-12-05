@@ -95,3 +95,17 @@ describe('catálogo sin conexión', () => {
     expect(w.get('[role="alert"]').text()).toContain('El precio mínimo no puede ser negativo.')
   })
 })
+
+describe('corazones en el catálogo', () => {
+  it('cada tarjeta tiene el suyo fuera del enlace', async () => {
+    const { w } = await montar()
+    expect(w.get('li [data-deseo]').attributes('aria-pressed')).toBe('false')
+    expect(w.find('li a [data-deseo]').exists()).toBe(false)
+    expect(w.get('li [data-deseo]').attributes('disabled')).toBeUndefined()
+  })
+  it('en la vista guardada está deshabilitado', async () => {
+    await visitarYCortar()
+    const { w } = await montar()
+    expect(w.get('li [data-deseo]').attributes('disabled')).toBeDefined()
+  })
+})

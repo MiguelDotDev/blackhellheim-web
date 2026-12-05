@@ -5,6 +5,7 @@ import { crearClienteApi, sinServidor } from '@/compartido/api'
 import { formatearFecha } from '@/compartido/lib'
 import { useCarrito } from '@/entidades/carrito'
 import { guardarFicha, leerFicha, obtenerPlayera, olvidarPlayera, type Playera } from '@/entidades/producto'
+import { BotonDeseo } from '@/funcionalidades/lista-deseos'
 import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
@@ -149,9 +150,16 @@ async function comprar() {
         :titulo="color ? `${playera.nombre}, color ${color}` : playera.nombre"
       />
       <div class="flex flex-col gap-4">
-        <h1 class="text-3xl">
-          {{ playera.nombre }}
-        </h1>
+        <div class="flex items-start justify-between gap-3">
+          <h1 class="text-3xl">
+            {{ playera.nombre }}
+          </h1>
+          <BotonDeseo
+            :slug="playera.slug"
+            :nombre="playera.nombre"
+            :deshabilitado="guardadoEn !== undefined"
+          />
+        </div>
         <div
           v-if="guardadoEn !== undefined"
           role="status"
