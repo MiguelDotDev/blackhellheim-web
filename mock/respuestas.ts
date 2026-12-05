@@ -1,6 +1,7 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { responderAdminPedidos, type RespuestaAdminPedidos } from './admin-pedidos.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
+import { reiniciarDeseos, responderDeseos, type RespuestaDeseos } from './deseos.ts'
 import { reiniciarCompra, responderCompra, sembrarPedidos, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
 import { reiniciarCreadoras, responderAdminCodigos, type RespuestaCreadoras } from './creadoras.ts'
 
@@ -8,7 +9,7 @@ type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | RespuestaDeseos | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
@@ -47,6 +48,7 @@ export function reiniciarMock() {
   refrescos.clear()
   reiniciarCompra()
   reiniciarCreadoras()
+  reiniciarDeseos()
 }
 
 export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 429 | 500 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
@@ -223,6 +225,12 @@ export function responder(metodo: string, ruta: string, peticion: Peticion = {})
     if (!u) return problema(401, 'no_autenticado')
     const compra = responderCompra(metodo, ruta, u.id, peticion, problema)
     if (compra) return compra
+  }
+  if (/^\/deseos(\/|$)/.test(ruta)) {
+    const u = autenticar(peticion.cabeceras)
+    if (!u) return problema(401, 'no_autenticado')
+    const deseos = responderDeseos(metodo, ruta, u.id, peticion, problema)
+    if (deseos) return deseos
   }
   return responderAuth(metodo, ruta, peticion) ?? responderAdmin(metodo, ruta, peticion) ?? problema(404, 'ruta_no_encontrada')
 }
