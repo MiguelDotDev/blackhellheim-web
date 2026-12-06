@@ -34,6 +34,11 @@ async function consultar() {
   else error.value = r.estado === 0 ? 'Tu lista de deseos necesita conexión.' : 'No pudimos cargar tu lista de deseos.'
 }
 
+function reintentar() {
+  titulo.value?.focus() // el botón desaparece al consultar
+  void consultar()
+}
+
 async function quitar(slug: string) {
   const antes = datos.value
   if (!antes) return
@@ -97,7 +102,7 @@ const anuncio = computed(() => {
         type="button"
         data-reintentar
         class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
-        @click="consultar"
+        @click="reintentar"
       >
         Reintentar
       </button>

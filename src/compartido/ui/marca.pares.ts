@@ -9,6 +9,7 @@ export const paresDeContraste: ReadonlyArray<readonly [texto: string, fondo: str
   ['sobre-primario', 'primario', 4.5],
   ['sobre-primario', 'primario-hover', 4.5],
   ['error', 'tarjeta', 4.5],
+  ['error', 'fondo', 4.5],
   ['exito', 'tarjeta', 4.5],
   ['aviso', 'tarjeta', 4.5],
   ['turquesa', 'fondo', 4.5],

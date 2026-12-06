@@ -13,7 +13,7 @@ npm ci               # instala las dependencias
 npm run dev          # servidor de desarrollo
 npm run lint         # ESLint, incluye las reglas de capas
 npm run type-check   # vue-tsc
-npm run test         # Vitest
+npm run test         # Vitest (incluye axe sobre todas las rutas: tests/accesibilidad)
 npm run build        # compilación de producción
 ```
 
@@ -58,6 +58,8 @@ La guía de capas y de reglas de importación está en [`src/LEEME.md`](src/LEEM
 `public/manifest.webmanifest` permite instalar la tienda y un aviso indica cuando no hay red. Un service worker guarda la interfaz y hasta 30 imágenes del catálogo (30 días): tras una visita, la app **abre sin red**. Nada de `/api` pasa por él. La app guarda en IndexedDB (`bhh-sin-conexion`) las playeras vistas (100 en la lista, 30 fichas): sin respuesta del servidor o con 5xx se muestran con su fecha y aviso de que precio y disponibilidad pueden haber cambiado; desde una ficha guardada no se puede agregar ni comprar. Se conservan al cerrar sesión (son públicas). Todavía no hay pedidos guardados. Prueba en el teléfono: abrir la tienda dos veces, ver el catálogo y una ficha, activar el modo avión y volver a abrirlos. El service worker solo se registra en compilaciones (`npm run build`), no en `npm run dev`. Actualización y reversión: [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
 
 ## Despliegue
+
+Accesibilidad y rendimiento: medición, recorrido por teclado y lo pendiente en [`docs/calidad/accesibilidad.md`](docs/calidad/accesibilidad.md).
 
 Imagen Docker (nginx) y despliegue a Azure desde `main`: ver [`docs/despliegue-azure.md`](docs/despliegue-azure.md).
 

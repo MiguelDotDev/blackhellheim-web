@@ -160,7 +160,10 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           class="flex flex-wrap items-center justify-between gap-3 rounded border border-borde bg-tarjeta p-4"
         >
           <div>
-            <RouterLink :to="`/catalogo/${f.linea.disenoSlug}`">
+            <RouterLink
+              :to="`/catalogo/${f.linea.disenoSlug}`"
+              class="inline-flex min-h-11 items-center"
+            >
               {{ f.nombre }}
             </RouterLink>
             <p>{{ f.variante }}</p>
