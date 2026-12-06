@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { sinServidor } from '@/compartido/api'
+import { BannerMarca } from '@/compartido/ui'
 import { TarjetaPlayera } from '@/entidades/producto'
 import { BotonDeseo } from '@/funcionalidades/lista-deseos'
 import { CAMPOS, filtrosDeConsulta } from '../modelo/filtros'
@@ -46,13 +47,22 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
 
 <template>
   <main class="mx-auto max-w-5xl px-4 py-8 text-texto sm:px-6">
-    <h1
-      ref="titulo"
-      tabindex="-1"
-      class="mb-6 text-3xl"
+    <BannerMarca
+      variante="cabecera"
+      tono="violeta"
+      class="mb-6"
     >
-      Catálogo
-    </h1>
+      <h1
+        ref="titulo"
+        tabindex="-1"
+        class="text-3xl"
+      >
+        Catálogo
+      </h1>
+      <p class="mt-1 text-sm text-texto-secundario">
+        Diseños oscuros, uno por uno.
+      </p>
+    </BannerMarca>
     <p
       v-if="ruta.query.aviso === 'carrito-vacio'"
       data-aviso
@@ -105,10 +115,10 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
       v-if="!catalogo.guardadas"
       role="search"
       aria-label="Filtros del catálogo"
-      class="mb-6 grid gap-3 sm:grid-cols-3"
+      class="mb-6 grid grid-cols-2 gap-3 rounded border border-borde bg-tarjeta p-3 sm:grid-cols-3"
       @submit.prevent="aplicar"
     >
-      <label class="flex flex-col gap-1 text-sm">Buscar
+      <label class="col-span-2 flex flex-col gap-1 text-sm sm:col-span-1">Buscar
         <input
           v-model="formulario.texto"
           name="texto"
@@ -150,7 +160,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
           :class="campo"
         >
       </label>
-      <label class="flex flex-col gap-1 text-sm">Ordenar por
+      <label class="col-span-2 flex flex-col gap-1 text-sm sm:col-span-1">Ordenar por
         <select
           v-model="formulario.orden"
           name="orden"
@@ -163,7 +173,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
           <option value="nombre">Nombre</option>
         </select>
       </label>
-      <div class="flex flex-wrap items-center gap-4 sm:col-span-3">
+      <div class="col-span-2 flex flex-wrap items-center gap-4 sm:col-span-3">
         <button
           type="submit"
           class="min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
@@ -257,6 +267,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
           v-if="pagina > 1"
           :to="enPagina(pagina - 1)"
           rel="prev"
+          class="inline-flex min-h-11 items-center"
         >
           Anterior
         </RouterLink>
@@ -265,6 +276,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
           v-if="pagina < totalPaginas"
           :to="enPagina(pagina + 1)"
           rel="next"
+          class="inline-flex min-h-11 items-center"
         >
           Siguiente
         </RouterLink>

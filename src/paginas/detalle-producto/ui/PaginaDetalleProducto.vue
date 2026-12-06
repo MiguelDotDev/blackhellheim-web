@@ -69,8 +69,8 @@ const motivo = computed(() => {
   if (guardadoEn.value !== undefined) return 'Sin datos actuales no se puede agregar al carrito ni comprar: necesitas conexión.'
   return playera.value && motivoSinCompra(playera.value, color.value, talla.value)
 })
-const apagado = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
-const encendido = 'min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
+const apagado = 'min-h-11 flex-1 sm:flex-none cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
+const encendido = 'min-h-11 flex-1 sm:flex-none rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
 
 const carrito = useCarrito()
 const agregando = ref(false)

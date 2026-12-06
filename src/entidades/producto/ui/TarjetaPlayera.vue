@@ -11,7 +11,7 @@ defineProps<{ playera: ResumenPlayera; guardadoEn?: number }>()
 <template>
   <RouterLink
     :to="`/catalogo/${encodeURIComponent(playera.slug)}`"
-    class="flex h-full flex-col gap-2 rounded border border-borde bg-tarjeta p-3 text-texto no-underline hover:border-texto-secundario"
+    class="bh-tarjeta flex h-full flex-col gap-2 rounded border border-borde bg-tarjeta p-3 text-texto no-underline"
   >
     <!-- Limitación: la API aún no trae portada con mockup; `imagenUrl` es la primera imagen. -->
     <ImagenProducto
@@ -19,8 +19,11 @@ defineProps<{ playera: ResumenPlayera; guardadoEn?: number }>()
       :alt="playera.nombre"
       diferida
     />
-    <span class="font-semibold">{{ playera.nombre }}</span>
-    <span v-if="playera.precioDesdeMxn !== null">Desde {{ formatearPrecio(playera.precioDesdeMxn) }}</span>
+    <span class="font-titulo text-sm font-semibold uppercase leading-snug tracking-wider">{{ playera.nombre }}</span>
+    <span
+      v-if="playera.precioDesdeMxn !== null"
+      class="text-acento"
+    >Desde {{ formatearPrecio(playera.precioDesdeMxn) }}</span>
     <span v-else>{{ formatearPrecio(null) }}</span>
     <span
       v-if="guardadoEn !== undefined"
