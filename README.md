@@ -114,6 +114,13 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - Sin conexión los corazones y «Quitar» se deshabilitan; la lista no se guarda.
 - Contrato propio en `specs/036-lista-deseos/contratos/openapi.yaml` (lo genera `npm run api:generar`). Mock: `x-mock-fallo: 404|409|500`.
 
+## Reseñas (HU-37)
+
+- En la ficha: resumen, lista paginada y, con sesión, formulario y «Mi reseña» (editar, borrar, aviso si está oculta). Solo compradoras verificadas: el API responde 403 al guardar.
+- Moderación en `/admin/resenas` (rol Administrador): filtro por ocultas, ocultar y mostrar.
+- Sin conexión el formulario y los botones se deshabilitan; las reseñas no se guardan en cachés.
+- Contrato en `specs/037-resenas/contratos/openapi.yaml`. Mock: solo `compradora@…` puede reseñar; `x-mock-fallo: 429` fuerza el límite.
+
 ## Carrito (HU-24)
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.
