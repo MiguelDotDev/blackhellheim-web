@@ -68,3 +68,6 @@
     }
   }
 }
+
+/* Foco programático al cambiar de página: sin recuadro (no es un control). */
+[tabindex="-1"]:focus-visible { outline: none; }

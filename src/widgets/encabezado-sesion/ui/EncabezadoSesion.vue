@@ -80,19 +80,19 @@ const sesion = useSesion()
     </nav>
     <p
       v-if="sesion.activa"
-      class="flex items-center gap-2 text-sm"
+      class="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-2"
     >
       <span class="hidden max-w-48 truncate text-texto-secundario lg:inline">{{ sesion.usuario?.correo }} · {{ sesion.rol }}</span>
       <RouterLink
         to="/cuenta"
-        class="inline-flex min-h-11 items-center gap-1.5 no-underline"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 no-underline"
       >
         <IconoMarca
           nombre="cuenta"
           class="size-5"
-        /><span>Mi cuenta</span>
+        /><span class="sr-only sm:not-sr-only">Mi cuenta</span>
       </RouterLink>
-      <BotonCerrarSesion class="min-h-11 rounded border border-borde px-3 py-1 text-xs text-texto hover:border-texto-secundario" />
+      <BotonCerrarSesion class="min-h-11 whitespace-nowrap rounded border border-borde px-3 py-1 text-xs text-texto hover:border-texto-secundario" />
     </p>
     <RouterLink
       v-else
