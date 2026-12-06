@@ -2,6 +2,7 @@ import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { responderAdminPedidos, type RespuestaAdminPedidos } from './admin-pedidos.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
 import { listarResenas, reiniciarResenas, responderAdminResenas, responderMiResena, type RespuestaResenas } from './resenas.ts'
+import { reiniciarNotificaciones, responderNotificaciones, type RespuestaNotificaciones } from './notificaciones.ts'
 import { reiniciarDeseos, responderDeseos, type RespuestaDeseos } from './deseos.ts'
 import { reiniciarCompra, responderCompra, sembrarPedidos, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
 import { reiniciarCreadoras, responderAdminCodigos, type RespuestaCreadoras } from './creadoras.ts'
@@ -10,7 +11,7 @@ type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | RespuestaDeseos | RespuestaResenas | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | RespuestaDeseos | RespuestaNotificaciones | RespuestaResenas | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
@@ -50,6 +51,7 @@ export function reiniciarMock() {
   reiniciarCompra()
   reiniciarCreadoras()
   reiniciarDeseos()
+  reiniciarNotificaciones()
   reiniciarResenas()
 }
 
@@ -242,6 +244,12 @@ export function responder(metodo: string, ruta: string, peticion: Peticion = {})
     if (!u) return problema(401, 'no_autenticado')
     const deseos = responderDeseos(metodo, ruta, u.id, peticion, problema)
     if (deseos) return deseos
+  }
+  if (/^\/notificaciones(\/|$)/.test(ruta)) {
+    const u = autenticar(peticion.cabeceras)
+    if (!u) return problema(401, 'no_autenticado')
+    const avisos = responderNotificaciones(metodo, ruta, u.id, peticion, problema)
+    if (avisos) return avisos
   }
   return responderAuth(metodo, ruta, peticion) ?? responderAdmin(metodo, ruta, peticion) ?? problema(404, 'ruta_no_encontrada')
 }

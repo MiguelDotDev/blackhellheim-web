@@ -15,6 +15,7 @@ import { PaginaHistorialPedidos } from '@/paginas/historial-pedidos'
 import { PaginaInicio } from '@/paginas/inicio'
 import { PaginaDeseos } from '@/paginas/lista-deseos'
 import { PaginaNoEncontrada } from '@/paginas/no-encontrada'
+import { PaginaNotificaciones } from '@/paginas/notificaciones'
 import { PaginaPedido } from '@/paginas/pedido'
 import { PaginaPagoCancelado, PaginaResultadoPago } from '@/paginas/resultado-pago'
 import { PaginaSinPermiso } from '@/paginas/sin-permiso'
@@ -42,6 +43,7 @@ export function crearEnrutador(historial: RouterHistory = createWebHistory()) {
       { path: '/pedidos', name: 'pedidos', component: PaginaHistorialPedidos, meta: { requiereSesion: true } },
       { path: '/pedidos/:id', name: 'pedido', component: PaginaPedido, meta: { requiereSesion: true } },
       { path: '/deseos', name: 'deseos', component: PaginaDeseos, meta: { requiereSesion: true } },
+      { path: '/notificaciones', name: 'notificaciones', component: PaginaNotificaciones, meta: { requiereSesion: true } },
       { path: '/acceso', name: 'acceso', component: PaginaAcceso },
       { path: '/cuenta', name: 'cuenta', component: PaginaCuenta, meta: { requiereSesion: true } }, // TEMPORAL: se sustituye en la HU-11/HU-18
       { path: '/admin/disenos', name: 'admin-disenos', component: PaginaDisenos, meta: { rol: 'Administrador' } },

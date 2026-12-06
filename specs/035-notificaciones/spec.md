@@ -1,9 +1,11 @@
 # Especificación de la funcionalidad: Bandeja de notificaciones y avisos push (HU-35, parte web)
 
-**Rama de trabajo**: `sprint/10` · **Creada**: 2026-11-11 · **Estado**: Borrador
+**Rama de trabajo**: `sprint/10` · **Creada**: 2026-11-11 · **Estado**: Entrega 1 (solo bandeja) implementada el 2026-12-05; push pendiente
 **Historia**: HU-35 · **Sprint**: 10 · **Repos**: api + web · **Componente**: FE · **Depende de**: HU-14, HU-33, HU-34, HU-39
 **Bloqueado por**: HU-14, HU-33/34, HU-39 (service worker); contrato del API de notificaciones (HU-35 api); claves VAPID
 **Entrada**: «Como cliente, quiero una bandeja de notificaciones y avisos push. Criterio: un cambio de estado crea el aviso en la bandeja y llega como push a Android si hay permiso.» (parte web de una historia api + web; prioridad S, recorte)
+
+> **Entrega 1 (bandeja, sin push)**: campana con contador y `/notificaciones` (lista de 20, marcar una al abrir el pedido, marcar todas, estado vacío, errores, sin conexión). El nombre accesible de la campana es «Notificaciones N sin leer» (empieza con el texto visible, regla `label-content-name-mismatch` de axe). Usa solo `GET /notificaciones`, `POST /notificaciones/{id}/leer` y `POST /notificaciones/leer-todas`. Sondeo suave: al iniciar sesión, al navegar y al volver a enfocar la pestaña, con tope de 30 s; sin intervalos. Fuera de esta entrega: US2 (push), FR-002, FR-003, FR-006, FR-007; el mock de suscripción de FR-008.
 
 ## Escenarios de usuario y pruebas *(obligatorio)*
 
