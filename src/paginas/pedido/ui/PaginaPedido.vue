@@ -54,6 +54,16 @@ watch([id, () => sesion.activa], () => {
 }, { immediate: true })
 onMounted(() => titulo.value?.focus())
 
+/** Solo https y sin credenciales: el backend ya filtra, pero la web no confía en el valor (T-FR-004). */
+function urlSegura(url: string | null | undefined) {
+  try {
+    const u = new URL(url ?? '')
+    return u.protocol === 'https:' && !u.username && !u.password
+  } catch {
+    return false
+  }
+}
+
 const domicilio = computed(() => {
   const d = pedido.value?.domicilio
   if (!d) return []
@@ -199,10 +209,43 @@ const domicilio = computed(() => {
         >{{ linea }}</span>
       </address>
 
-      <h2 class="mb-2 text-xl">
-        Seguimiento
-      </h2>
-      <p>Esta web todavía no ofrece número de guía ni seguimiento del envío.</p>
+      <section
+        v-if="pedido.envios?.length"
+        data-seguimiento
+        aria-labelledby="seguimiento"
+      >
+        <h2
+          id="seguimiento"
+          class="mb-2 text-xl"
+        >
+          Seguimiento del envío
+        </h2>
+        <ul class="mb-6 space-y-3">
+          <li
+            v-for="(e, i) in pedido.envios"
+            :key="i"
+            data-envio
+            class="rounded border border-borde p-3"
+          >
+            <p class="font-semibold">
+              {{ e.transportista || 'Paquetería no indicada' }}
+            </p>
+            <p class="break-all">
+              Guía: {{ e.numero || 'Guía no indicada' }}
+            </p>
+            <p class="text-sm text-texto-secundario">
+              Enviado (hora del centro de México): {{ formatearFecha(e.enviadoUtc) }}
+            </p>
+            <a
+              v-if="urlSegura(e.url)"
+              :href="e.url!"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-2 inline-flex min-h-11 items-center underline"
+            >Rastrear paquete{{ e.transportista ? ` con ${e.transportista}` : '' }}{{ e.numero ? `, guía ${e.numero}` : '' }} (se abre en otra pestaña)</a>
+          </li>
+        </ul>
+      </section>
     </template>
     <p class="mt-6">
       <RouterLink :to="{ name: 'pedidos' }">
