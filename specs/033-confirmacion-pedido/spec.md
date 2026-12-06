@@ -14,14 +14,14 @@
 
 ### Historia de usuario 2 - Seguir el estado y la guía (Prioridad: P1)
 
-1. **Dado** un pedido enviado, **Cuando** abre su estado, **Entonces** ve la guía y el enlace de rastreo que entrega el backend.
+1. **Dado** un pedido con envíos, **Cuando** abre su estado, **Entonces** ve una tarjeta por paquete con paquetería, guía y fecha de envío, y el enlace de rastreo si el backend lo entrega.
 2. **Dado** un cambio de estado, **Cuando** recarga o vuelve a abrir, **Entonces** ve el estado actualizado.
-3. **Dado** un pedido aún sin guía, **Cuando** lo abre, **Entonces** ve «guía pendiente».
+3. **Dado** un pedido sin envíos, **Cuando** lo abre, **Entonces** no aparece la sección de seguimiento (decisión 2026-12-06: no se muestra «guía pendiente»).
 
 ### Casos límite
 
 - Sin sesión: se pide iniciar sesión y se regresa al pedido (HU-14).
-- Enlace de rastreo externo: se abre con `rel="noopener noreferrer"` y solo si es `https:`.
+- Enlace de rastreo externo (solo si `url` es `https:`; si es null se muestra solo la guía): se abre con `target="_blank"` y `rel="noopener noreferrer"` y solo si es `https:`.
 - Estados desconocidos del contrato: se muestran con texto genérico sin romper la página.
 - Sin conexión: la consulta sin conexión llega con HU-39; aquí solo se deja el estado en un store reutilizable.
 - Pedido inexistente (404): página de no encontrado.
@@ -55,7 +55,7 @@ Implementado: US1, US2.2, FR-001, FR-002 (estado y dirección), FR-003, FR-005, 
 
 Pendiente (no implementado):
 
-- **Guía y rastreo** (US2.1, US2.3, FR-004): el contrato no expone guía ni enlace; depende de HU-32. La página dice que todavía no hay seguimiento; no se muestra «guía pendiente».
+- **Guía y rastreo** (US2.1, US2.3, FR-004): hecho en código con el contrato `GET /pedidos/{id}` → `envios[]` (HU-32 API, `contratos/openapi.yaml`, API `sprint/09` cf90d5d). Verificado solo con datos simulados (mock y pruebas): el API aún no está publicado ni hay un pedido real con envíos. T007 y T010 siguen `[MANUAL]`.
 - **Pagar desde el detalle**: resuelto en HU-34 (FR-007).
 - **Pago fallido e instrucciones de pago diferido**: no están en el contrato.
 - **Store y consulta sin conexión** (FR-006, parcial; HU-39): la entidad no guarda el pedido; cada visita consulta la API. HU-39 debe añadir IndexedDB.
