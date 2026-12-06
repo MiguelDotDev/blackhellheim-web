@@ -24,6 +24,14 @@ describe('mock de detalle de pedido', () => {
     expect(vistos[1].pagadoUtc).toEqual(expect.any(String))
     expect(vistos[1].lineas[0]).toMatchObject({ disenoNombre: expect.any(String), color: expect.any(String), talla: expect.any(String) })
   })
+  it('envios: siempre arreglo; el pedido enviado trae dos paquetes (uno sin url ni transportista) y el listado no los incluye', () => {
+    const vistos = ids.map((id) => pedir(`/pedidos/${id}`).cuerpo as { estado: string; envios: Array<Record<string, unknown>> })
+    expect(vistos.every((p) => Array.isArray(p.envios))).toBe(true)
+    expect(vistos.filter((p) => p.envios.length).map((p) => p.estado)).toEqual(['Enviado', 'Entregado'])
+    expect(vistos[3].envios[0]).toEqual({ transportista: 'DHL', numero: expect.any(String), url: expect.stringMatching(/^https:/), enviadoUtc: expect.any(String) })
+    expect(vistos[3].envios[1]).toMatchObject({ transportista: null, url: null })
+    expect(JSON.stringify(pedir('/pedidos').cuerpo)).not.toContain('envios')
+  })
   it('pagar: solo el pendiente; los demás 409; x-mock-total cambia el total guardado', () => {
     const pagar = (id: string, cabeceras: Record<string, string> = {}) => responder('POST', `/pedidos/${id}/pago`, { cabeceras: { authorization, ...cabeceras } })
     expect(ids.map((id) => pagar(id).estado)).toEqual([200, 409, 409, 409, 409, 409, 409])

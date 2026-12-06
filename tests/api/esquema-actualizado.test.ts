@@ -34,3 +34,9 @@ it('los tipos de las notificaciones corresponden a su contrato', () => {
   execFileSync('node_modules/.bin/openapi-typescript', ['specs/035-notificaciones/contratos/openapi.yaml', '-o', salida], { stdio: 'pipe' })
   expect(readFileSync(salida, 'utf8')).toBe(readFileSync('src/compartido/api/generado/notificaciones.d.ts', 'utf8'))
 })
+
+it('los tipos del seguimiento de envíos corresponden a su contrato', () => {
+  const salida = join(mkdtempSync(join(tmpdir(), 'pedidos-')), 'pedidos.d.ts')
+  execFileSync('node_modules/.bin/openapi-typescript', ['specs/033-confirmacion-pedido/contratos/openapi.yaml', '-o', salida], { stdio: 'pipe' })
+  expect(readFileSync(salida, 'utf8')).toBe(readFileSync('src/compartido/api/generado/pedidos.d.ts', 'utf8'))
+})

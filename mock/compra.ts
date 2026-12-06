@@ -3,7 +3,15 @@ import { playera } from './catalogo.ts'
 import { disponible, NO_DISPONIBLE, normalizar, validarCodigo } from './creadoras.ts'
 import type { problema as crearProblema, Peticion, Respuesta } from './respuestas.ts'
 
+import type { components as conEnvios } from '../src/compartido/api/generado/pedidos.d.ts'
+
 type Esquemas = components['schemas']
+type PedidoConEnvios = Esquemas['PedidoDto'] & { envios: conEnvios['schemas']['SeguimientoEnvioDto'][] }
+/** Dos paquetes: uno con enlace https y otro solo con guía (sin paquetería ni enlace), como puede llegar de Printful. */
+const ENVIOS_EJEMPLO = (desde: number) => [
+  { transportista: 'DHL', numero: '1234567890', url: 'https://rastreo.ejemplo.com/1234567890', enviadoUtc: new Date(desde + 172_800_000).toISOString() },
+  { transportista: null, numero: 'GUIA-0002', url: null, enviadoUtc: new Date(desde + 190_800_000).toISOString() },
+]
 type Linea = Esquemas['LineaFusionSolicitud']
 export type CuerpoCompra = { cantidad?: number; lineas?: unknown; domicilio?: unknown; metodoEnvioId?: string; codigo?: string; nombreCreadora?: string; codigoCreadora?: string | null }
 export type RespuestaCompra =
@@ -13,7 +21,7 @@ const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
 const ESTADOS: Esquemas['PedidoDto']['estado'][] = ['PendientePago', 'Pagado', 'EnProduccion', 'Enviado', 'Entregado', 'Cancelado', 'Reembolsado']
 const carritos = new Map<string, Linea[]>()
-export const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
+export const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: PedidoConEnvios }>()
 export function reiniciarCompra() {
   carritos.clear()
   pedidos.clear()
@@ -35,6 +43,7 @@ export function sembrarPedidos(usuario: string, cuantos = 23) {
         pagadoUtc: estado === 'PendientePago' || estado === 'Cancelado' ? null : new Date(creado + 600_000).toISOString(),
         lineas: [{ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number }],
         subtotalMxn: l.subtotalMxn as number, envioMxn: 258, totalMxn: Number(l.subtotalMxn) + 258, metodoEnvioNombre: 'Envío estándar',
+        envios: estado === 'Enviado' || estado === 'Entregado' ? ENVIOS_EJEMPLO(creado) : [],
         domicilio: { destinatario: 'Ana de Prueba', telefono: '5512345678', calle: 'Uno 1, Centro', ciudad: 'Puebla', estado: 'Puebla', codigoPostal: '72000' },
       },
     })
@@ -171,11 +180,11 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (!validas(cuerpo.lineas) || !envio || Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     if (codigo && !disponible(codigo)) return problema(400, 'validacion', { codigoCreadora: [NO_DISPONIBLE] }, invalida)
     const dto = carritoDto(cuerpo.lineas)
-    const pedido: Esquemas['PedidoDto'] = {
+    const pedido: PedidoConEnvios = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
       pagadoUtc: null, codigoCreadora: codigo ?? null,
       lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
-      subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
+      envios: [], subtotalMxn: dto.totalMxn, envioMxn: envio.costoMxn, totalMxn: dto.totalMxn + Number(envio.costoMxn),
     }
     pedidos.set(pedido.id, { usuario, clave, huella, pedido })
     carritos.delete(usuario)

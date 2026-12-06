@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "type-check": "vue-tsc --build",
     "test": "vitest run",
-    "api:generar": "openapi-typescript specs/038-admin-pedidos/contratos/openapi.json -o src/compartido/api/generado/esquema.d.ts && openapi-typescript specs/036-lista-deseos/contratos/openapi.yaml -o src/compartido/api/generado/deseos.d.ts && openapi-typescript specs/037-resenas/contratos/openapi.yaml -o src/compartido/api/generado/resenas.d.ts && openapi-typescript specs/035-notificaciones/contratos/openapi.yaml -o src/compartido/api/generado/notificaciones.d.ts",
+    "api:generar": "openapi-typescript specs/038-admin-pedidos/contratos/openapi.json -o src/compartido/api/generado/esquema.d.ts && openapi-typescript specs/036-lista-deseos/contratos/openapi.yaml -o src/compartido/api/generado/deseos.d.ts && openapi-typescript specs/037-resenas/contratos/openapi.yaml -o src/compartido/api/generado/resenas.d.ts && openapi-typescript specs/033-confirmacion-pedido/contratos/openapi.yaml -o src/compartido/api/generado/pedidos.d.ts && openapi-typescript specs/035-notificaciones/contratos/openapi.yaml -o src/compartido/api/generado/notificaciones.d.ts",
     "mock": "node mock/iniciar.ts"
   },
   "dependencies": {
