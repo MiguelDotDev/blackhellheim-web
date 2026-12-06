@@ -11,6 +11,7 @@ Bandeja de avisos (independiente del push) y suscripción push que se apoya en e
 - **D1 Dos entregas**: primero bandeja y contador, luego push cuando exista el service worker.
 - **D2 Clave VAPID pública**: variable `VITE_VAPID_PUBLICA` en `.env.*` (valor público), documentada en el README.
 - **D3 Sin dependencias nuevas propias**.
+- **D4 (entrega 1)**: contrato `contratos/openapi.yaml` (copia del backend, incluye rutas push que no se usan) → `compartido/api/generado/notificaciones.d.ts`. Operaciones: `listarNotificaciones`, `leerNotificacion`, `leerTodasLasNotificaciones`. El contador vive en `funcionalidades/notificaciones` (una entidad no puede importar `entidades/sesion`); el widget `icono-notificaciones` va en el encabezado y la página en `paginas/notificaciones`.
 
 ## Verificación de la constitución
 
