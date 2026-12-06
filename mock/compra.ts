@@ -3,10 +3,8 @@ import { playera } from './catalogo.ts'
 import { disponible, NO_DISPONIBLE, normalizar, validarCodigo } from './creadoras.ts'
 import type { problema as crearProblema, Peticion, Respuesta } from './respuestas.ts'
 
-import type { components as conEnvios } from '../src/compartido/api/generado/pedidos.d.ts'
 
 type Esquemas = components['schemas']
-type PedidoConEnvios = Esquemas['PedidoDto'] & { envios: conEnvios['schemas']['SeguimientoEnvioDto'][] }
 /** Dos paquetes: uno con enlace https y otro solo con guía (sin paquetería ni enlace), como puede llegar de Printful. */
 const ENVIOS_EJEMPLO = (desde: number) => [
   { transportista: 'DHL', numero: '1234567890', url: 'https://rastreo.ejemplo.com/1234567890', enviadoUtc: new Date(desde + 172_800_000).toISOString() },
@@ -21,7 +19,7 @@ const MAX_LINEAS = 20
 const MAX_CANTIDAD = 10
 const ESTADOS: Esquemas['PedidoDto']['estado'][] = ['PendientePago', 'Pagado', 'EnProduccion', 'Enviado', 'Entregado', 'Cancelado', 'Reembolsado']
 const carritos = new Map<string, Linea[]>()
-export const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: PedidoConEnvios }>()
+export const pedidos = new Map<string, { usuario: string; clave: string; huella: string; pedido: Esquemas['PedidoDto'] }>()
 export function reiniciarCompra() {
   carritos.clear()
   pedidos.clear()
@@ -180,7 +178,7 @@ export function responderCompra(metodo: string, ruta: string, usuario: string, {
     if (!validas(cuerpo.lineas) || !envio || Object.keys(errores).length) return problema(400, 'validacion', errores, invalida)
     if (codigo && !disponible(codigo)) return problema(400, 'validacion', { codigoCreadora: [NO_DISPONIBLE] }, invalida)
     const dto = carritoDto(cuerpo.lineas)
-    const pedido: PedidoConEnvios = {
+    const pedido: Esquemas['PedidoDto'] = {
       id: crypto.randomUUID(), estado: 'PendientePago', domicilio, metodoEnvioNombre: envio.nombre, creadoUtc: new Date().toISOString(),
       pagadoUtc: null, codigoCreadora: codigo ?? null,
       lineas: dto.lineas.map((l) => ({ disenoSlug: l.disenoSlug, disenoNombre: l.disenoNombre, varianteId: l.varianteId, color: l.color, talla: l.talla, cantidad: l.cantidad, precioUnitarioMxn: l.precioUnitarioMxn as number })),
