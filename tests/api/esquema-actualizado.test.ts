@@ -19,6 +19,12 @@ it('los tipos de la lista de deseos corresponden a su contrato', () => {
   expect(readFileSync(salida, 'utf8')).toBe(readFileSync('src/compartido/api/generado/deseos.d.ts', 'utf8'))
 })
 
+it('los tipos de las reseñas corresponden a su contrato', () => {
+  const salida = join(mkdtempSync(join(tmpdir(), 'resenas-')), 'resenas.d.ts')
+  execFileSync('node_modules/.bin/openapi-typescript', ['specs/037-resenas/contratos/openapi.yaml', '-o', salida], { stdio: 'pipe' })
+  expect(readFileSync(salida, 'utf8')).toBe(readFileSync('src/compartido/api/generado/resenas.d.ts', 'utf8'))
+})
+
 it('empieza con la cabecera de archivo generado', () => {
   expect(versionado).toMatch(/^\/\*\*\n \* This file was auto-generated/)
 })

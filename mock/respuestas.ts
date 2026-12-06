@@ -1,6 +1,7 @@
 import type { components } from '../src/compartido/api/generado/esquema.d.ts'
 import { responderAdminPedidos, type RespuestaAdminPedidos } from './admin-pedidos.ts'
 import { listarPlayeras, playera } from './catalogo.ts'
+import { listarResenas, reiniciarResenas, responderAdminResenas, responderMiResena, type RespuestaResenas } from './resenas.ts'
 import { reiniciarDeseos, responderDeseos, type RespuestaDeseos } from './deseos.ts'
 import { reiniciarCompra, responderCompra, sembrarPedidos, type CuerpoCompra, type RespuestaCompra } from './compra.ts'
 import { reiniciarCreadoras, responderAdminCodigos, type RespuestaCreadoras } from './creadoras.ts'
@@ -9,7 +10,7 @@ type Esquemas = components['schemas']
 type Problema = Esquemas['ProblemDetails']
 export interface Respuesta {
   estado: number
-  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | RespuestaDeseos | Problema
+  cuerpo?: Esquemas['EstadoSalud'] | Esquemas['EstadoBaseDatos'] | Esquemas['Tienda'] | Esquemas['SesionDto'] | Esquemas['PerfilDto'] | Esquemas['DisenoDto'] | Esquemas['PaginaDisenosDto'] | Esquemas['ArteDto'] | Esquemas['ProductoPrintfulDto'][] | Esquemas['VariantePrintfulDto'][] | Esquemas['PaginaPlayerasDto'] | Esquemas['PlayeraDetalleDto'] | RespuestaCompra | RespuestaCreadoras | RespuestaAdminPedidos | RespuestaDeseos | RespuestaResenas | Problema
   cabeceras?: Record<string, string>
 }
 /** Entrada opcional de la petición: cuerpo JSON ya leído y cabeceras en minúsculas. */
@@ -49,6 +50,7 @@ export function reiniciarMock() {
   reiniciarCompra()
   reiniciarCreadoras()
   reiniciarDeseos()
+  reiniciarResenas()
 }
 
 export function problema(estado: 400 | 401 | 403 | 404 | 409 | 412 | 413 | 415 | 429 | 500 | 502 | 503 | 504, codigo: string, errores?: Record<string, string[]>, detalle?: string): Respuesta {
@@ -142,11 +144,12 @@ const variantesPrintful: Esquemas['VariantePrintfulDto'][] = colores.flatMap(([c
   ['S', 'M', 'L', 'XL'].map((talla, t) => ({ id: 1000 + c * 10 + t, productoId: 71, color, codigoColor, talla, costoBaseUsd: 9.5, tecnica: 'dtg', disponiblePais: true })))
 
 function responderAdmin(metodo: string, ruta: string, { cuerpo, cabeceras = {}, consulta = {} }: Peticion): Respuesta | undefined {
-  if (!/^\/admin\/(disenos|arte|printful|codigos-creadora|pedidos|ventas)/.test(ruta)) return undefined
+  if (!/^\/admin\/(disenos|arte|printful|codigos-creadora|pedidos|ventas|resenas)/.test(ruta)) return undefined
   const u = autenticar(cabeceras)
   if (!u) return problema(401, 'no_autenticado')
   if (u.rol !== 'Administrador') return problema(403, 'sin_permiso')
   if (/^\/admin\/(pedidos|ventas)/.test(ruta)) return responderAdminPedidos(metodo, ruta, { cabeceras, consulta }, problema)
+  if (ruta.startsWith('/admin/resenas')) return responderAdminResenas(metodo, ruta, { consulta }, problema)
   if (ruta === '/admin/codigos-creadora') return responderAdminCodigos(metodo, { cuerpo, consulta }, problema)
   if (ruta.startsWith('/admin/printful') && metodo === 'GET') {
     if (ruta === '/admin/printful/productos') return { estado: 200, cuerpo: [{ id: 71, nombre: 'Playera unisex', tipo: 'T-SHIRT', tecnicas: ['dtg'] }] }
@@ -225,6 +228,14 @@ export function responder(metodo: string, ruta: string, peticion: Peticion = {})
     if (!u) return problema(401, 'no_autenticado')
     const compra = responderCompra(metodo, ruta, u.id, peticion, problema)
     if (compra) return compra
+  }
+  const resena = /^\/catalogo\/playeras\/([^/]+)\/resenas(\/mia)?$/.exec(ruta)
+  if (resena) {
+    if (!resena[2]) return metodo === 'GET' ? listarResenas(resena[1]!, peticion, problema) : problema(404, 'ruta_no_encontrada')
+    const u = autenticar(peticion.cabeceras)
+    if (!u) return problema(401, 'no_autenticado')
+    const mia = responderMiResena(metodo, resena[1]!, u, peticion, problema)
+    if (mia) return mia
   }
   if (/^\/deseos(\/|$)/.test(ruta)) {
     const u = autenticar(peticion.cabeceras)

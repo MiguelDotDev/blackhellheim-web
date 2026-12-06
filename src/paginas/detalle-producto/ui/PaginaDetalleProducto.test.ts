@@ -16,7 +16,8 @@ async function delMock(peticion: Request) {
 const red = vi.fn(delMock)
 beforeEach(() => {
   red.mockReset().mockImplementation(delMock)
-  vi.stubGlobal('fetch', red)
+  // Las reseñas van aparte: `red` simula solo la ficha.
+  vi.stubGlobal('fetch', (r: Request) => (r.url.includes('/resenas') ? delMock(r) : red(r)))
   vi.stubGlobal('indexedDB', new IDBFactory())
   vi.stubGlobal('BroadcastChannel', undefined)
 })
@@ -29,6 +30,7 @@ async function montar(destino = `/catalogo/${playera.slug}`) {
     routes: [
       { path: '/catalogo', name: 'catalogo', component: vacio },
       { path: '/carrito', name: 'carrito', component: vacio },
+      { path: '/acceso', name: 'acceso', component: vacio },
       { path: '/checkout', name: 'checkout', component: vacio },
       { path: '/catalogo/:slug', name: 'detalle-producto', component: PaginaDetalleProducto },
       { path: '/:rutaNoEncontrada(.*)*', name: 'no-encontrada', component: vacio },
