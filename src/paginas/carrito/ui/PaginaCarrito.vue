@@ -233,14 +233,23 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
             Iniciar sesión
           </RouterLink>
         </p>
-        <button
-          type="button"
-          data-vaciar
-          :class="[boton, 'mt-4']"
-          @click="quitando(carrito.vaciar(), 'Vaciaste el carrito.')"
-        >
-          Vaciar carrito
-        </button>
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <RouterLink
+            to="/checkout"
+            data-finalizar
+            class="inline-flex min-h-11 items-center rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
+          >
+            Finalizar compra
+          </RouterLink>
+          <button
+            type="button"
+            data-vaciar
+            :class="boton"
+            @click="quitando(carrito.vaciar(), 'Vaciaste el carrito.')"
+          >
+            Vaciar carrito
+          </button>
+        </div>
       </template>
     </template>
   </main>

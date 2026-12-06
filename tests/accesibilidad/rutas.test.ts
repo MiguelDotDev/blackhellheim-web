@@ -79,7 +79,7 @@ async function revisar(ruta: string, correo?: string) {
 }
 
 const publicas = ['/', '/catalogo', `/catalogo/${slug}`, '/carrito', '/acceso', '/pago/resultado', '/pago/cancelado', '/sin-permiso', '/no-existe', '/pedidos']
-const privadas = ['/checkout', '/pedidos', '/pedidos/ID', '/deseos', '/cuenta', `/catalogo/${slug}`, '/pago/resultado?pedido=ID', '/pago/cancelado?pedido=ID']
+const privadas = ['/carrito', '/checkout', '/pedidos', '/pedidos/ID', '/deseos', '/cuenta', `/catalogo/${slug}`, '/pago/resultado?pedido=ID', '/pago/cancelado?pedido=ID']
 const admin = ['/admin/disenos', '/admin/disenos/nuevo', '/admin/creadoras', '/admin/pedidos', '/admin/pedidos/ID', '/admin/ventas', '/admin/resenas']
 
 /** Ajustes de ancho y alto que jsdom no puede medir: se vigilan sus clases. */
