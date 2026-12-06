@@ -1,26 +1,39 @@
-/* Marca BlackHellHeim (docs/diseno/marca.md v2). Único archivo con literales de color. Solo modo oscuro. */
-@import "@fontsource/anton/latin-400.css";
+/* Marca BlackHellHeim v3 «Catedral nocturna» (docs/diseno/marca.md). Único archivo con literales de color. Solo modo oscuro. */
+@import "@fontsource-variable/cinzel/wght.css";
+@import "@fontsource/pirata-one/latin-400.css";
 @import "@fontsource-variable/inter/wght.css";
 
 @theme {
-  --color-primario: #E4007C;
-  --color-primario-hover: #C70069;
+  /* Carmesí: botones y estados activos. Nunca como texto pequeño sobre fondo. */
+  --color-primario: #B01030;
+  --color-primario-hover: #8E0C26;
   --color-sobre-primario: #FFFFFF;
-  --color-acento: #F5A623;
-  --color-turquesa: #2EC4B6;
-  --color-fondo: #0B0B0D;
-  --color-tarjeta: #15151A;
-  --color-texto: #EDEDED;
-  --color-texto-secundario: #A1A1AA;
-  --color-borde: #2A2A31;
-  --color-exito: #3FA66B;
-  --color-error: #E5484D;
-  --color-aviso: #E0A93B;
+  /* Plata hueso: enlaces, foco y texto destacado. */
+  --color-acento: #DDD5E3;
+  /* Violeta de vitral: detalles y estados informativos (nombre heredado: «turquesa»). */
+  --color-turquesa: #A98FEA;
+  /* Sangre: solo ornamento y brillo; no es color de texto. */
+  --color-sangre: #E2415C;
+  --color-fondo: #0A080C;
+  --color-fondo-profundo: #050406;
+  --color-tarjeta: #141118;
+  --color-elevada: #1D1823;
+  --color-texto: #ECE7EE;
+  --color-texto-secundario: #A99FB3;
+  --color-borde: #34293B;
+  --color-exito: #52C08A;
+  --color-error: #FF7A88;
+  --color-aviso: #E6B450;
 
-  --font-titulo: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-titulo: "Cinzel Variable", "Trajan Pro", Georgia, "Times New Roman", serif;
+  --font-gotica: "Pirata One", "Cinzel Variable", Georgia, serif;
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 4px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
   --radius-lg: 4px;
+
+  --shadow-brasa: 0 0 0 1px color-mix(in srgb, var(--color-sangre) 25%, transparent), 0 8px 28px -10px color-mix(in srgb, var(--color-primario) 55%, transparent);
+  --shadow-panel: 0 10px 30px -14px color-mix(in srgb, var(--color-fondo-profundo) 90%, transparent);
+  --ease-gotico: cubic-bezier(0.22, 0.8, 0.26, 1);
 }

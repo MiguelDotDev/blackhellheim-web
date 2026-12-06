@@ -1,0 +1,131 @@
+/* Componentes y ornamentos de «Catedral nocturna». Sin imágenes externas: todo es CSS y SVG en línea. */
+@layer components {
+  /* Grano de película sobre toda la página (SVG propio, 1 KB). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #app { position: relative; z-index: 1; }
+
+  /* ---- Botones primarios (los existentes usan bg-primario) ---- */
+  button.bg-primario, a.bg-primario {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-texto) 12%, transparent), transparent 55%);
+    box-shadow: var(--shadow-brasa);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.875rem;
+    text-decoration: none;
+    transition: transform 0.18s var(--ease-gotico), box-shadow 0.18s var(--ease-gotico), background-color 0.18s;
+  }
+  button.bg-primario:hover:not(:disabled), a.bg-primario:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 1px var(--color-sangre), 0 10px 30px -8px color-mix(in srgb, var(--color-sangre) 60%, transparent);
+  }
+  button.bg-primario:active:not(:disabled) { transform: translateY(0); }
+
+  /* Botones secundarios (borde) */
+  button.border-borde, a.border-borde.inline-flex {
+    background-color: color-mix(in srgb, var(--color-texto) 3%, transparent);
+    transition: border-color 0.18s, background-color 0.18s;
+  }
+  button.border-borde:hover:not(:disabled) { background-color: color-mix(in srgb, var(--color-texto) 8%, transparent); border-color: var(--color-acento); }
+
+  /* ---- Paneles ---- */
+  .bg-tarjeta.border-borde, section.border-borde, li.border-borde {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-texto) 4%, transparent), transparent 40%);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* ---- Campos ---- */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    border-color: var(--color-borde);
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    border-color: var(--color-acento);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-turquesa) 35%, transparent);
+    outline-color: var(--color-acento);
+  }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primario); width: 1.25rem; height: 1.25rem; }
+  label { letter-spacing: 0.01em; }
+
+  /* ---- Ornamentos ---- */
+  /* Filete con rombo central. */
+  .bh-filete {
+    display: flex; align-items: center; gap: 0.75rem; color: var(--color-sangre);
+    margin-block: 1.25rem;
+  }
+  .bh-filete::before, .bh-filete::after {
+    content: ""; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-borde) 30%, var(--color-sangre));
+  }
+  .bh-filete::after { transform: scaleX(-1); }
+  .bh-filete > svg { width: 1.1rem; height: 1.1rem; flex: none; }
+
+  /* Esquinas de marco (cuatro ángulos). */
+  .bh-esquinas { position: relative; }
+  .bh-esquinas::before, .bh-esquinas::after {
+    content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none;
+    border: 1px solid var(--color-sangre);
+  }
+  .bh-esquinas::before { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+  .bh-esquinas::after { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+
+  /* Título de sección con filete. */
+  .bh-titulo {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .bh-titulo::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--color-sangre), transparent); }
+
+  /* ---- Banners (hero, promocionales, de categoría, cabeceras) ---- */
+  .bh-banner {
+    position: relative; isolation: isolate; overflow: hidden;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-fondo-profundo);
+    box-shadow: var(--shadow-panel);
+  }
+  .bh-banner > .bh-banner__arte { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .bh-banner__contenido { position: relative; padding: 1.5rem 1.25rem; }
+  @media (min-width: 48rem) { .bh-banner__contenido { padding: 2.5rem 2.5rem; } }
+
+  /* Resplandor que respira (solo con movimiento permitido). */
+  @keyframes bh-brasa { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+  .bh-brasa { animation: bh-brasa 6s ease-in-out infinite; }
+  @keyframes bh-subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .bh-entra { animation: bh-subir 0.5s var(--ease-gotico) both; }
+  main { animation: bh-subir 0.35s var(--ease-gotico) both; }
+
+  /* ---- Navegación ---- */
+  .bh-nav-item {
+    position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; min-height: 3.25rem; min-width: 4.25rem; padding: 0.4rem 0.5rem; flex: 1 0 auto;
+    font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+    color: var(--color-texto-secundario);
+    transition: color 0.18s;
+  }
+  .bh-nav-item svg { width: 1.4rem; height: 1.4rem; }
+  .bh-nav-item:hover, .bh-nav-item[aria-current="page"] { color: var(--color-texto); }
+  .bh-nav-item[aria-current="page"]::before {
+    content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 2px;
+    background: var(--color-sangre); box-shadow: 0 0 12px var(--color-sangre);
+  }
+  .bh-nav-item .bh-insignia {
+    position: absolute; top: 2px; right: calc(50% - 1.6rem);
+    min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px;
+    display: grid; place-items: center; font-size: 0.7rem; font-weight: 700; letter-spacing: 0;
+    background: var(--color-primario); color: var(--color-sobre-primario);
+  }
+  @media (min-width: 48rem) {
+    .bh-nav-item { flex-direction: row; gap: 0.4rem; min-height: 2.75rem; min-width: 0; padding-inline: 0.75rem; flex: 0 0 auto; font-size: 0.78rem; }
+    .bh-nav-item svg { width: 1.1rem; height: 1.1rem; }
+    .bh-nav-item[aria-current="page"]::before { top: auto; bottom: 0; left: 0.75rem; right: 0.75rem; }
+    .bh-nav-item .bh-insignia { position: static; }
+  }
+}
