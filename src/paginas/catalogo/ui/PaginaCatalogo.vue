@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { sinServidor } from '@/compartido/api'
 import { TarjetaPlayera } from '@/entidades/producto'
@@ -20,6 +20,11 @@ watch(() => ruta.query, () => {
 }, { immediate: true })
 
 const reintentar = () => catalogo.cargar(filtros.value)
+const titulo = useTemplateRef('titulo')
+function reintentarAMano() {
+  titulo.value?.focus() // el botón desaparece o se deshabilita al consultar
+  void reintentar()
+}
 function alVolverLaRed() {
   if (catalogo.guardadas || catalogo.fallo) void reintentar()
 }
@@ -41,7 +46,11 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
 
 <template>
   <main class="mx-auto max-w-5xl px-4 py-8 text-texto sm:px-6">
-    <h1 class="mb-6 text-3xl">
+    <h1
+      ref="titulo"
+      tabindex="-1"
+      class="mb-6 text-3xl"
+    >
       Catálogo
     </h1>
     <p
@@ -66,7 +75,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
         type="button"
         :disabled="catalogo.cargando"
         class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
-        @click="reintentar"
+        @click="reintentarAMano"
       >
         Reintentar
       </button>
@@ -161,7 +170,10 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
         >
           Aplicar filtros
         </button>
-        <RouterLink :to="{ name: 'catalogo' }">
+        <RouterLink
+          :to="{ name: 'catalogo' }"
+          class="inline-flex min-h-11 items-center"
+        >
           Quitar filtros
         </RouterLink>
       </div>
@@ -188,7 +200,7 @@ const campo = 'min-h-11 w-full rounded border border-borde bg-fondo px-3 py-2 te
         v-else
         type="button"
         class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
-        @click="reintentar"
+        @click="reintentarAMano"
       >
         Reintentar
       </button>

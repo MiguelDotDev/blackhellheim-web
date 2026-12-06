@@ -20,7 +20,7 @@ const sesion = useSesion()
         class="text-exito"
       >✓</span>Sesión iniciada como {{ sesion.usuario?.correo }}.
     </p>
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
       <FormularioAcceso />
       <FormularioRegistro />
     </div>

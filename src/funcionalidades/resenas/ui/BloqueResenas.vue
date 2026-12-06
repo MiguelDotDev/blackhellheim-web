@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { formatearFecha } from '@/compartido/lib'
 import { useSesion } from '@/entidades/sesion'
@@ -67,13 +67,27 @@ watch(
 )
 void cargar()
 
+const titulo = useTemplateRef('titulo')
+const botonEditar = useTemplateRef('botonEditar')
+async function cancelar() {
+  editando.value = false
+  await nextTick()
+  botonEditar.value?.focus()
+}
+function reintentar(consulta: () => Promise<void>) {
+  titulo.value?.focus()
+  void consulta()
+}
+
 async function trasCambio(mensaje: string) {
+  titulo.value?.focus()
   editando.value = false
   aviso.value = mensaje
   propia.value = undefined
   await Promise.all([cargarPropia(), cargar(1)])
 }
 function rechazarPorCompra() {
+  titulo.value?.focus()
   sinCompra.value = true
   editando.value = false
 }
@@ -99,7 +113,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('offline', perderRed)
   window.removeEventListener('online', volverRed)
 })
-const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:border-texto-secundario disabled:opacity-60'
+const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:border-texto-secundario disabled:opacity-60 aria-disabled:opacity-60'
 </script>
 
 <template>
@@ -109,6 +123,8 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
   >
     <h2
       id="titulo-resenas"
+      ref="titulo"
+      tabindex="-1"
       class="text-2xl"
     >
       Reseñas
@@ -156,6 +172,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
     <p v-if="!sesion.activa">
       <RouterLink
         data-acceso
+        class="inline-flex min-h-11 items-center"
         :to="{ name: 'acceso', query: { destino: ruta.fullPath } }"
       >
         Inicia sesión para escribir una reseña
@@ -173,7 +190,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
           data-reintentar-mia
           :disabled="sinRed"
           :class="boton"
-          @click="cargarPropia"
+          @click="reintentar(cargarPropia)"
         >
           Reintentar
         </button>
@@ -215,6 +232,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         <div class="mt-2 flex gap-3">
           <button
             v-if="!sinCompra"
+            ref="botonEditar"
             type="button"
             data-editar
             :disabled="sinRed || borrando"
@@ -241,7 +259,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         :sin-red="sinRed"
         @guardada="trasCambio('Tu reseña se guardó.')"
         @sin-compra="rechazarPorCompra"
-        @cancelar="editando = false"
+        @cancelar="cancelar"
       />
     </template>
 
@@ -256,7 +274,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         data-reintentar
         :disabled="sinRed"
         :class="boton"
-        @click="cargar()"
+        @click="reintentar(cargar)"
       >
         Reintentar
       </button>
@@ -300,7 +318,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       <button
         type="button"
         data-anterior
-        :disabled="sinRed || pagina === 1"
+        :aria-disabled="sinRed || pagina === 1"
         :class="boton"
         @click="ir(pagina - 1)"
       >
@@ -310,7 +328,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       <button
         type="button"
         data-siguiente
-        :disabled="sinRed || pagina === paginas"
+        :aria-disabled="sinRed || pagina === paginas"
         :class="boton"
         @click="ir(pagina + 1)"
       >

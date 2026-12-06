@@ -43,6 +43,15 @@ describe('página de catálogo', () => {
     expect(w.find('img').attributes('alt')).toBe('Playera de Prueba Colorida')
     expect(w.find('img').attributes('loading')).toBe('lazy')
   })
+  it('reintentar tras un fallo deja el foco en el título', async () => {
+    red.mockImplementation(async () => Response.json({}, { status: 500 }))
+    const { w } = await montar()
+    await flushPromises()
+    document.body.append(w.element)
+    await w.findAll('button').find((b) => b.text() === 'Reintentar')!.trigger('click')
+    expect(document.activeElement?.tagName).toBe('H1')
+    w.element.remove()
+  })
   it('una imagen rota deja un marcador con texto alternativo', async () => {
     const { w } = await montar()
     await flushPromises()
