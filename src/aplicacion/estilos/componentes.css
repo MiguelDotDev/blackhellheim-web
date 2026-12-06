@@ -103,10 +103,21 @@
   main { animation: bh-subir 0.35s var(--ease-gotico) both; }
 
   /* ---- Navegación ---- */
+  /* Barra de navegación: inferior fija en teléfono, en línea desde md. */
+  .bh-barra {
+    position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-fondo-profundo); border-top: 1px solid var(--color-borde);
+    box-shadow: 0 -12px 30px -12px var(--color-fondo-profundo);
+  }
+  .bh-barra::-webkit-scrollbar { display: none; }
+  @media (min-width: 48rem) {
+    .bh-barra { position: static; inset: auto; flex: 1; justify-content: center; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; }
+  }
   .bh-nav-item {
     position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; min-height: 3.25rem; min-width: 4.25rem; padding: 0.4rem 0.5rem; flex: 1 0 auto;
-    font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+    font-size: 0.62rem; letter-spacing: 0.03em; text-transform: uppercase; text-decoration: none;
     color: var(--color-texto-secundario);
     transition: color 0.18s;
   }
@@ -128,4 +139,8 @@
     .bh-nav-item[aria-current="page"]::before { top: auto; bottom: 0; left: 0.75rem; right: 0.75rem; }
     .bh-nav-item .bh-insignia { position: static; }
   }
+}
+
+@layer components {
+  .bh-boton-cta { letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.875rem; }
 }

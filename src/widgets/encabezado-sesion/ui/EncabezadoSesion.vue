@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { LogoMarca } from '@/compartido/ui'
+import { IconoMarca, LogoMarca } from '@/compartido/ui'
 import { BotonCerrarSesion } from '@/funcionalidades/acceso'
 import { useSesion } from '@/entidades/sesion'
 
@@ -8,86 +8,101 @@ const sesion = useSesion()
 </script>
 
 <template>
-  <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-borde bg-tarjeta px-4 py-3 sm:px-6">
+  <header class="sticky top-0 z-30 flex items-center justify-between gap-x-3 border-b border-borde bg-fondo-profundo px-4 py-2 md:px-6">
     <RouterLink
       to="/"
-      class="inline-flex min-h-11 items-center text-texto"
+      aria-label="BlackHellHeim, inicio"
+      class="inline-flex min-h-11 items-center text-texto no-underline"
     >
-      <LogoMarca class="h-6 w-auto" />
+      <LogoMarca class="h-7 w-auto" />
     </RouterLink>
+    <!-- Teléfono: barra inferior fija (pulgar). Escritorio: en línea dentro del encabezado. -->
     <nav
       aria-label="Principal"
-      class="flex flex-wrap gap-x-4"
+      class="bh-barra"
     >
       <RouterLink
         to="/catalogo"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Catálogo
+        <IconoMarca nombre="catalogo" />
+        <span class="bh-etiqueta">Catálogo</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa"
         to="/pedidos"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Mis pedidos
+        <IconoMarca nombre="pedidos" />
+        <span class="bh-etiqueta">Mis pedidos</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa"
         to="/deseos"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Lista de deseos
+        <IconoMarca nombre="deseos" />
+        <span class="bh-etiqueta">Lista de deseos</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa && sesion.rol === 'Administrador'"
         to="/admin/creadoras"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Creadoras
+        <IconoMarca nombre="admin" />
+        <span class="bh-etiqueta">Creadoras</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa && sesion.rol === 'Administrador'"
         to="/admin/pedidos"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Administrar pedidos
+        <IconoMarca nombre="admin" />
+        <span class="bh-etiqueta">Administrar pedidos</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa && sesion.rol === 'Administrador'"
         to="/admin/ventas"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Ventas
+        <IconoMarca nombre="admin" />
+        <span class="bh-etiqueta">Ventas</span>
       </RouterLink>
       <RouterLink
         v-if="sesion.activa && sesion.rol === 'Administrador'"
         to="/admin/resenas"
-        class="inline-flex min-h-11 items-center"
+        class="bh-nav-item"
       >
-        Reseñas
+        <IconoMarca nombre="admin" />
+        <span class="bh-etiqueta">Reseñas</span>
       </RouterLink>
       <slot />
     </nav>
     <p
       v-if="sesion.activa"
-      class="flex flex-wrap items-center gap-3 text-sm"
+      class="flex items-center gap-2 text-sm"
     >
-      <span class="text-texto-secundario">{{ sesion.usuario?.correo }} · {{ sesion.rol }}</span>
+      <span class="hidden max-w-48 truncate text-texto-secundario lg:inline">{{ sesion.usuario?.correo }} · {{ sesion.rol }}</span>
       <RouterLink
         to="/cuenta"
-        class="inline-flex min-h-11 items-center"
+        class="inline-flex min-h-11 items-center gap-1.5 no-underline"
       >
-        Mi cuenta
+        <IconoMarca
+          nombre="cuenta"
+          class="size-5"
+        /><span>Mi cuenta</span>
       </RouterLink>
-      <BotonCerrarSesion class="min-h-11 rounded border border-borde px-3 py-1 text-texto hover:border-texto-secundario" />
+      <BotonCerrarSesion class="min-h-11 rounded border border-borde px-3 py-1 text-xs text-texto hover:border-texto-secundario" />
     </p>
     <RouterLink
       v-else
       to="/acceso"
-      class="inline-flex min-h-11 items-center"
+      class="inline-flex min-h-11 items-center gap-1.5 no-underline"
     >
-      Iniciar sesión
+      <IconoMarca
+        nombre="entrar"
+        class="size-5"
+      />Iniciar sesión
     </RouterLink>
   </header>
 </template>
