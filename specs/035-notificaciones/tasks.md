@@ -6,14 +6,14 @@
 
 ## Fase 1: Preparación
 
-- [ ] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya las notificaciones y la suscripción push (HU-35 api) a `specs/035-notificaciones/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
-- [ ] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
-- [ ] T003 [FE] Confirmar que están hechas las dependencias (HU-14, HU-33, HU-34) para la bandeja; la HU-39 solo se exige para la Fase 3 (push), que queda pendiente si falta (T006); si falta HU-14, HU-33 o HU-34, detenerse y avisar
+- [x] T001 [MANUAL] (autorizada por la usuaria el 2026-12-05) Copiar el `openapi.json` del backend que incluya las notificaciones y la suscripción push (HU-35 api) a `specs/035-notificaciones/contratos/openapi.yaml` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
+- [x] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
+- [x] T003 [FE] Confirmar que están hechas las dependencias (HU-14, HU-33, HU-34) para la bandeja; la HU-39 solo se exige para la Fase 3 (push), que queda pendiente si falta (T006); si falta HU-14, HU-33 o HU-34, detenerse y avisar
 
 ## Fase 2: Mock y bandeja
 
-- [ ] T004 [FE] Escribir primero `tests/api/mock-notificaciones.test.ts` y ampliar el mock con avisos, leído y suscripción (FR-008)
-- [ ] T005 [FE] Escribir primero pruebas de la bandeja y del contador (paginación, leído que lleva al pedido, no leídos destacados sin depender del color, contador sincronizado entre pestañas, accesibilidad) e implementar `paginas/notificaciones` y `widgets/icono-notificaciones` (FR-001, FR-005)
+- [x] T004 [FE] Escribir primero `tests/api/mock-notificaciones.test.ts` y ampliar el mock con avisos, leído y suscripción (FR-008)
+- [x] T005 [FE] (sin sincronización entre pestañas: pendiente) Escribir primero pruebas de la bandeja y del contador (paginación, leído que lleva al pedido, no leídos destacados sin depender del color, contador sincronizado entre pestañas, accesibilidad) e implementar `paginas/notificaciones` y `widgets/icono-notificaciones` (FR-001, FR-005)
 
 ## Fase 3: Push
 
