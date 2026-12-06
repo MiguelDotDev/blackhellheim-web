@@ -55,6 +55,17 @@ describe('página del carrito sin sesión', () => {
     expect(w.text()).toContain('Tu carrito está vacío')
     expect(w.findAllComponents(RouterLinkStub).map((l) => l.props('to'))).toContain('/catalogo')
   })
+  it('vacío: no ofrece finalizar compra', async () => {
+    const w = await montar()
+    expect(w.find('[data-finalizar]').exists()).toBe(false)
+  })
+  it('con artículos: «Finalizar compra» enlaza a /checkout (el guardia pide sesión)', async () => {
+    await useCarrito().agregar(a, 1)
+    const w = await montar()
+    const enlace = w.findComponent<typeof RouterLinkStub>('[data-finalizar]')
+    expect(enlace.text()).toBe('Finalizar compra')
+    expect(enlace.props('to')).toBe('/checkout')
+  })
   it('muestra datos y precio del catálogo marcado por confirmar, sin total', async () => {
     await useCarrito().agregar(a, 2)
     const w = await montar()

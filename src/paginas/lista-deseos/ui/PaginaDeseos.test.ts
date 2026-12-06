@@ -50,6 +50,13 @@ describe('página /deseos', () => {
     expect(api.llamadas).toContain('DELETE /deseos/playera-1')
     expect(document.activeElement?.tagName).toBe('H1')
   })
+  it('reintentar deja el foco en el título', async () => {
+    api.falla.GET = 500
+    const { w } = await montar()
+    delete api.falla.GET
+    await w.get('[data-reintentar]').trigger('click')
+    expect(document.activeElement?.tagName).toBe('H1')
+  })
   it('quitar falla: vuelve a la lista con aviso', async () => {
     api.lista = [deseo(1)]
     const { w } = await montar()

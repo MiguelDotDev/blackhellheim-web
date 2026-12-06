@@ -23,7 +23,7 @@ Sin dependencias nuevas.
 
 ```text
 specs/900-aviso-privacidad-diferido/spec.md  specs/901-cfdi-diferido/spec.md
-docs/legal/{plantilla-aviso-privacidad.md, plantilla-cfdi.md}  tests/documentacion/diferidos.test.ts
+docs/legal/{plantilla-aviso-privacidad.md, plantilla-cfdi.md}  specs/044-specs-diferidos/inventario-navegador.md  tests/documentacion/diferidos.test.ts
 ```
 
 ## Riesgos
