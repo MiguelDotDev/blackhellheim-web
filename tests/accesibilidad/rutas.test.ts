@@ -84,11 +84,15 @@ const admin = ['/admin/disenos', '/admin/disenos/nuevo', '/admin/creadoras', '/a
 
 /** Ajustes de ancho y alto que jsdom no puede medir: se vigilan sus clases. */
 describe('objetivos y anchos', () => {
-  it('acceso en una columna que puede encogerse (320 px)', async () => {
+  it('acceso: un formulario a la vez en una columna que puede encogerse (320 px)', async () => {
     const enrutador = crearEnrutador(createMemoryHistory())
     await enrutador.push('/acceso')
     const w = mount(App, { global: { plugins: [createPinia(), enrutador] } })
-    expect(w.get('main .grid').classes()).toContain('grid-cols-1')
+    expect(w.find('main .max-w-md').exists()).toBe(true)
+    const visibles = () => w.findAll('[role=tabpanel]').filter((p) => (p.element as HTMLElement).style.display !== 'none')
+    expect(visibles().map((p) => p.attributes('id'))).toEqual(['panel-acceso'])
+    await w.get('#pestana-registro').trigger('click')
+    expect(visibles().map((p) => p.attributes('id'))).toEqual(['panel-registro'])
     w.unmount()
   })
   it('formulario de diseño: archivo y casillas', async () => {

@@ -164,3 +164,28 @@
   .bh-banner h1 { padding: 0; margin: 0; }
   .bh-banner h1::after { display: none; }
 }
+
+/* Pestañas de acceso: control segmentado con marca carmesí que se desliza. */
+@layer components {
+  .bh-pestanas {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px;
+    border: 1px solid var(--color-borde); border-radius: var(--radius-lg);
+    background: var(--color-fondo-profundo); box-shadow: var(--shadow-panel);
+  }
+  .bh-pestanas__marca {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    border-radius: var(--radius-md); background: var(--color-primario);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-texto) 14%, transparent), transparent 60%);
+    box-shadow: var(--shadow-brasa);
+    transition: transform 0.35s var(--ease-gotico);
+  }
+  .bh-pestanas[data-modo="registro"] .bh-pestanas__marca { transform: translateX(100%); }
+  .bh-pestana {
+    position: relative; min-height: 2.9rem; padding: 0.5rem 0.75rem; cursor: pointer;
+    font-family: var(--font-titulo); font-weight: 600; font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--color-texto-secundario); transition: color 0.25s;
+  }
+  .bh-pestana[aria-selected="true"] { color: var(--color-sobre-primario); }
+  .bh-pestana:not([aria-selected="true"]):hover { color: var(--color-texto); }
+  .bh-panel-entra { animation: bh-subir 0.4s var(--ease-gotico) both; }
+}
