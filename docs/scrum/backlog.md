@@ -112,7 +112,7 @@ Meta: Notificaciones, push, reseñas y lista de deseos. Rama: `sprint/10`.
 
 | HU | Repos | Comp. | Horas | Prio | Historia | Criterio de aceptación | Spec | Estado |
 |---|---|---|---|---|---|---|---|---|
-| 35 | api + web | BE FE | 16 | S | Como cliente, quiero una bandeja de notificaciones y avisos push. | Un cambio de estado crea el aviso en la bandeja y llega como push a Android si hay permiso. | specs/035-notificaciones | Pendiente |
+| 35 | api + web | BE FE | 16 | S | Como cliente, quiero una bandeja de notificaciones y avisos push. | Un cambio de estado crea el aviso en la bandeja y llega como push a Android si hay permiso. | specs/035-notificaciones | En progreso (bandeja web hecha; falta push) |
 | 36 | api + web | BE FE | 6 | C | Como cliente, quiero una lista de deseos. | Agregar y quitar playeras; solo con sesión. | specs/036-lista-deseos | En progreso |
 | 37 | api + web | BE FE | 14 | S | Como cliente, quiero reseñas con estrellas y comentarios. | Solo compradoras verificadas reseñan; la administradora puede ocultar contenido. | specs/037-resenas | En progreso |
 
@@ -127,7 +127,12 @@ Meta: PWA sin conexión, producción, pruebas de punta a punta y entrega. Rama: 
 | 41 | web | FE | 4 | S | Quiero accesibilidad y rendimiento revisados. | Lighthouse sin fallas críticas de accesibilidad; contrastes validados. | specs/041-accesibilidad-rendimiento | En progreso |
 | 42 | api + web | BE FE | 7 | M | Quiero el flujo completo probado y un pedido real de demo. | Compra de prueba de punta a punta con sesión; la confirmación real en Printful es opcional. | specs/042-flujo-completo | Pendiente |
 | 43 | api | DB | 2 | M | Quiero demostrar aplicar y revertir una migración. | Se aplica y revierte una migración en vivo sin perder datos de prueba. |  | Pendiente |
-| 44 | api + web | DOC | 3 | M | Quiero specs diferidos de aviso de privacidad y CFDI con plantillas. | Existen las carpetas y plantillas marcadas como fuera de alcance. | specs/044-specs-diferidos | Pendiente |
+| 44 | api + web | DOC | 3 | M | Quiero specs diferidos de aviso de privacidad y CFDI con plantillas. | Existen las carpetas y plantillas marcadas como fuera de alcance. | specs/044-specs-diferidos | En progreso |
 | 45 | api + web | DOC | 4 | M | Quiero la documentación final y la evidencia de cada sprint. | README, evidencias SDD, revisiones y retrospectivas en ambos repos. | specs/045-documentacion-final | Pendiente |
 
 Total: 382 h.
+
+## Fuera de alcance (diferidos, no son pendientes)
+
+- `specs/900-aviso-privacidad-diferido`: aviso de privacidad.
+- `specs/901-cfdi-diferido`: facturación CFDI.

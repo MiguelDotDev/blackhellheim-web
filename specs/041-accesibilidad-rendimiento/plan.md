@@ -19,6 +19,8 @@ I, II, III, V, VI, VII, VIII, IX, X y XI cumplen; ver decisiones.
 
 Dependencias nuevas candidatas, solo de desarrollo: Lighthouse (Apache-2.0) y `axe-core` (MPL-2.0); licencia y árbol se verifican en T002 antes de instalar.
 
+**Verificado (T002)**: `axe-core` 4.14.1, MPL-2.0, sin dependencias propias (`npm view axe-core license dependencies`); instalado como dependencia de desarrollo y usado directo desde Vitest (sin `vitest-axe`). Lighthouse 12.8.2 (Apache-2.0) y Playwright (Apache-2.0) se usaron desde una carpeta temporal, sin añadirlos al repositorio.
+
 ## Estructura
 
 ```text

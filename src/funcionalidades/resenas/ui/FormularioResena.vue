@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import { useSesion } from '@/entidades/sesion'
 import { describirFalloResena, guardarMiResena, type MiResena } from '../api/resenas'
 
@@ -17,6 +17,10 @@ const esperando = ref(false)
 let reloj: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(reloj))
 const formulario = useTemplateRef('formulario')
+// Con reseña inicial, el formulario solo se monta al pulsar «Editar», que desaparece.
+onMounted(() => {
+  if (props.inicial) formulario.value?.querySelector<HTMLInputElement>('input:checked')?.focus()
+})
 
 async function enfocarFallo() {
   await nextTick()

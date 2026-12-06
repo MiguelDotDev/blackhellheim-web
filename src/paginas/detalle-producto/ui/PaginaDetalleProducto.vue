@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { crearClienteApi, sinServidor } from '@/compartido/api'
 import { formatearFecha } from '@/compartido/lib'
@@ -51,6 +51,12 @@ async function cargar() {
       mostrar(copia.dato)
     }
   } else fallo.value = 'otro'
+}
+const volver = useTemplateRef('volver')
+/** El botón desaparece al consultar: el foco va al enlace que siempre está. */
+function reintentar() {
+  volver.value?.querySelector('a')?.focus()
+  void cargar()
 }
 function alVolverLaRed() {
   if (ruta.name === 'detalle-producto' && (guardadoEn.value !== undefined || fallo.value)) void cargar()
@@ -104,8 +110,14 @@ async function comprar() {
 
 <template>
   <main class="mx-auto max-w-5xl px-4 py-8 text-texto sm:px-6">
-    <p class="mb-4">
-      <RouterLink :to="{ name: 'catalogo' }">
+    <p
+      ref="volver"
+      class="mb-4"
+    >
+      <RouterLink
+        :to="{ name: 'catalogo' }"
+        class="inline-flex min-h-11 items-center"
+      >
         Volver al catálogo
       </RouterLink>
     </p>
@@ -123,7 +135,7 @@ async function comprar() {
       <button
         type="button"
         class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
-        @click="cargar"
+        @click="reintentar"
       >
         Reintentar
       </button>
@@ -172,7 +184,7 @@ async function comprar() {
           <button
             type="button"
             class="mt-2 min-h-11 rounded border border-borde px-3 py-1"
-            @click="cargar"
+            @click="reintentar"
           >
             Reintentar
           </button>

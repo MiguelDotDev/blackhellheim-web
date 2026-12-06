@@ -28,3 +28,9 @@ it('los tipos de las reseñas corresponden a su contrato', () => {
 it('empieza con la cabecera de archivo generado', () => {
   expect(versionado).toMatch(/^\/\*\*\n \* This file was auto-generated/)
 })
+
+it('los tipos de las notificaciones corresponden a su contrato', () => {
+  const salida = join(mkdtempSync(join(tmpdir(), 'notificaciones-')), 'notificaciones.d.ts')
+  execFileSync('node_modules/.bin/openapi-typescript', ['specs/035-notificaciones/contratos/openapi.yaml', '-o', salida], { stdio: 'pipe' })
+  expect(readFileSync(salida, 'utf8')).toBe(readFileSync('src/compartido/api/generado/notificaciones.d.ts', 'utf8'))
+})

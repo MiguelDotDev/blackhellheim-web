@@ -5,6 +5,7 @@ import { AvisoConexion } from '@/widgets/aviso-conexion'
 import { EncabezadoSesion } from '@/widgets/encabezado-sesion'
 import { AvisoVersion } from '@/widgets/aviso-version'
 import { IconoCarrito } from '@/widgets/icono-carrito'
+import { IconoNotificaciones } from '@/widgets/icono-notificaciones'
 import { useFocoDePagina } from './enrutador/foco'
 import { actualizar, hayVersionNueva } from './pwa'
 
@@ -16,6 +17,7 @@ const enCurso = computed(() => /^(checkout|admin-diseno(-nuevo)?)$/.test(String(
 
 <template>
   <EncabezadoSesion>
+    <IconoNotificaciones />
     <IconoCarrito />
   </EncabezadoSesion>
   <AvisoConexion />
