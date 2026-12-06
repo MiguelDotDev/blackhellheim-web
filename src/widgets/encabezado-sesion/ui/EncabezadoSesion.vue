@@ -8,13 +8,13 @@ const sesion = useSesion()
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 flex items-center justify-between gap-x-3 border-b border-borde bg-fondo-profundo px-4 py-2 md:px-6">
+  <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-2 border-b border-borde bg-fondo-profundo px-3 py-2 min-[400px]:px-4 md:px-6">
     <RouterLink
       to="/"
       aria-label="BlackHellHeim, inicio"
       class="inline-flex min-h-11 items-center text-texto no-underline"
     >
-      <LogoMarca class="h-7 w-auto" />
+      <LogoMarca class="h-5 w-auto min-[400px]:h-7" />
     </RouterLink>
     <!-- Teléfono: barra inferior fija (pulgar). Escritorio: en línea dentro del encabezado. -->
     <nav
@@ -92,7 +92,7 @@ const sesion = useSesion()
           class="size-5"
         /><span class="sr-only sm:not-sr-only">Mi cuenta</span>
       </RouterLink>
-      <BotonCerrarSesion class="min-h-11 whitespace-nowrap rounded border border-borde px-3 py-1 text-xs text-texto hover:border-texto-secundario" />
+      <BotonCerrarSesion class="min-h-11 whitespace-nowrap rounded border border-borde px-2 py-1 text-xs text-texto hover:border-texto-secundario" />
     </p>
     <RouterLink
       v-else

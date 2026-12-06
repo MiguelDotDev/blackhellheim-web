@@ -112,7 +112,7 @@
   }
   .bh-barra::-webkit-scrollbar { display: none; }
   @media (min-width: 48rem) {
-    .bh-barra { position: static; inset: auto; flex: 1; justify-content: center; overflow: visible; padding: 0; background: none; border: 0; box-shadow: none; }
+    .bh-barra { position: static; inset: auto; order: 3; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; overflow: visible; padding: 0; background: none; border: 0; border-top: 1px solid var(--color-borde); box-shadow: none; }
   }
   .bh-nav-item {
     position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
@@ -134,7 +134,7 @@
     background: var(--color-primario); color: var(--color-sobre-primario);
   }
   @media (min-width: 48rem) {
-    .bh-nav-item { flex-direction: row; gap: 0.4rem; min-height: 2.75rem; min-width: 0; padding-inline: 0.75rem; flex: 0 0 auto; font-size: 0.78rem; }
+    .bh-nav-item { flex-direction: row; gap: 0.4rem; min-height: 2.75rem; min-width: 0; padding-inline: 0.5rem; flex: 0 0 auto; font-size: 0.72rem; }
     .bh-nav-item svg { width: 1.1rem; height: 1.1rem; }
     .bh-nav-item[aria-current="page"]::before { top: auto; bottom: 0; left: 0.75rem; right: 0.75rem; }
     .bh-nav-item .bh-insignia { position: static; }
