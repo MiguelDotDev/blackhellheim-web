@@ -59,7 +59,10 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       <p class="mb-2">
         Inicia sesión para consultar el estado de tu pedido.
       </p>
-      <RouterLink :to="{ name: 'acceso', query: { destino: ruta.fullPath } }">
+      <RouterLink
+        :to="{ name: 'acceso', query: { destino: ruta.fullPath } }"
+        class="inline-flex min-h-11 items-center"
+      >
         Iniciar sesión
       </RouterLink>
     </template>
@@ -90,7 +93,10 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         v-if="pedido"
         class="mb-4"
       >
-        <RouterLink :to="{ name: 'pedido', params: { id: pedido.id } }">
+        <RouterLink
+          :to="{ name: 'pedido', params: { id: pedido.id } }"
+          class="inline-flex min-h-11 items-center"
+        >
           Ver el detalle del pedido
         </RouterLink>
       </p>
@@ -100,12 +106,23 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         @actualizado="pedido = $event"
       />
     </template>
-    <p class="mt-6">
-      <RouterLink :to="{ name: 'pedidos' }">
+    <p class="mt-6 flex flex-wrap gap-x-4">
+      <RouterLink
+        :to="{ name: 'pedidos' }"
+        class="inline-flex min-h-11 items-center"
+      >
         Mis pedidos
-      </RouterLink> · <RouterLink :to="{ name: 'carrito' }">
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'carrito' }"
+        class="inline-flex min-h-11 items-center"
+      >
         Ir al carrito
-      </RouterLink> · <RouterLink :to="{ name: 'catalogo' }">
+      </RouterLink>
+      <RouterLink
+        :to="{ name: 'catalogo' }"
+        class="inline-flex min-h-11 items-center"
+      >
         Ver el catálogo
       </RouterLink>
     </p>

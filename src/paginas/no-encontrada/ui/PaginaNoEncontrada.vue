@@ -10,6 +10,11 @@ import { RouterLink } from 'vue-router'
     <p class="mb-4">
       La dirección que buscas no existe.
     </p>
-    <RouterLink to="/">Volver al inicio</RouterLink>
+    <RouterLink
+      to="/"
+      class="inline-flex min-h-11 items-center"
+    >
+      Volver al inicio
+    </RouterLink>
   </main>
 </template>

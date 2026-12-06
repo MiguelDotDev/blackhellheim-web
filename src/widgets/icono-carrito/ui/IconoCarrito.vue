@@ -17,7 +17,7 @@ const nombre = computed(() => {
     :aria-label="nombre"
     class="inline-flex min-h-11 items-center gap-2 no-underline"
   >
-    <span class="underline">Carrito</span>
+    <span class="underline">Carrito</span>{{ ' ' }}
     <span
       v-if="carrito.cuantas"
       aria-hidden="true"

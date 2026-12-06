@@ -45,6 +45,13 @@ function filtrar() {
   aviso.value = ''
   void cargar(1)
 }
+function ir(cual: number) {
+  if (!cargando.value && !sinRed.value && cual >= 1 && cual <= paginas.value) void cargar(cual)
+}
+function reintentar() {
+  titulo.value?.focus() // el botón desaparece al consultar
+  void cargar()
+}
 async function moderar(id: string, ocultar: boolean) {
   if (moderando.value || sinRed.value) return
   moderando.value = id
@@ -70,7 +77,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('online', volverRed)
 })
 onMounted(() => cargar())
-const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:border-texto-secundario disabled:opacity-60'
+const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:border-texto-secundario disabled:opacity-60 aria-disabled:opacity-60'
 </script>
 
 <template>
@@ -132,7 +139,7 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         type="button"
         :disabled="sinRed"
         :class="boton"
-        @click="cargar()"
+        @click="reintentar"
       >
         Reintentar
       </button>
@@ -152,7 +159,10 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
         class="rounded border border-borde bg-tarjeta p-3"
       >
         <p class="break-words font-semibold">
-          <RouterLink :to="{ name: 'detalle-producto', params: { slug: r.disenoSlug } }">
+          <RouterLink
+            :to="{ name: 'detalle-producto', params: { slug: r.disenoSlug } }"
+            class="inline-flex min-h-11 items-center"
+          >
             {{ r.disenoNombre }}
           </RouterLink>
         </p>
@@ -185,9 +195,9 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       <button
         type="button"
         data-anterior
-        :disabled="sinRed || cargando || pagina === 1"
+        :aria-disabled="sinRed || cargando || pagina === 1"
         :class="boton"
-        @click="cargar(pagina - 1)"
+        @click="ir(pagina - 1)"
       >
         Anterior
       </button>
@@ -195,9 +205,9 @@ const boton = 'min-h-11 rounded border border-borde px-4 py-2 text-texto hover:b
       <button
         type="button"
         data-siguiente
-        :disabled="sinRed || cargando || pagina === paginas"
+        :aria-disabled="sinRed || cargando || pagina === paginas"
         :class="boton"
-        @click="cargar(pagina + 1)"
+        @click="ir(pagina + 1)"
       >
         Siguiente
       </button>

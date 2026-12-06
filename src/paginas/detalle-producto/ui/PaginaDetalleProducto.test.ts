@@ -53,6 +53,15 @@ describe('detalle de producto', () => {
     expect(principal(w).attributes('src')).toContain('aqua-front.png')
     expect(principal(w).attributes('alt')).toBe('Playera de Prueba Colorida, color Aqua')
   })
+  it('reintentar tras un fallo deja el foco en «Volver al catálogo»', async () => {
+    red.mockImplementation(async () => Response.json({}, { status: 500 }))
+    const { w } = await montar()
+    await vi.waitFor(() => expect(w.find('[role="alert"] button').exists()).toBe(true))
+    document.body.append(w.element.parentElement!)
+    await w.get('[role="alert"] button').trigger('click')
+    expect(document.activeElement?.textContent?.trim()).toBe('Volver al catálogo')
+    document.body.innerHTML = ''
+  })
   it('cambiar color y talla cambia imagen y precio', async () => {
     const { w } = await montar()
     await flushPromises()

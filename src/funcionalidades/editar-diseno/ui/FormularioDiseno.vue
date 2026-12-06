@@ -83,13 +83,14 @@ const boton = 'inline-flex min-h-11 items-center justify-center rounded border b
       />
     </div>
 
-    <fieldset class="flex flex-col gap-2">
+    <fieldset class="flex min-w-0 flex-col gap-2">
       <legend class="text-sm font-medium text-texto-secundario">
         Imágenes de arte (PNG)
       </legend>
       <input
         id="d-imagenes"
         type="file"
+        class="min-h-11 w-full py-2 text-sm"
         name="imagenes"
         accept="image/png"
         multiple
@@ -178,7 +179,7 @@ const boton = 'inline-flex min-h-11 items-center justify-center rounded border b
         <label
           v-for="(c, i) in b.coloresDisponibles"
           :key="c.color"
-          class="flex min-h-11 items-center gap-2"
+          class="flex min-h-11 min-w-11 items-center gap-2"
         >
           <input
             v-model="b.colores"
@@ -200,7 +201,7 @@ const boton = 'inline-flex min-h-11 items-center justify-center rounded border b
         <label
           v-for="t in b.tallasDisponibles"
           :key="t"
-          class="flex min-h-11 items-center gap-2"
+          class="flex min-h-11 min-w-11 items-center gap-2"
         >
           <input
             v-model="b.tallas"

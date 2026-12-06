@@ -210,7 +210,10 @@ const boton = 'min-h-11 rounded border border-borde px-3 py-1'
       </address>
     </template>
     <p>
-      <RouterLink :to="{ name: 'admin-pedidos' }">
+      <RouterLink
+        :to="{ name: 'admin-pedidos' }"
+        class="inline-flex min-h-11 items-center"
+      >
         Volver a los pedidos
       </RouterLink>
     </p>

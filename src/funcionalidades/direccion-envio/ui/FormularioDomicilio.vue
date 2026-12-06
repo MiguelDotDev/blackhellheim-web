@@ -58,6 +58,7 @@ const descripcion = (campo: CampoDomicilio, ayuda?: string) =>
         >
           <a
             :href="`#${id(c.campo)}`"
+            class="inline-flex min-h-11 items-center"
             @click.prevent="enfocar(c.campo)"
           >{{ c.etiqueta }}: {{ errores[c.campo] }}</a>
         </li>
