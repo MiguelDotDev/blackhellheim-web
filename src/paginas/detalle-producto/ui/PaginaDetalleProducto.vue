@@ -6,6 +6,7 @@ import { formatearFecha } from '@/compartido/lib'
 import { useCarrito } from '@/entidades/carrito'
 import { guardarFicha, leerFicha, obtenerPlayera, olvidarPlayera, type Playera } from '@/entidades/producto'
 import { BotonDeseo } from '@/funcionalidades/lista-deseos'
+import { BloqueResenas } from '@/funcionalidades/resenas'
 import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
@@ -240,5 +241,10 @@ async function comprar() {
         </p>
       </div>
     </article>
+    <BloqueResenas
+      v-if="playera"
+      :key="playera.slug"
+      :slug="playera.slug"
+    />
   </main>
 </template>

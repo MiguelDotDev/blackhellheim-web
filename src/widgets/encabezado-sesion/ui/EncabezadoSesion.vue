@@ -60,6 +60,13 @@ const sesion = useSesion()
       >
         Ventas
       </RouterLink>
+      <RouterLink
+        v-if="sesion.activa && sesion.rol === 'Administrador'"
+        to="/admin/resenas"
+        class="inline-flex min-h-11 items-center"
+      >
+        Reseñas
+      </RouterLink>
       <slot />
     </nav>
     <p
