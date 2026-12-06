@@ -8,7 +8,7 @@
 
 - [x] T001 [MANUAL] Copiar el `openapi.json` del backend que incluya la consulta de pedido (HU-33/34 api) a `specs/033-confirmacion-pedido/contratos/openapi.json` (el contrato lo define el repo `blackhellheim-api`; no se inventa aquí)
 - [x] T002 [FE] Apuntar `api:generar` al contrato vigente, regenerar y dejar en verde `tests/api/esquema-actualizado.test.ts`; documentar en `plan.md` los nombres reales de las operaciones
-- [ ] T003 [FE] (HU-14 y HU-29 tienen código integrado, pero HU-29 sigue «En progreso») Confirmar que están hechas las dependencias (HU-14, HU-29); si no, detenerse y avisar
+- [x] T003 [FE] (revisado el 2026-12-05: HU-14 está «Hecha»; HU-29 tiene el código integrado y solo le faltan sus tareas [MANUAL] T008 y T009 de Stripe, así que no bloquea esta HU) Confirmar que están hechas las dependencias (HU-14, HU-29); si no, detenerse y avisar
 
 ## Fase 2: Mock
 
@@ -16,12 +16,14 @@
 
 ## Fase 3: Entidad y página
 
-- [ ] T005 [FE] (etiquetas y entidad hechas; sin store, ver spec) Escribir primero la prueba de etiquetas (todo estado del enum tiene texto; desconocido → genérico) e implementar `entidades/pedido`, con el estado del pedido en un store reutilizable por HU-34 y HU-39 (FR-003, FR-006)
-- [ ] T006 [FE] (hecho salvo guía y enlace de rastreo: no están en el contrato) Escribir primero pruebas de la página (datos, guía pendiente, 404, enlace `https:` con `rel`, estado no solo por color, sin sesión → acceso) e implementar `paginas/pedido` (FR-001, FR-002, FR-004, FR-005, FR-006)
+- [ ] T005 [FE] (etiquetas y entidad hechas; el store reutilizable queda para HU-39 T019/T021, que añade el almacén local; no se hace aquí para no duplicarlo) Escribir primero la prueba de etiquetas (todo estado del enum tiene texto; desconocido → genérico) e implementar `entidades/pedido`, con el estado del pedido en un store reutilizable por HU-34 y HU-39 (FR-003, FR-006)
+- [ ] T006 [FE] (hecho salvo guía y enlace de rastreo: `PedidoDto` solo trae id, estado, lineas, subtotalMxn, envioMxn, totalMxn, domicilio, metodoEnvioNombre, creadoUtc y pagadoUtc; ninguna rama del API (main, s37, s43) expone guía ni rastreo. Bloqueado por HU-32 «Pendiente»; no se inventa el campo) Escribir primero pruebas de la página (datos, guía pendiente, 404, enlace `https:` con `rel`, estado no solo por color, sin sesión → acceso) e implementar `paginas/pedido` (FR-001, FR-002, FR-004, FR-005, FR-006)
 
 ## Fase 4: Integración
 
 - [ ] T007 [MANUAL] Probar con un pedido real pagado y uno con guía de Printful
+
+- [ ] T010 [MANUAL] Cuando HU-32 publique en el API el número y el enlace de guía en `PedidoDto`: copiar el nuevo `openapi.json`, regenerar y retomar T006 (guía, «guía pendiente» y enlace `https:` con `rel="noopener noreferrer"`; US2.1, US2.3, FR-004)
 
 ## Fase final: Cierre
 
