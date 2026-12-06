@@ -43,7 +43,7 @@ async function alEnviar() {
 <template>
   <form
     :id="idBase"
-    class="flex flex-col gap-4 rounded-lg border border-borde bg-tarjeta p-6"
+    class="bh-esquinas flex flex-col gap-4 rounded-lg border border-borde bg-tarjeta p-6"
     novalidate
     @submit.prevent="alEnviar"
   >

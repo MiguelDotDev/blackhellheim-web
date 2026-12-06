@@ -151,3 +151,16 @@
   .bh-tarjeta img { transition: transform 0.4s var(--ease-gotico); }
   .bh-tarjeta:hover img { transform: scale(1.03); }
 }
+
+/* Encabezado ornamental común de página: todo `main > h1` lleva filete de sangre (las pantallas con banner lo anulan). */
+@layer components {
+  main > h1 {
+    position: relative; padding-bottom: 0.9rem; margin-bottom: 1.5rem;
+  }
+  main > h1::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: min(100%, 14rem); height: 2px;
+    background: linear-gradient(90deg, var(--color-sangre), transparent);
+  }
+  .bh-banner h1 { padding: 0; margin: 0; }
+  .bh-banner h1::after { display: none; }
+}
