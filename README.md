@@ -121,6 +121,10 @@ Rutas `/admin/disenos`, `/admin/disenos/nuevo` y `/admin/disenos/:id` (rol Admin
 - Sin conexión el formulario y los botones se deshabilitan; las reseñas no se guardan en cachés.
 - Contrato en `specs/037-resenas/contratos/openapi.yaml`. Mock: solo `compradora@…` puede reseñar; `x-mock-fallo: 429` fuerza el límite.
 
+## Privacidad y CFDI (HU-44, diferidos)
+
+La web **no** tiene aviso de privacidad vigente ni emite facturas. `specs/900-…` y `specs/901-…` están fuera de alcance, con plantillas de ejemplo en `docs/legal/`. Lo que guarda el navegador: `specs/044-specs-diferidos/inventario-navegador.md`.
+
 ## Carrito (HU-24)
 
 - Sin sesión, el carrito vive en IndexedDB (`bhh-carrito`) y solo guarda `disenoSlug`, `varianteId` y cantidad (1 a 10, hasta 20 líneas); además del nombre, color y talla como texto para mostrar (no se envían al API); nunca precios. Si el navegador no deja guardar, vive en memoria.
