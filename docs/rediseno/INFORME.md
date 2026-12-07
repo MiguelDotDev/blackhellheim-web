@@ -139,3 +139,20 @@ Modificadas, sin debilitarlas:
 - La hoja del selector es `position: fixed` y usa el alto de la barra inferior (4.75 rem); si cambia esa barra hay que ajustarla.
 - Los chips de filtros muestran el valor tal como está en la dirección (por ejemplo, «aqua» en minúsculas).
 - No se tocó el service worker; el CSS y JS nuevos entran por el precache habitual (≈ 520 KiB).
+
+---
+
+# Publicación (estado: detenida antes del primer PR)
+
+## Punto de retorno anotado (6 dic 2026, antes de publicar)
+- `main` en `9a74357` («Merge pull request #67 from MiguelDotDev/release»).
+- Azure Container Apps `bhh-web` (grupo `bhh-prod-rg`, modo Single): revisión activa **`bhh-web--0000022`**, 100 % del tráfico, Healthy, imagen `ghcr.io/migueldotdev/blackhellheim-web:9a74357e039bc1cebc72b40307fa6d647962b500`.
+- Reversa de despliegue (solo con OK de Miguel): `az containerapp revision activate -g bhh-prod-rg -n bhh-web --revision bhh-web--0000022` y `az containerapp ingress traffic set -g bhh-prod-rg -n bhh-web --revision-weight bhh-web--0000022=100`; o PR de reversa del merge a `main`.
+
+## Por qué se detuvo
+- `git fetch`/`git push` desde esta sesión fallan con `Permission denied (publickey)`: la clave SSH tiene passphrase y no hay agente cargado. No tengo esa credencial y no la busqué por otros medios.
+- En GitHub (revisado solo lectura en el navegador) la rama `rediseno/gotico` termina en `e37b4cc` («capturas e informe»). **Faltan en el remoto los 4 commits más recientes**: pestañas de acceso (`dc6d489`), buscador global (`4dd3d17`), catálogo renovado (`2927c63`) y hoja del selector, encabezado a 320 px e informe de la fase 2 (`47bbc25`). Publicar ahora enviaría solo la fase 1.
+- No pude traer `origin/developer` ni `origin/main` actuales para el merge: las referencias locales son las del último fetch (main `9a74357`, developer `23cc42a`, release `707f1af`).
+
+## Comprobado localmente (rama en `47bbc25`)
+Árbol limpio; lint, type-check, 793 pruebas (con axe) y build en verde; `docs/rediseno/capturas` pesa 340 KB (< 3 MB, se pueden incluir); sin archivos ni patrones de secretos en el diff contra `origin/main` (revisión por nombre y patrones, sin imprimir valores).
