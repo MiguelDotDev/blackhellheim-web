@@ -148,7 +148,7 @@ describe('axe en /catalogo: filtros, selector de variante y búsqueda', () => {
     const abrir = async () => {
       await clic('[data-agregar-rapido]')
       // Se comprueba aquí, antes de que revisar() desmonte: el selector de verdad está abierto durante axe.
-      expect(document.querySelector('[role="group"][aria-label="Elegir color y talla"]')).not.toBeNull()
+      expect(document.querySelector('[role="dialog"][aria-label="Elegir color y talla"]')).not.toBeNull()
     }
     const r = await revisar('/catalogo', undefined, abrir)
     expect(r).toEqual({ violaciones: [], chicos: [] })

@@ -250,15 +250,18 @@
   button.bh-rapido { letter-spacing: 0.03em; font-size: 0.78rem; line-height: 1.15; }
 }
 
-/* Selector rápido de variante: hoja sobre la barra inferior (teléfono) o panel flotante (escritorio). */
+/* Selector rápido de variante: modal centrado sobre todo el contenido, con fondo que lo aísla de la página. */
 @layer components {
+  .bh-fondo {
+    position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 1rem;
+    overflow: hidden; overscroll-behavior: contain; touch-action: none;
+    background: color-mix(in srgb, var(--color-fondo-profundo) 80%, transparent);
+  }
   .bh-hoja {
-    position: fixed; left: 0; right: 0; z-index: 60; margin-inline: auto;
-    bottom: calc(4.75rem + env(safe-area-inset-bottom)); width: min(100% - 1rem, 28rem); max-height: 72dvh; overflow-y: auto;
+    width: min(100%, 28rem); max-height: calc(100dvh - 2rem); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
     display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem;
     background: var(--color-elevada); border: 1px solid var(--color-sangre); border-radius: var(--radius-lg);
-    box-shadow: 0 -12px 48px color-mix(in srgb, var(--color-fondo-profundo) 90%, transparent), var(--shadow-brasa);
+    box-shadow: 0 12px 48px color-mix(in srgb, var(--color-fondo-profundo) 90%, transparent), var(--shadow-brasa);
     animation: bh-subir 0.3s var(--ease-gotico) both;
   }
-  @media (min-width: 48rem) { .bh-hoja { bottom: 1.5rem; } }
 }
