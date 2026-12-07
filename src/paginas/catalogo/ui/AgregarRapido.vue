@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { crearClienteApi } from '@/compartido/api'
 import { IconoMarca } from '@/compartido/ui'
@@ -25,6 +25,23 @@ const color = ref('')
 const talla = ref('')
 const intento = ref(false)
 const mensaje = ref<{ ok: boolean; texto: string }>()
+const dialogo = useTemplateRef('dialogo')
+
+// Modal: con el panel abierto la página de fondo no se desplaza; se restaura al cerrar o desmontar.
+let desbordeAnterior: string | undefined
+function soltarScroll() {
+  if (desbordeAnterior === undefined) return
+  document.body.style.overflow = desbordeAnterior
+  desbordeAnterior = undefined
+}
+watch(abierto, async (v) => {
+  if (!v) return soltarScroll()
+  desbordeAnterior = document.body.style.overflow
+  document.body.style.overflow = 'hidden'
+  await nextTick()
+  dialogo.value?.focus()
+})
+onBeforeUnmount(soltarScroll)
 
 const motivo = computed(() => (playera.value && intento.value ? motivoSinCompra(playera.value, color.value, talla.value) : undefined))
 const fichaEnlace = computed(() => `/catalogo/${encodeURIComponent(props.resumen.slug)}`)
@@ -86,7 +103,6 @@ async function cerrar() {
   <div
     v-else
     class="flex flex-col gap-2"
-    @keydown.esc="abierto && cerrar()"
   >
     <button
       ref="boton"
@@ -105,47 +121,59 @@ async function cerrar() {
       />
       <span>{{ cargando ? 'Un momento…' : 'Agregar al carrito' }}</span>
     </button>
-    <div
-      v-if="abierto && playera"
-      :id="panelId"
-      role="group"
-      aria-label="Elegir color y talla"
-      class="bh-hoja text-sm"
-    >
-      <p class="font-titulo text-base font-semibold uppercase tracking-wider">
-        {{ resumen.nombre }}
-      </p>
-      <SelectorVariante
-        v-model:color="color"
-        v-model:talla="talla"
-        :playera="playera"
-      />
-      <p
-        v-if="motivo"
-        role="status"
-        class="flex gap-2 text-error"
+    <!-- A `body`: dentro de la tarjeta, `fixed` queda atado a un ancestro con animación y cae al final de la página. -->
+    <Teleport to="body">
+      <div
+        v-if="abierto && playera"
+        class="bh-fondo"
+        @click.self="cerrar"
+        @keydown.esc="cerrar"
       >
-        <span aria-hidden="true">⚠</span>{{ motivo }}
-      </p>
-      <div class="flex gap-2">
-        <button
-          type="button"
-          data-confirmar-agregar
-          :aria-busy="cargando"
-          class="bh-rapido min-h-11 flex-1 rounded bg-primario px-3 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
-          @click="confirmar"
+        <div
+          :id="panelId"
+          ref="dialogo"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Elegir color y talla"
+          tabindex="-1"
+          class="bh-hoja text-sm"
         >
-          Agregar
-        </button>
-        <button
-          type="button"
-          class="min-h-11 rounded border border-borde px-3 py-2"
-          @click="cerrar"
-        >
-          Cancelar
-        </button>
+          <p class="font-titulo text-base font-semibold uppercase tracking-wider">
+            {{ resumen.nombre }}
+          </p>
+          <SelectorVariante
+            v-model:color="color"
+            v-model:talla="talla"
+            :playera="playera"
+          />
+          <p
+            v-if="motivo"
+            role="status"
+            class="flex gap-2 text-error"
+          >
+            <span aria-hidden="true">⚠</span>{{ motivo }}
+          </p>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              data-confirmar-agregar
+              :aria-busy="cargando"
+              class="bh-rapido min-h-11 flex-1 rounded bg-primario px-3 py-2 font-semibold text-sobre-primario hover:bg-primario-hover"
+              @click="confirmar"
+            >
+              Agregar
+            </button>
+            <button
+              type="button"
+              class="min-h-11 rounded border border-borde px-3 py-2"
+              @click="cerrar"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+    </Teleport>
     <p
       data-estado-carrito
       aria-live="polite"
