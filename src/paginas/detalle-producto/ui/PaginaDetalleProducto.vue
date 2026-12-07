@@ -7,7 +7,7 @@ import { useCarrito } from '@/entidades/carrito'
 import { guardarFicha, leerFicha, obtenerPlayera, olvidarPlayera, type Playera } from '@/entidades/producto'
 import { BotonDeseo } from '@/funcionalidades/lista-deseos'
 import { BloqueResenas } from '@/funcionalidades/resenas'
-import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
+import { SelectorVariante, buscarVariante, imagenesDeColor, lineaDeCarrito, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
 const ruta = useRoute()
@@ -69,8 +69,8 @@ const motivo = computed(() => {
   if (guardadoEn.value !== undefined) return 'Sin datos actuales no se puede agregar al carrito ni comprar: necesitas conexión.'
   return playera.value && motivoSinCompra(playera.value, color.value, talla.value)
 })
-const apagado = 'min-h-11 cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
-const encendido = 'min-h-11 rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
+const apagado = 'min-h-11 flex-1 sm:flex-none cursor-not-allowed rounded border border-borde px-4 py-2 font-semibold text-texto-secundario'
+const encendido = 'min-h-11 flex-1 sm:flex-none rounded bg-primario px-4 py-2 font-semibold text-sobre-primario hover:bg-primario-hover'
 
 const carrito = useCarrito()
 const agregando = ref(false)
@@ -97,7 +97,7 @@ async function agregar() {
   agregando.value = true
   resultado.value = undefined
   const elegida = `${p.nombre}, ${variante.color}, talla ${variante.talla}`
-  const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId, nombre: p.nombre, color: variante.color, talla: variante.talla })
+  const r = await carrito.agregar(lineaDeCarrito(p, variante))
   agregando.value = false
   resultado.value = r.ok ? { ok: true, mensaje: `Agregaste ${elegida} al carrito.`, enlace: true } : r
   return r.ok

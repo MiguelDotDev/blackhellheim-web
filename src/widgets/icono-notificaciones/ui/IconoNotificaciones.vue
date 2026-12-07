@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useNotificaciones } from '@/funcionalidades/notificaciones'
 import { useSesion } from '@/entidades/sesion'
+import { IconoMarca } from '@/compartido/ui'
 
 const sesion = useSesion()
 const notificaciones = useNotificaciones()
@@ -28,13 +29,14 @@ onBeforeUnmount(() => document.removeEventListener('visibilitychange', alEnfocar
     v-if="sesion.activa"
     to="/notificaciones"
     :aria-label="nombre"
-    class="inline-flex min-h-11 items-center gap-2 no-underline"
+    class="bh-nav-item min-h-11 no-underline"
   >
-    <span class="underline">Notificaciones</span>{{ ' ' }}
+    <IconoMarca nombre="avisos" />
+    <span class="bh-etiqueta">Notificaciones</span>{{ ' ' }}
     <span
       v-if="notificaciones.noLeidas"
       aria-hidden="true"
-      class="rounded-full bg-primario px-2 text-sm font-semibold text-sobre-primario"
+      class="bh-insignia"
     >{{ notificaciones.noLeidas > 99 ? '99+' : notificaciones.noLeidas }}</span>
   </RouterLink>
 </template>

@@ -1,30 +1,73 @@
 @import "tailwindcss";
 @import "./marca.css";
+@import "./componentes.css";
 
 @layer base {
   html {
     color-scheme: dark;
     font-family: var(--font-sans);
     font-size: 16px;
+    line-height: 1.6;
     color: var(--color-texto);
     background-color: var(--color-fondo);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: 5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    background:
+      radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--color-primario) 30%, transparent), transparent 60%),
+      linear-gradient(180deg, var(--color-fondo), var(--color-fondo-profundo));
+    background-attachment: fixed;
+    /* Hueco para la barra inferior en teléfono (se anula en pantallas anchas). */
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
   }
 
   h1, h2, h3 {
     font-family: var(--font-titulo);
-    font-weight: 400;
-    letter-spacing: 0.02em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    line-height: 1.2;
+    text-wrap: balance;
   }
+
+  h1 { font-size: clamp(1.6rem, 6vw, 2.6rem); }
+  h2 { font-size: clamp(1.15rem, 4vw, 1.6rem); }
 
   a {
     color: var(--color-acento);
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--color-acento) 40%, transparent);
+    text-underline-offset: 4px;
+    transition: color 0.18s var(--ease-gotico), text-decoration-color 0.18s var(--ease-gotico);
   }
+  a:hover { text-decoration-color: currentColor; }
 
   :focus-visible {
     outline: 3px solid var(--color-acento);
     outline-offset: 2px;
   }
+
+  ::selection { background: var(--color-primario); color: var(--color-sobre-primario); }
+
+  input, select, textarea, button { font: inherit; }
+
+  @media (min-width: 48rem) {
+    body { padding-bottom: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
+
+/* Foco programático al cambiar de página: sin recuadro (no es un control). */
+[tabindex="-1"]:focus-visible { outline: none; }

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCarrito } from '@/entidades/carrito'
+import { IconoMarca } from '@/compartido/ui'
 
 const carrito = useCarrito()
 const nombre = computed(() => {
@@ -15,13 +16,14 @@ const nombre = computed(() => {
   <RouterLink
     to="/carrito"
     :aria-label="nombre"
-    class="inline-flex min-h-11 items-center gap-2 no-underline"
+    class="bh-nav-item min-h-11 no-underline"
   >
-    <span class="underline">Carrito</span>{{ ' ' }}
+    <IconoMarca nombre="carrito" />
+    <span class="bh-etiqueta">Carrito</span>{{ ' ' }}
     <span
       v-if="carrito.cuantas"
       aria-hidden="true"
-      class="rounded-full bg-primario px-2 text-sm font-semibold text-sobre-primario"
+      class="bh-insignia"
     >{{ carrito.cuantas }}</span>
   </RouterLink>
 </template>

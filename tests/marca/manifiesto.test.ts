@@ -12,7 +12,7 @@ describe('manifiesto web (HU-39, etapa 1)', () => {
   it('nombre, alcance, presentación y colores de la marca', () => {
     expect(manifiesto()).toMatchObject({
       name: 'BlackHellHeim', short_name: 'BlackHellHeim', id: '/', start_url: '/', scope: '/',
-      lang: 'es-MX', display: 'standalone', background_color: '#0B0B0D', theme_color: '#0B0B0D',
+      lang: 'es-MX', display: 'standalone', background_color: '#0A080C', theme_color: '#0A080C',
     })
   })
   it('declara los tres iconos, con las medidas reales de cada archivo', () => {
@@ -28,6 +28,6 @@ describe('manifiesto web (HU-39, etapa 1)', () => {
   it('index.html lo enlaza y coincide el color de tema', () => {
     const html = readFileSync('index.html', 'utf8')
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />')
-    expect(html).toContain('<meta name="theme-color" content="#0B0B0D" />')
+    expect(html).toContain('<meta name="theme-color" content="#0A080C" />')
   })
 })
