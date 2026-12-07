@@ -85,3 +85,57 @@ npm run dev                                         # terminal 2 (http://localho
 # Capturas ya hechas: docs/rediseno/capturas/
 ```
 Si apruebas: (1) rehacer iconos PNG y favicon; (2) probar actualización del service worker con `npm run build && npm run preview` y una versión previa instalada; (3) abrir PR de `rediseno/gotico` según el flujo de ramas del proyecto (`sprint/NN` → `developer` → `release` → `main`) con tu aprobación; no se publica nada automáticamente.
+
+
+---
+
+# Fase 2: catálogo y búsqueda
+
+## Resumen
+1. `/catalogo` rediseñado: rejilla de 2 columnas en teléfono, 3 en tablet y 4 en escritorio; tarjetas de altura pareja con imagen, nombre, «Desde», colores, corazón y botón.
+2. Cada tarjeta tiene «Agregar al carrito» (nombre accesible «Agregar al carrito: <diseño>», `min-h-11`).
+3. Filtros en panel retraíble, **cerrado al entrar** (botón «Filtros» con `aria-expanded`/`aria-controls` y contador). Los activos se ven siempre como chips quitables más «Quitar filtros». «Ordenar por» quedó fuera del panel y se aplica al elegir.
+4. El campo «Buscar» salió de los filtros. Hay un buscador global en el encabezado (`role="search"`): campo en escritorio, lupa que despliega el campo en teléfono. Siempre lleva a `/catalogo?texto=…`.
+5. En el catálogo, la búsqueda aparece como chip «Búsqueda: …»; sin resultados hay mensaje y acción «Limpiar búsqueda y filtros». Si la primera carga tarda más de 4 s, aparece «Despertando el servidor…» con «Reintentar».
+
+## Decisión: variantes en el botón de la tarjeta
+El listado (`PlayeraResumenDto`) **no trae tallas ni variantes**, solo nombre, imagen, precio «Desde» y colores. Por eso el botón no puede agregar a ciegas. Lo resolví reutilizando lo que ya hace la ficha, sin tocar el contrato ni crear llamadas nuevas:
+- Al pulsar, lee la ficha del diseño con `obtenerPlayera` (la misma consulta que usa la ficha) y la guarda en la tarjeta para los siguientes clics.
+- **Una sola variante disponible →** se agrega directo.
+- **Varias →** se abre un selector con el mismo `SelectorVariante` de la ficha (color y talla), con «Agregar» y «Cancelar». «Agregar» valida con `motivoSinCompra` (la misma regla de disponibilidad de la ficha) y agrega con `carrito.agregar`. Lo abre una hoja sobre la barra inferior en teléfono y un panel flotante en escritorio, porque dentro de una tarjeta de 2 columnas no cabía. Escape cierra y devuelve el foco al botón.
+- **Ninguna disponible →** mensaje «Esta playera no tiene tallas disponibles ahora.».
+- Si la ficha no carga: mensaje y enlace «Elegir en la ficha». Con datos guardados (sin conexión), la tarjeta ofrece solo el enlace «Elegir talla y color», igual que la ficha, que no permite comprar sin datos actuales.
+- Para no duplicar, extraje `lineaDeCarrito(playera, variante)` a `elegir-variante/modelo/eleccion.ts`; la ficha y la tarjeta la usan.
+- Retroalimentación: región `aria-live="polite"` en cada tarjeta («Agregaste <diseño>, <color>, talla <talla> al carrito.») y el contador del encabezado se actualiza por el store, sin recargar.
+- **Costo:** la primera pulsación hace una consulta de la ficha por diseño (una por tarjeta pulsada, con caché local mientras la tarjeta vive). Si el backend añadiera tallas al resumen, bastaría quitar esa consulta.
+
+## Otras decisiones
+- La búsqueda usa el parámetro que el catálogo ya leía: `texto`. Se recorta, se unen espacios, se limita a 100 caracteres y solo viaja como parámetro de dirección. Desde otra ruta lleva a `/catalogo?texto=…`; en `/catalogo` conserva los filtros activos y quita `pagina` y `aviso`. Una búsqueda vacía lleva a `/catalogo` sin término.
+- FSD: el buscador es un widget nuevo (`widgets/buscador`) que `App.vue` inserta en la ranura `buscar` del encabezado; el agregado rápido vive en `paginas/catalogo/ui` porque compone entidades y funcionalidades.
+- El formulario de filtros dejó de ser `role="search"` (ahora solo `aria-label="Filtros del catálogo"`) para no tener dos landmarks de búsqueda.
+- Encabezado a 320 px: con sesión y lupa se compactó (logo más chico, menos relleno) para seguir en una sola fila.
+
+## Pruebas
+Nuevas (escritas primero y vistas en rojo; luego en verde): `src/paginas/catalogo/ui/catalogo-rediseno.test.ts` (filtros cerrados y chips, búsqueda como chip, sin resultados, nombre accesible, agregar con una variante, selector con varias variantes y Escape, fallo de la ficha) y `src/widgets/buscador/ui/BuscadorGlobal.test.ts` (role search, desde otra ruta, en `/catalogo` con filtros, búsqueda vacía, saneado). Además, 4 casos de axe en `tests/accesibilidad/rutas.test.ts`: filtros cerrados, abiertos con chips, selector de variante abierto y búsqueda activa (con y sin resultados, buscador del encabezado abierto).
+Modificadas, sin debilitarlas:
+- `PaginaCatalogo.test.ts`: el caso «aplicar filtros» ya no escribe en un campo «Buscar» (no existe en los filtros); ahora parte de `?texto=zzz` en la dirección y comprueba que «Aplicar» lo conserva.
+- `src/aplicacion/enrutador/checkout.test.ts`: el selector de formularios excluye el `form[role=search]` del encabezado.
+- `tests/accesibilidad/rutas.test.ts`: `revisar()` admite un paso de interacción previo a axe.
+
+## Verificación
+- `npm run lint`, `npm run type-check`, `npm test` (793 pasadas, 1 omitida en la ejecución completa antes de los últimos ajustes de estilo; tras ellos repetí catálogo y accesibilidad: 61 pasadas) y `npm run build` correctos. El resultado final de la rama se confirma al cierre de esta fase (ver el último mensaje de commit).
+- Firefox con el mock: sin desborde horizontal a 320 px con sesión y con la lupa abierta; encabezado de una sola fila (61 px) tras compactarlo; foco vuelve al botón al cerrar con Escape; hoja del selector, panel de filtros y chips revisados a 375 px; 360, 768 y 1280 px del catálogo. Capturas en `docs/rediseno/capturas/` (`*-catalogo*.webp`).
+- Sin interacción con sesiones reales: usé una cuenta ficticia del mock (`admin@ejemplo.test`) y su carrito local; no hay pago.
+
+## NO verificado
+- El agregado **real** contra el API y con sesión de verdad: solo probé contra el mock (el carrito de la sesión de ejemplo y el local en pruebas).
+- La rejilla con muchos productos: el mock solo tiene uno, así que 2/3/4 columnas las comprobé por clases y por las columnas visibles, no con catálogo lleno.
+- Safari/iOS y dispositivos reales (teclado en pantalla con la hoja inferior abierta, safe-area).
+- El estado de arranque en frío con un API realmente lento: el mensaje depende de un temporizador de 4 s y lo cubre la lógica, pero no lo reproduje con un backend dormido.
+- Lectores de pantalla reales (probé roles y regiones con axe, no con NVDA/VoiceOver).
+
+## Riesgos
+- Una consulta de ficha por cada tarjeta pulsada: con mucho tráfico, más lecturas al API de las que había.
+- La hoja del selector es `position: fixed` y usa el alto de la barra inferior (4.75 rem); si cambia esa barra hay que ajustarla.
+- Los chips de filtros muestran el valor tal como está en la dirección (por ejemplo, «aqua» en minúsculas).
+- No se tocó el service worker; el CSS y JS nuevos entran por el precache habitual (≈ 520 KiB).

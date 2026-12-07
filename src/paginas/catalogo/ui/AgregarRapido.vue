@@ -110,8 +110,11 @@ async function cerrar() {
       :id="panelId"
       role="group"
       aria-label="Elegir color y talla"
-      class="bh-panel-entra flex flex-col gap-3 rounded border border-sangre bg-elevada p-3 text-sm"
+      class="bh-hoja text-sm"
     >
+      <p class="font-titulo text-base font-semibold uppercase tracking-wider">
+        {{ resumen.nombre }}
+      </p>
       <SelectorVariante
         v-model:color="color"
         v-model:talla="talla"

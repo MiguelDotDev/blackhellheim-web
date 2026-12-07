@@ -8,13 +8,13 @@ const sesion = useSesion()
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-2 border-b border-borde bg-fondo-profundo px-3 py-2 min-[400px]:px-4 md:px-6">
+  <header class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-2 border-b border-borde bg-fondo-profundo px-2 py-2 min-[360px]:px-3 min-[400px]:px-4 md:px-6">
     <RouterLink
       to="/"
       aria-label="BlackHellHeim, inicio"
       class="inline-flex min-h-11 items-center text-texto no-underline"
     >
-      <LogoMarca class="h-5 w-auto min-[400px]:h-7" />
+      <LogoMarca class="h-4 w-auto min-[360px]:h-5 min-[400px]:h-7" />
     </RouterLink>
     <slot name="buscar" />
     <!-- Teléfono: barra inferior fija (pulgar). Escritorio: en línea dentro del encabezado. -->
@@ -81,7 +81,7 @@ const sesion = useSesion()
     </nav>
     <p
       v-if="sesion.activa"
-      class="flex items-center gap-1 whitespace-nowrap text-sm sm:gap-2"
+      class="flex items-center whitespace-nowrap text-sm sm:gap-2"
     >
       <span class="hidden max-w-48 truncate text-texto-secundario lg:inline">{{ sesion.usuario?.correo }} · {{ sesion.rol }}</span>
       <RouterLink
@@ -93,7 +93,7 @@ const sesion = useSesion()
           class="size-5"
         /><span class="sr-only sm:not-sr-only">Mi cuenta</span>
       </RouterLink>
-      <BotonCerrarSesion class="min-h-11 whitespace-nowrap rounded border border-borde px-2 py-1 text-xs text-texto hover:border-texto-secundario" />
+      <BotonCerrarSesion class="min-h-11 whitespace-nowrap rounded border border-borde px-1.5 py-1 text-[11px] text-texto min-[360px]:px-2 min-[360px]:text-xs hover:border-texto-secundario" />
     </p>
     <RouterLink
       v-else

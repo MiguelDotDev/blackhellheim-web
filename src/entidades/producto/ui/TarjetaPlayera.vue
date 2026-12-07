@@ -19,7 +19,7 @@ defineProps<{ playera: ResumenPlayera; guardadoEn?: number }>()
       :alt="playera.nombre"
       diferida
     />
-    <span class="line-clamp-2 min-h-[2.75em] font-titulo text-sm font-semibold uppercase leading-snug tracking-wider">{{ playera.nombre }}</span>
+    <span class="line-clamp-3 min-h-[3.9em] font-titulo text-[0.8rem] font-semibold uppercase leading-snug tracking-wide sm:text-sm sm:tracking-wider">{{ playera.nombre }}</span>
     <span
       v-if="playera.precioDesdeMxn !== null"
       class="text-acento"
