@@ -61,7 +61,8 @@ it.each(['Iniciar sesión', 'Registrarse'])('visitante en /checkout → acceso (
   expect(document.activeElement).toBe(w.get('main h1').element)
   expect(document.activeElement?.textContent?.trim()).toBe('Acceso')
   expect(w.get('[data-anuncio-pagina]').text()).toBe('Página: Acceso')
-  const formulario = w.findAll('form')[via === 'Iniciar sesión' ? 0 : 1]
+  // El buscador del encabezado también es un <form>: se excluye (role=search).
+  const formulario = w.findAll('form:not([role="search"])')[via === 'Iniciar sesión' ? 0 : 1]
   await formulario.get('input[type="email"]').setValue(credenciales.correo)
   await formulario.get('input[type="password"]').setValue(credenciales.contrasena)
   await formulario.trigger('submit')

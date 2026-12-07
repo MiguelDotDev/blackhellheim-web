@@ -19,7 +19,7 @@ describe('marca sin literales', () => {
     expect([...fuentes, 'index.html'].filter((f) => /fonts\.(googleapis|gstatic)|use\.typekit|fontawesome/.test(leer(f)))).toEqual([])
   })
   it('los @font-face de las fuentes instaladas usan swap y woff2', () => {
-    for (const p of ['@fontsource/anton/latin-400.css', '@fontsource-variable/inter/wght.css']) {
+    for (const p of ['@fontsource-variable/cinzel/wght.css', '@fontsource/pirata-one/latin-400.css', '@fontsource-variable/inter/wght.css']) {
       const css = leer(`node_modules/${p}`)
       for (const bloque of css.match(/@font-face\s*{[^}]*}/g) ?? []) {
         expect(bloque).toContain('font-display: swap')

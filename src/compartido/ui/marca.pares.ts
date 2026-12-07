@@ -13,4 +13,10 @@ export const paresDeContraste: ReadonlyArray<readonly [texto: string, fondo: str
   ['exito', 'tarjeta', 4.5],
   ['aviso', 'tarjeta', 4.5],
   ['turquesa', 'fondo', 4.5],
+  ['turquesa', 'tarjeta', 4.5],
+  ['texto', 'elevada', 4.5],
+  ['texto-secundario', 'elevada', 4.5],
+  ['acento', 'elevada', 4.5],
+  ['error', 'elevada', 4.5],
+  ['texto', 'fondo-profundo', 4.5],
 ]
