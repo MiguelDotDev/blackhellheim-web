@@ -19,7 +19,7 @@ defineProps<{ playera: ResumenPlayera; guardadoEn?: number }>()
       :alt="playera.nombre"
       diferida
     />
-    <span class="font-titulo text-sm font-semibold uppercase leading-snug tracking-wider">{{ playera.nombre }}</span>
+    <span class="line-clamp-2 min-h-[2.75em] font-titulo text-sm font-semibold uppercase leading-snug tracking-wider">{{ playera.nombre }}</span>
     <span
       v-if="playera.precioDesdeMxn !== null"
       class="text-acento"
@@ -29,6 +29,6 @@ defineProps<{ playera: ResumenPlayera; guardadoEn?: number }>()
       v-if="guardadoEn !== undefined"
       class="text-sm text-aviso"
     >Guardado el {{ formatearFecha(guardadoEn) }}</span>
-    <span class="text-sm text-texto-secundario">Colores: {{ playera.colores.map((c) => c.nombre).join(', ') }}</span>
+    <span class="line-clamp-1 text-sm text-texto-secundario">Colores: {{ playera.colores.map((c) => c.nombre).join(', ') }}</span>
   </RouterLink>
 </template>

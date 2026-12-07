@@ -1,4 +1,4 @@
-import type { Playera } from '@/entidades/producto'
+import type { Playera, Variante } from '@/entidades/producto'
 
 export const buscarVariante = (p: Playera, color: string, talla: string) => p.variantes.find((v) => v.color === color && v.talla === talla)
 
@@ -19,3 +19,6 @@ export function motivoSinCompra(p: Playera, color: string, talla: string) {
   if (!talla) return 'Elige una talla.'
   if (!buscarVariante(p, color, talla)?.disponible) return 'Esta combinación no está disponible.'
 }
+
+/** Línea que se manda al carrito para una variante. La usan la ficha y el agregado rápido del catálogo. */
+export const lineaDeCarrito = (p: Playera, v: Variante) => ({ disenoSlug: p.slug, varianteId: v.varianteId, nombre: p.nombre, color: v.color, talla: v.talla })

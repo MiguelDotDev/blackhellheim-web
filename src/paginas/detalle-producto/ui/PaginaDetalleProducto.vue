@@ -7,7 +7,7 @@ import { useCarrito } from '@/entidades/carrito'
 import { guardarFicha, leerFicha, obtenerPlayera, olvidarPlayera, type Playera } from '@/entidades/producto'
 import { BotonDeseo } from '@/funcionalidades/lista-deseos'
 import { BloqueResenas } from '@/funcionalidades/resenas'
-import { SelectorVariante, buscarVariante, imagenesDeColor, motivoSinCompra } from '@/funcionalidades/elegir-variante'
+import { SelectorVariante, buscarVariante, imagenesDeColor, lineaDeCarrito, motivoSinCompra } from '@/funcionalidades/elegir-variante'
 import GaleriaPlayera from './GaleriaPlayera.vue'
 
 const ruta = useRoute()
@@ -97,7 +97,7 @@ async function agregar() {
   agregando.value = true
   resultado.value = undefined
   const elegida = `${p.nombre}, ${variante.color}, talla ${variante.talla}`
-  const r = await carrito.agregar({ disenoSlug: p.slug, varianteId: variante.varianteId, nombre: p.nombre, color: variante.color, talla: variante.talla })
+  const r = await carrito.agregar(lineaDeCarrito(p, variante))
   agregando.value = false
   resultado.value = r.ok ? { ok: true, mensaje: `Agregaste ${elegida} al carrito.`, enlace: true } : r
   return r.ok

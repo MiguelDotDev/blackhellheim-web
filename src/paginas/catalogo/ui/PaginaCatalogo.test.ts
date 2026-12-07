@@ -65,9 +65,9 @@ describe('página de catálogo', () => {
     expect((w.find('input[name="color"]').element as HTMLInputElement).value).toBe('aqua')
   })
   it('aplicar filtros actualiza la dirección, vuelve a la página 1 y recarga', async () => {
-    const { w, enrutador } = await montar('/catalogo?pagina=2')
+    // La búsqueda ya no es un campo de los filtros: viaja en la dirección y «Aplicar» la conserva.
+    const { w, enrutador } = await montar('/catalogo?pagina=2&texto=zzz')
     await flushPromises()
-    await w.find('input[name="texto"]').setValue('zzz')
     await w.find('input[name="precioMin"]').setValue('10')
     await w.find('form').trigger('submit')
     await flushPromises()
