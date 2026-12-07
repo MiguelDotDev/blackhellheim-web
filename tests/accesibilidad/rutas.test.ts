@@ -52,7 +52,7 @@ function sembrar(correo: string) {
   return pedidos.elementos.find((p) => p.estado === 'Enviado')?.id
 }
 
-async function revisar(ruta: string, correo?: string) {
+async function revisar(ruta: string, correo?: string, interactuar?: () => Promise<void>) {
   const pinia = createPinia()
   setActivePinia(pinia)
   if (correo) await useSesion().iniciarSesion({ correo, contrasena: 'contrasena-larga' })
@@ -63,6 +63,8 @@ async function revisar(ruta: string, correo?: string) {
   document.documentElement.lang = 'es'
   document.title = 'BlackHellHeim'
   const w = mount(App, { attachTo: document.body, global: { plugins: [pinia, enrutador] } })
+  await asentar()
+  await interactuar?.()
   await asentar()
   // Sin esto, una redirección dejaría la prueba revisando otra pantalla.
   if (correo) expect(enrutador.currentRoute.value.path).toBe(ruta.split('?')[0])
@@ -127,5 +129,32 @@ describe('axe y objetivos de enlace en todas las rutas', () => {
     sembrar('compradora@prueba.mx')
     sembrar('admin@prueba.mx')
     expect(await revisar(ruta.replace('ID', id), 'admin@prueba.mx')).toEqual({ violaciones: [], chicos: [] })
+  })
+})
+
+describe('axe en /catalogo: filtros, selector de variante y búsqueda', () => {
+  const clic = async (selector: string) => {
+    ;(document.querySelector(selector) as HTMLElement).click()
+    await asentar()
+  }
+  it('filtros cerrados', async () => {
+    expect(await revisar('/catalogo')).toEqual({ violaciones: [], chicos: [] })
+  })
+  it('filtros abiertos y con chips activos', async () => {
+    const r = await revisar('/catalogo?color=aqua&precioMax=900', undefined, () => clic('button[aria-controls="panel-filtros"]'))
+    expect(r).toEqual({ violaciones: [], chicos: [] })
+  })
+  it('con el selector de variante abierto', async () => {
+    const abrir = async () => {
+      await clic('[data-agregar-rapido]')
+      // Se comprueba aquí, antes de que revisar() desmonte: el selector de verdad está abierto durante axe.
+      expect(document.querySelector('[role="group"][aria-label="Elegir color y talla"]')).not.toBeNull()
+    }
+    const r = await revisar('/catalogo', undefined, abrir)
+    expect(r).toEqual({ violaciones: [], chicos: [] })
+  })
+  it('con búsqueda activa (con resultados y sin resultados) y el buscador del encabezado abierto', async () => {
+    expect(await revisar('/catalogo?texto=playera', undefined, () => clic('button[aria-controls="campo-busqueda"]'))).toEqual({ violaciones: [], chicos: [] })
+    expect(await revisar('/catalogo?texto=zzz')).toEqual({ violaciones: [], chicos: [] })
   })
 })

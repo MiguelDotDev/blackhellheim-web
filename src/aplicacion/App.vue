@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
+import { BuscadorGlobal } from '@/widgets/buscador'
 import { AvisoConexion } from '@/widgets/aviso-conexion'
 import { EncabezadoSesion } from '@/widgets/encabezado-sesion'
 import { AvisoVersion } from '@/widgets/aviso-version'
@@ -17,6 +18,9 @@ const enCurso = computed(() => /^(checkout|admin-diseno(-nuevo)?)$/.test(String(
 
 <template>
   <EncabezadoSesion>
+    <template #buscar>
+      <BuscadorGlobal />
+    </template>
     <IconoNotificaciones />
     <IconoCarrito />
   </EncabezadoSesion>

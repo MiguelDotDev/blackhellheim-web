@@ -16,6 +16,7 @@ const sesion = useSesion()
     >
       <LogoMarca class="h-5 w-auto min-[400px]:h-7" />
     </RouterLink>
+    <slot name="buscar" />
     <!-- Teléfono: barra inferior fija (pulgar). Escritorio: en línea dentro del encabezado. -->
     <nav
       aria-label="Principal"

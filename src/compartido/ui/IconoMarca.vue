@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Iconos de trazo propios (24×24, currentColor). Decorativos: el texto de al lado da el nombre accesible. */
-export type NombreIcono = 'inicio' | 'catalogo' | 'pedidos' | 'deseos' | 'avisos' | 'carrito' | 'cuenta' | 'admin' | 'entrar' | 'rombo'
+export type NombreIcono = 'inicio' | 'catalogo' | 'pedidos' | 'deseos' | 'avisos' | 'carrito' | 'cuenta' | 'admin' | 'entrar' | 'rombo' | 'buscar' | 'filtros' | 'cerrar'
 defineProps<{ nombre: NombreIcono }>()
 const trazos: Record<NombreIcono, string> = {
   inicio: 'M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5',
@@ -13,6 +13,9 @@ const trazos: Record<NombreIcono, string> = {
   admin: 'M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3ZM12 8v5M9.5 10.5h5',
   entrar: 'M14 4h5v16h-5M10 16l4-4-4-4M14 12H4',
   rombo: 'M12 2 20 12 12 22 4 12Z',
+  buscar: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4',
+  filtros: 'M4 6h16M7 12h10M10 18h4',
+  cerrar: 'M6 6l12 12M18 6 6 18',
 }
 </script>
 
