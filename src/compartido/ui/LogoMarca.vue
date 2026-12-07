@@ -10,8 +10,8 @@
     <text
       x="0"
       y="50"
-      font-family="var(--font-titulo)"
-      font-size="56"
+      font-family="var(--font-gotica)"
+      font-size="58"
       textLength="420"
       lengthAdjust="spacingAndGlyphs"
     >BLACKHELLHEIM</text>

@@ -14,13 +14,13 @@ watch(() => props.src, () => { rota.value = false })
     :src="src"
     :alt="alt"
     :loading="diferida ? 'lazy' : 'eager'"
-    class="aspect-square w-full rounded bg-tarjeta object-contain"
+    class="aspect-square w-full rounded bg-elevada object-contain"
     @error="rota = true"
   >
   <span
     v-else
     role="img"
     :aria-label="alt"
-    class="flex aspect-square w-full items-center justify-center rounded bg-tarjeta p-2 text-center text-sm text-texto-secundario"
+    class="flex aspect-square w-full items-center justify-center rounded bg-elevada p-2 text-center text-sm text-texto-secundario"
   >Imagen no disponible</span>
 </template>

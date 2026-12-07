@@ -17,9 +17,9 @@ it('enlaza a /carrito con un contador de líneas accesible', async () => {
   expect(enlace().attributes('aria-label')).toBe('Carrito, 1 playera distinta')
   // El texto visible, con su espacio, está contenido en el nombre accesible (WCAG 2.5.3).
   expect(w.element.textContent?.replace(/\s+/g, ' ').trim()).toBe('Carrito 1')
-  // F7: el subrayado va solo en el texto; un hijo no puede quitarse el que pinta su enlace.
+  // El enlace no se subraya; solo la etiqueta tiene su propio estilo.
   expect(enlace().classes()).toContain('no-underline')
-  const subrayado = w.get('.underline')
+  const subrayado = w.get('.bh-etiqueta')
   expect(subrayado.text()).toBe('Carrito')
   await useCarrito().agregar({ disenoSlug: 'dos', varianteId: 'v' })
   expect(enlace().attributes('aria-label')).toBe('Carrito, 2 playeras distintas')
