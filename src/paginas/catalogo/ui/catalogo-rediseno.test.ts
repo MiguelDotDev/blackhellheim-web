@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { IDBFactory } from 'fake-indexeddb'
-import { flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
@@ -114,7 +114,7 @@ describe('agregar al carrito desde la tarjeta', () => {
     await agregar(w).trigger('click')
     await asentar()
     expect(useCarrito().cuantas).toBe(1)
-    expect(w.find('[role="group"]').exists()).toBe(false)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
     const v = unaSola.variantes[3]!
     expect(w.get('[data-estado-carrito]').text()).toContain(`Agregaste ${playera.nombre}, ${v.color}, talla ${v.talla} al carrito.`)
     expect(w.get('[data-estado-carrito]').attributes('aria-live')).toBe('polite')
@@ -123,22 +123,28 @@ describe('agregar al carrito desde la tarjeta', () => {
     const { w } = await montar()
     await agregar(w).trigger('click')
     await asentar()
-    const panel = w.get('[role="group"]')
+    const cuerpo = new DOMWrapper(document.body)
+    const panel = cuerpo.get('[role="dialog"]')
     expect(panel.attributes('aria-label')).toBe('Elegir color y talla')
+    expect(panel.attributes('aria-modal')).toBe('true')
+    expect(document.body.style.overflow).toBe('hidden')
     expect(agregar(w).attributes('aria-expanded')).toBe('true')
-    const confirmar = w.get('[data-confirmar-agregar]')
+    const confirmar = cuerpo.get('[data-confirmar-agregar]')
     await confirmar.trigger('click')
     expect(useCarrito().cuantas).toBe(0)
     expect(panel.text()).toContain('Elige una talla.')
-    await w.get('input[type="radio"][value="M"]').setValue(true)
+    await cuerpo.get('input[type="radio"][value="M"]').setValue(true)
     await confirmar.trigger('click')
     await asentar()
     expect(useCarrito().cuantas).toBe(1)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.body.style.overflow).toBe('')
     expect(w.get('[data-estado-carrito]').text()).toContain('Agregaste')
     await agregar(w).trigger('click')
     await asentar()
-    await w.get('[role="group"]').trigger('keydown', { key: 'Escape' })
-    expect(w.find('[role="group"]').exists()).toBe(false)
+    await cuerpo.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(document.body.style.overflow).toBe('')
     expect(document.activeElement).toBe(agregar(w).element)
   })
   it('si la ficha no carga, no inventa: avisa y no agrega', async () => {
